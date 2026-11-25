@@ -13,6 +13,27 @@
   const slug = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const IGNORAR = ".no-exp,.acts,.pl-hclear,.exp-menu";
 
+  /* O html2canvas 1.4.1 não entende cores modernas: o navegador transforma color-mix() em "color(srgb …)" e
+     o export para com "unsupported color function". Na cópia que vira imagem, troca essas cores por rgba(). */
+  const MODERNA = /(?:color|oklch|oklab|lch|lab|hwb)\([^()]*\)/g;
+  const PROPS = ["color", "background-color", "border-top-color", "border-right-color", "border-bottom-color", "border-left-color",
+    "outline-color", "text-decoration-color", "column-rule-color", "fill", "stroke", "caret-color", "box-shadow", "text-shadow", "background-image"];
+  const cache = new Map(); let ctx = null;
+  function paraRgba(v){
+    if (cache.has(v)) return cache.get(v);
+    if (!ctx) { const c = document.createElement("canvas"); c.width = c.height = 1; ctx = c.getContext("2d", { willReadFrequently: true }); }
+    ctx.clearRect(0, 0, 1, 1); ctx.fillStyle = "#000"; ctx.fillStyle = v; ctx.fillRect(0, 0, 1, 1);
+    const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data, out = `rgba(${r}, ${g}, ${b}, ${+(a / 255).toFixed(3)})`;
+    cache.set(v, out); return out;
+  }
+  function coresCompativeis(doc, raiz){
+    const win = doc.defaultView || window;
+    [raiz, ...raiz.querySelectorAll("*")].forEach(el => {
+      const cs = win.getComputedStyle(el);
+      PROPS.forEach(p => { const v = cs.getPropertyValue(p); if (v && v.indexOf("(") >= 0 && MODERNA.test(v)) { MODERNA.lastIndex = 0; el.style.setProperty(p, v.replace(MODERNA, paraRgba), "important"); } MODERNA.lastIndex = 0; });
+    });
+  }
+
   async function capturar(alvo, o){
     const bg = getComputedStyle(document.body).backgroundColor || "#ffffff";
     const W = 1360, id = alvo.id || (alvo.id = "exp-" + Date.now());
@@ -32,6 +53,7 @@
         tx.append(e, t, s); h.append(tx);
         if (M.lopesNeg) { const im = doc.createElement("img"); im.src = M.lopesNeg; im.alt = "Distribuidora Lopes"; h.append(im); }
         a.prepend(h);
+        coresCompativeis(doc, a);
         // pontos de quebra de página: fim de cada bloco (filhos e netos da área), para o PDF não cortar no meio de um cartão
         const top = a.getBoundingClientRect().top, c1 = new Set(), c2 = new Set();
         [...a.children].forEach(c => { c1.add(c.getBoundingClientRect().bottom - top); [...c.children].forEach(g => { c2.add(g.getBoundingClientRect().bottom - top); [...g.children].forEach(n => c2.add(n.getBoundingClientRect().bottom - top)); }); });
