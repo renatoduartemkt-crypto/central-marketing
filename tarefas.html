@@ -402,12 +402,17 @@ td.tt{font-weight:600;max-width:340px}
       onclick:()=>openTask(t),onkeydown:e=>{if(e.key==="Enter")openTask(t);},ondragstart:e=>e.dataTransfer.setData("text/plain",t.id)},
       p.k!=="normal"?el("div",{class:"lb"},el("span",null,p.n)):null,
       el("div",{class:"t"},t.titulo||"Sem nome"),ft);}
-  // Kanban por mês: tarefas com entrega no mês escolhido. No mês atual também aparecem as atrasadas de meses anteriores
-  // e as abertas sem data (ideias e planejadas); realizadas sem data entram no mês em que foram atualizadas.
+  // Kanban por mês:
+  // - Ideia: repete em todos os meses (a partir do mês em que foi criada) até virar demanda ou projeto (mudar de fase).
+  // - Demais: aparecem em todos os meses entre a data de início e a de entrega (começa em nov e termina em dez = nos dois).
+  //   No mês atual também aparecem as atrasadas de meses anteriores e as abertas sem data;
+  //   realizadas sem data entram no mês em que foram atualizadas.
   const KMK="central-mkt:tarefas-kmodo";let kModo="mes",KY=new Date().getFullYear(),KM=new Date().getMonth(),kMais={};
   try{if(localStorage.getItem(KMK)==="tudo")kModo="tudo";}catch(_){}
   function noMes(t){const mk=`${KY}-${pad(KM+1)}`,h=hoje(),atual=mk===h.slice(0,7),feito=t.fase==="realizado";
-    if(t.entrega)return t.entrega.slice(0,7)===mk||(atual&&!feito&&t.entrega<h);
+    if(faseOf(t).k==="ideia"){const desde=[String(t.criadoEm||"").slice(0,7),String(t.inicio||"").slice(0,7)].filter(Boolean).sort()[0]||"";return !desde||mk>=desde;}
+    const ini=(t.inicio||t.entrega||"").slice(0,7), fim=(t.entrega||t.inicio||"").slice(0,7);
+    if(ini||fim){const a=ini<fim?ini:fim, z=ini<fim?fim:ini;return (mk>=a&&mk<=z)||(atual&&!feito&&!!t.entrega&&t.entrega<h);}
     return feito?String(t.atualizadoEm||t.criadoEm||"").slice(0,7)===mk:atual;}
   const LIM=15;
   function renderKanban(){const k=$("kanban");k.textContent="";const T=sortT(filtered()),L=kModo==="mes"?T.filter(noMes):T;
@@ -415,7 +420,7 @@ td.tt{font-weight:600;max-width:340px}
     const atual=`${KY}-${pad(KM+1)}`===hoje().slice(0,7);
     $("kTitle").textContent=kModo==="mes"?`${MESES[KM][0].toUpperCase()+MESES[KM].slice(1)} ${KY}`:"Todas as datas";
     ["kPrev","kNext","kHoje"].forEach(id=>$(id).hidden=kModo!=="mes");$("kHoje").hidden=kModo!=="mes"||atual;
-    $("kHint").textContent=kModo==="mes"?`${L.length} de ${T.length} tarefas`+(atual?" · atrasadas de meses anteriores e ideias sem data também aparecem aqui":""):`${T.length} tarefas`;
+    $("kHint").textContent=kModo==="mes"?`${L.length} de ${T.length} tarefas`+(atual?" · ideias aparecem em todos os meses; atrasadas de meses anteriores também aparecem aqui":" · ideias aparecem em todos os meses"):`${T.length} tarefas`;
     FASES.forEach(f=>{const items=L.filter(t=>faseOf(t).k===f.k),max=kMais[f.k]?Infinity:LIM;
       const lista=el("div",{class:"kcards"},...items.slice(0,max).map(card));
       if(!items.length)lista.append(el("p",{class:"kvazio"},kModo==="mes"?"Nada neste mês.":"Nenhuma tarefa."));
