@@ -156,14 +156,23 @@
   const pend = {};   // nome -> { id: { n: gravações em andamento, v: valor local (null = excluído) } }
   const marcar = (n, id, v) => { const p = (pend[n] = pend[n] || {}); p[id] = { n: ((p[id] && p[id].n) || 0) + 1, v }; };
   const desmarcar = (n, id) => { const p = pend[n] && pend[n][id]; if (p && --p.n <= 0) delete pend[n][id]; };
+  // hora da última gravação de cada registro (início e confirmação): uma lista pedida ao servidor ANTES disso pode vir
+  // com a versão antiga e não pode desfazer na tela o que acabou de ser salvo (era o caso das datas que "voltavam")
+  const gravadoEm = {};
+  const carimbar = (n, id) => { (gravadoEm[n] = gravadoEm[n] || {})[id] = Date.now(); };
   // guardado neste navegador (localStorage): a página abre na hora com o último conteúdo e atualiza em seguida; sai ao fazer logout
   const lerGuardado = n => { try { const s = localStorage.getItem(SS + n) || sessionStorage.getItem(SS + n); return s ? JSON.parse(s) : null; } catch (_) { return null; } };
   const guardar = n => { const v = JSON.stringify(cache[n] || {}); try { localStorage.setItem(SS + n, v); } catch (_) { try { sessionStorage.setItem(SS + n, v); } catch (__) {} } };
   // aplica a lista que veio do servidor; só redesenha a tela se algo mudou
-  function aplicar(n, arr){
+  function aplicar(n, arr, t0){
     if (!Array.isArray(arr)) return;
     const m = toMap(arr);
     Object.keys(pend[n] || {}).forEach(id => { const p = pend[n][id]; if (p.v === null) delete m[id]; else m[id] = p.v; });
+    Object.keys(gravadoEm[n] || {}).forEach(id => {
+      if (t0 && gravadoEm[n][id] < t0) return;
+      const atual = (cache[n] || {})[id];
+      if (atual === undefined) delete m[id]; else m[id] = atual;
+    });
     const j = JSON.stringify(m);
     fresco[n] = true;
     if (ultimo[n] === j && cache[n]) return;
@@ -178,10 +187,10 @@
     });
   }
   async function enviarLote(){
-    const l = lote; lote = null; const nomes = [...l.nomes];
+    const l = lote; lote = null; const nomes = [...l.nomes], t0 = Date.now();
     try {
       const r = await GAS.api({ acao: "listarVarias", colecoes: nomes });
-      nomes.forEach(n => aplicar(n, (r.colecoes || {})[n]));
+      nomes.forEach(n => aplicar(n, (r.colecoes || {})[n], t0));
       l.quem.forEach(q => q.res(cache[q.n] || {}));
     } catch (e) { l.quem.forEach(q => q.rej(e)); }
   }
@@ -203,14 +212,14 @@
       cache[name] = cache[name] || {};
       const antes = Object.prototype.hasOwnProperty.call(cache[name], id) ? cache[name][id] : undefined;
       if (valor === null) delete cache[name][id]; else cache[name][id] = valor;
-      marcar(name, id, valor);
+      marcar(name, id, valor); carimbar(name, id);
       ultimo[name] = JSON.stringify(cache[name]); guardar(name); emit(name);
       const req = { acao, colecao: name, id }; if (acao !== "excluir") req.dados = dados;
       GAS.api(req).then(r => {
-        desmarcar(name, id);
+        desmarcar(name, id); carimbar(name, id);
         if (r && r.item && !(pend[name] && pend[name][id])) applyGas(name, r);
       }, e => {
-        desmarcar(name, id);
+        desmarcar(name, id); carimbar(name, id);
         if (!(pend[name] && pend[name][id])) {          // desfaz só se não houver outra gravação mais nova do mesmo registro
           if (antes === undefined) delete cache[name][id]; else cache[name][id] = antes;
           ultimo[name] = JSON.stringify(cache[name]); guardar(name); emit(name);

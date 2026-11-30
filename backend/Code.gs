@@ -42,13 +42,17 @@
 const COLECOES = ['usuarios', 'emails', 'trafego_campanhas', 'posts', 'eventos', 'custos', 'centros_custo', 'brindes', 'brindes_mov',
                   'producao', 'metas_ecommerce', 'metas_mensais', 'tarefas', 'trafego_recargas', 'trafego_relatorios',
                   'plan_config', 'plan_fases', 'plan_cotas', 'plan_eventos', 'plan_orcamento', 'plan_brindes', 'plan_acoes', 'plan_bi',
-                  'rd_segmentacoes', 'agenda_rotinas', 'campanhas_multicanal'];
+                  'rd_segmentacoes', 'agenda_rotinas', 'campanhas_multicanal', 'projetos'];
 // rotina pessoal da "Minha agenda diária": um registro por pessoa (id = login); cada um lê e grava só o seu
 const COL_PESSOAL_ = ['agenda_rotinas', 'campanhas_multicanal'];   // um documento por pessoa (id = login): cada um só grava o seu
 // campanhas integradas: toda a equipe lê as campanhas (para acompanhar as próprias ações); só o dono do documento altera a campanha.
 // Os outros só mudam o status das ações em que são o responsável (ver campanhaStatus_).
 const COL_LEITURA_EQUIPE_ = ['campanhas_multicanal'];
 const AST_CAMP_ = ['afazer', 'andamento', 'feito', 'cancelado'];
+// Campanhas e Projetos (projetos.html): um registro por projeto ou campanha. Rascunho só o dono da Central vê;
+// publicado, a equipe toda lê. Só o dono da Central cria, altera e exclui.
+function donoCentral_() { return (prop_('ADMIN_USUARIO') || 'renatoduarte.mkt@gmail.com').trim().toLowerCase(); }
+function ehDonoCentral_(eu) { return !!eu && String(eu.email || '').toLowerCase() === donoCentral_(); }
 // coleções de dinheiro das contas de anúncio: quem criou fica registrado pelo servidor; só o autor ou um administrador apaga
 const COL_AUTORIA_ = ['trafego_recargas', 'trafego_relatorios'];
 const CHUNK = 45000;           // limite seguro por célula (o Sheets aceita 50.000 caracteres)
@@ -130,6 +134,7 @@ function api(req) {
     if (col === 'campanhas_multicanal' && (req.acao === 'gravar' || req.acao === 'mesclar') && String(req.id || '') !== docId_(eu.email))
       return escrever_(eu, col, String(req.id || ''), campanhaStatus_(eu, String(req.id || ''), req.dados), 'gravar');
     if (COL_PESSOAL_.indexOf(col) >= 0 && req.acao !== 'listar' && String(req.id || '') !== docId_(eu.email)) return { erro: 'Você só pode alterar os seus próprios dados.' };
+    if (col === 'projetos' && req.acao !== 'listar' && !ehDonoCentral_(eu)) return { erro: 'Só o responsável pela Central altera campanhas e projetos.' };
     switch (req.acao) {
       case 'listar':  return { itens: listarPara_(eu, col) };
       case 'criar':   return escrever_(eu, col, null, req.dados, 'criar');
@@ -180,6 +185,7 @@ function listarPublico_(col) { let L = cacheLer_(col); if (!L) { L = listar_(col
 // coleção pessoal: cada pessoa recebe só o próprio registro
 function listarPara_(eu, col) {
   const L = listarPublico_(col);
+  if (col === 'projetos') return ehDonoCentral_(eu) ? L : L.filter(function (x) { return x.status && x.status !== 'rascunho'; });
   if (COL_PESSOAL_.indexOf(col) < 0 || COL_LEITURA_EQUIPE_.indexOf(col) >= 0) return L;
   const meu = docId_(eu.email);
   // "<login>__google": agenda e e-mails do Google da própria pessoa, gravados pela rotina (só leitura no site)
