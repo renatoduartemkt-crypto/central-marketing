@@ -7,6 +7,8 @@
  *  - ações das Campanhas integradas vencidas e a vencer, em que a pessoa é responsável;
  *  - comentários novos de outras pessoas nas tarefas em que ela está envolvida (responsável, criou ou tem subtarefa);
  *  - aprovações: para administradores, o que está aguardando aprovação; para quem pediu, o que foi aprovado ou recusado.
+ * Janela "Demandas em atraso": aparece na primeira página aberta do dia e de novo na primeira depois das 16h (por pessoa,
+ * guardado neste navegador), só se houver tarefa ou subtarefa da pessoa vencida ou vencendo hoje. Projetos primeiro.
  * "Lido" fica guardado neste navegador (horário da última vez que a pessoa abriu o sininho).
  * Carregado pelo layout.js depois que o menu é montado: Notificacoes.iniciar(usuario, elementoDoBotao).
  */
@@ -133,6 +135,54 @@
   function fechar(){ if (!painel || painel.hidden) return; painel.hidden = true; btn.setAttribute("aria-expanded", "false"); atualizaBotao(); }
 
   /* ---------- dados ---------- */
+  /* ---------- janela de demandas em atraso (manhã e depois das 16h) ---------- */
+  const KJ = () => "central-mkt:janela-atraso:" + (me && me.email || "");
+  const turno = () => { const h = +new Intl.DateTimeFormat("en-US", { timeZone: TZ, hour: "2-digit", hourCycle: "h23" }).format(new Date()); return hoje() + (h >= 16 ? "-tarde" : "-manha"); };
+  let janelaFeita = false;
+  function demandasAtraso(){
+    const h = hoje(), eu = me.email, L = [];
+    D.tarefas.forEach(t => {
+      if (t.fase === "realizado") return;
+      const href = url("tarefas.html?t=" + encodeURIComponent(t.id)), pj = t.projeto ? (t.projeto.tipo === "campanha" ? "Campanha " : "Projeto ") + curto(t.projeto.nome || "", 40) : "";
+      if ((t.responsaveis || []).includes(eu) && t.entrega && t.entrega <= h) L.push({ data: t.entrega, titulo: t.titulo || "Tarefa", pj, href });
+      (t.subtarefas || []).forEach(x => { if (!x.feito && x.resp === eu && x.data && x.data <= h) L.push({ data: x.data, titulo: x.texto || "Subtarefa", pj: "Subtarefa de " + curto(t.titulo || "tarefa", 40), href, sub: true }); });
+    });
+    return L.sort((a, b) => (!!b.pj && !b.sub) - (!!a.pj && !a.sub) || a.data.localeCompare(b.data));
+  }
+  function janelaAtraso(){
+    if (janelaFeita || !me) return; janelaFeita = true;
+    let ultimo = ""; try { ultimo = localStorage.getItem(KJ()) || ""; } catch (_) {}
+    const tn = turno(); if (ultimo === tn) return;
+    const L = demandasAtraso(); if (!L.length) return;
+    try { localStorage.setItem(KJ(), tn); } catch (_) {}
+    if (!document.getElementById("nt-jcss")) { const st = document.createElement("style"); st.id = "nt-jcss";
+      st.textContent = ".nt-jov{position:fixed;inset:0;background:rgba(10,16,28,.5);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}" +
+        ".nt-jbox{background:var(--surface);color:var(--fg);border-radius:14px;width:min(520px,100%);max-height:85vh;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 50px rgba(0,0,0,.3)}" +
+        ".nt-jbox h2{margin:0;font-size:19px;color:var(--navy)}.nt-jbox p{margin:0;font-size:13.5px;color:var(--muted)}" +
+        ".nt-jl{display:flex;flex-direction:column;gap:6px}.nt-jl a{display:flex;gap:10px;align-items:flex-start;text-decoration:none;color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:9px 11px}" +
+        ".nt-jl a:hover{border-color:var(--muted)}.nt-jl b{font-size:14px;display:block;overflow-wrap:anywhere}.nt-jl small{font-size:12px;color:var(--muted)}" +
+        ".nt-jd{flex:none;font-size:11.5px;font-weight:800;border-radius:6px;padding:3px 7px;background:var(--bad-bg);color:var(--bad);white-space:nowrap}.nt-jd.hj{background:var(--warn-bg);color:var(--warn)}" +
+        ".nt-jpj{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px;background:var(--info-bg);color:var(--info);margin-top:3px}" +
+        ".nt-jf{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.nt-jf a,.nt-jf button{border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:8px;padding:9px 14px;font-weight:600;font-size:14px;text-decoration:none;cursor:pointer}" +
+        ".nt-jf a{background:var(--btn-primary);border-color:var(--btn-primary);color:#fff}";
+      document.head.append(st); }
+    const h = hoje(), atr = L.filter(x => x.data < h).length, hj = L.length - atr;
+    const fechar = () => { ov.remove(); document.removeEventListener("keydown", esc); }, esc = e => { if (e.key === "Escape") fechar(); };
+    const ov = el("div", { class: "nt-jov", onclick: e => { if (e.target === ov) fechar(); } },
+      el("div", { class: "nt-jbox", role: "dialog", "aria-modal": "true", "aria-labelledby": "nt-jt" },
+        el("h2", { id: "nt-jt" }, atr ? "Demandas em atraso" : "Demandas para hoje"),
+        el("p", null, [atr ? `${atr} atrasada${atr > 1 ? "s" : ""}` : "", hj ? `${hj} vence${hj > 1 ? "m" : ""} hoje` : ""].filter(Boolean).join(" · ") + ". As de projetos e campanhas vêm primeiro."),
+        el("div", { class: "nt-jl" }, ...L.slice(0, 12).map(x => el("a", { href: x.href },
+          el("span", { class: "nt-jd" + (x.data < h ? "" : " hj") }, x.data < h ? prazo(x.data).replace("venceu ", "") : "hoje"),
+          el("span", null, el("b", null, curto(x.titulo, 110)), x.pj ? el("span", { class: x.sub ? "" : "nt-jpj" }, x.sub ? el("small", null, x.pj) : x.pj) : null)))),
+        L.length > 12 ? el("p", null, `E mais ${L.length - 12}. Veja todas em Tarefas.`) : null,
+        el("div", { class: "nt-jf" }, el("button", { type: "button", onclick: fechar }, "Fechar"), el("a", { href: url("tarefas.html") }, "Ver em Tarefas"))));
+    document.body.append(ov); document.addEventListener("keydown", esc);
+    const b = ov.querySelector("button"); if (b) b.focus();
+  }
+  // a janela também abre se a pessoa deixar a página aberta e passar das 16h
+  setInterval(() => { if (me && D.tarefas.length) { janelaFeita = false; janelaAtraso(); } }, 10 * 60 * 1000);
+
   function assinar(nomeCol, fn){ try { Store.collection(nomeCol).onSnapshot(sn => { fn(sn.docs.map(d => Object.assign({ id: d.id }, d.data()))); atualizaBotao(); }, () => {}); } catch (_) {} }
 
   function iniciar(user, botao){
@@ -147,7 +197,8 @@
     // espera a página carregar o que é dela antes de pedir os dados do sininho
     setTimeout(() => {
       assinar("usuarios", L => users = L.map(u => Object.assign({ email: u.email || u.id }, u)));
-      assinar("tarefas", L => D.tarefas = L);
+      let jt = null;
+      assinar("tarefas", L => { D.tarefas = L; if (!jt) jt = setTimeout(janelaAtraso, 2500); });
       assinar("agenda_rotinas", L => D.agenda_rotinas = L);
       if (window.Custos && Custos.watch) Custos.watch(st => { D.aprov = Custos.pendencias(st.raw); atualizaBotao(); }, ["custos", "eventos", "producao"]);
     }, 1200);
