@@ -479,11 +479,11 @@ h1 span{color:var(--accent)}
       el("button",{class:"btn sm",type:"button",onclick:trazer},"Trazer para cá"));n.hidden=false;}
   function trazer(){const F=faltaTrazer();if(!F.length)return;
     const linhas=F.map(c=>{const s=el("select",{"aria-label":"Tipo de "+(c.nome||"campanha")},el("option",{value:"campanha"},"Campanha"),el("option",{value:"projeto"},"Projeto"),el("option",{value:""},"Não trazer"));
-      if(/implanta|divulga|projeto/i.test(c.nome||""))s.value="projeto";return {c,s};});
+      return {c,s};});
     $("layer").textContent="";
     $("layer").append(el("div",{class:"ov"},el("div",{class:"box",role:"dialog","aria-modal":"true","aria-labelledby":"imT"},
       el("h2",{id:"imT"},"Trazer da versão anterior"),
-      el("p",{class:"hint"},"Escolha o tipo de cada uma. Elas entram como rascunho, para você revisar e publicar. Nas que virarem projeto, as fases viram etapas e as ações viram tarefas. A versão anterior continua guardada."),
+      el("p",{class:"hint"},"Todas vêm como Campanha. Troque para Projeto só se for um trabalho longo, em etapas. Elas entram como rascunho, para você revisar e publicar. Nas que virarem projeto, as fases viram etapas e as ações viram tarefas. A versão anterior continua guardada."),
       el("div",{class:"imp"},...linhas.map(({c,s})=>el("label",null,el("span",null,el("b",null,c.nome||"Sem nome"),el("br"),el("span",{class:"hint"},`${fd(c.inicio)} a ${fd(c.fim)}`)),s))),
       el("div",{style:"display:flex;gap:8px;justify-content:flex-end"},el("button",{class:"btn",type:"button",onclick:fecharLayer},"Cancelar"),
         el("button",{class:"btn primary",type:"button",onclick:async ev=>{ev.currentTarget.disabled=true;let n=0;
