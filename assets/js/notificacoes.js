@@ -27,7 +27,7 @@
   }
 
   let me = null, btn = null, painel = null, users = [];
-  const D = { tarefas: [], campanhas_multicanal: [], agenda_rotinas: [], aprov: [] };
+  const D = { tarefas: [], agenda_rotinas: [], aprov: [] };
   const KV = () => "central-mkt:notif-visto:" + (me && me.email || "");
   const visto = () => { try { return localStorage.getItem(KV()) || ""; } catch (_) { return ""; } };
   const marcarVisto = () => { try { localStorage.setItem(KV(), new Date().toISOString()); } catch (_) {} };
@@ -55,9 +55,16 @@
       if (t.fase === "realizado") return;
       const href = url("tarefas.html?t=" + encodeURIComponent(t.id));
       const R = t.responsaveis || [];
-      if (R.includes(eu) && t.entrega) addPrazo(t.entrega, t.titulo || "Tarefa", "Tarefa", href);
+      // tarefas que vêm de Campanhas e projetos levam o nome do projeto
+      const rot = t.projeto ? (t.projeto.tipo === "campanha" ? "Campanha " : "Projeto ") + curto(t.projeto.nome || "", 40) : "Tarefa";
+      if (R.includes(eu) && t.entrega) addPrazo(t.entrega, t.titulo || "Tarefa", rot, href);
       const outros = R.filter(e => e !== eu);
-      if (t.entrega && !R.includes(eu)) addEquipe(t.entrega, t.titulo || "Tarefa", "Tarefa", quem(outros), href);
+      if (t.entrega && !R.includes(eu)) addEquipe(t.entrega, t.titulo || "Tarefa", rot, quem(outros), href);
+      // para o dono da Central: datas de tarefas de projeto mudadas pela equipe, com o motivo
+      if (t.projeto && window.Central && Central.ehDono && Central.ehDono(me)) (t.historico || []).forEach(h => {
+        if (!h.motivo || h.por === eu || !h.em || h.em < desde) return;
+        coments.push({ tipo: "comentario", em: h.em, novo: !v || h.em > v, titulo: `${nome(h.por)} mudou a entrega de “${curto(t.titulo || "Tarefa", 50)}” para ${String(h.para || "").split("-").reverse().slice(0, 2).join("/")}`, sub: "Motivo: " + curto(h.motivo, 90), href });
+      });
       (t.subtarefas || []).forEach(s => { if (s.feito || !s.data) return;
         if (s.resp === eu) addPrazo(s.data, s.texto || "Subtarefa", "Subtarefa de " + curto(t.titulo || "tarefa", 40), href);
         else addEquipe(s.data, s.texto || "Subtarefa", "Subtarefa de " + curto(t.titulo || "tarefa", 40), s.resp ? nome(s.resp) : "", href); });
@@ -67,15 +74,6 @@
         coments.push({ tipo: "comentario", em: c.em, novo: !v || c.em > v, titulo: `${nome(c.autor)} comentou em “${curto(t.titulo || "Tarefa", 50)}”`, sub: curto(c.texto, 90), href });
       });
     });
-    // ações das campanhas integradas
-    D.campanhas_multicanal.forEach(doc => (doc.campanhas || []).forEach(c => {
-      if (c.status === "encerrada") return;
-      Object.keys(c.canais || {}).forEach(k => { const cn = c.canais[k] || {}; if (!cn.ativo) return;
-        (cn.acoes || []).forEach(a => { if (a.status === "feito" || a.status === "cancelado" || !a.data) return;
-          if (a.resp === eu) addPrazo(a.data, a.nome || "Ação", "Campanha " + curto(c.nome || "", 40), url("campanhas.html?v=minhas"));
-          else addEquipe(a.data, a.nome || "Ação", "Campanha " + curto(c.nome || "", 40), a.resp ? nome(a.resp) : "", url("campanhas.html?v=crono")); });
-      });
-    }));
     // tarefas rápidas da agenda (o servidor só entrega o registro da própria pessoa)
     D.agenda_rotinas.filter(r => r.id === (window.Auth && Auth.docId ? Auth.docId(eu) : eu) || r.dono === eu).forEach(r => (r.itens || []).forEach(i => {
       if (i.tipo === "diaria" || i.feito) return;
@@ -150,7 +148,6 @@
     setTimeout(() => {
       assinar("usuarios", L => users = L.map(u => Object.assign({ email: u.email || u.id }, u)));
       assinar("tarefas", L => D.tarefas = L);
-      assinar("campanhas_multicanal", L => D.campanhas_multicanal = L);
       assinar("agenda_rotinas", L => D.agenda_rotinas = L);
       if (window.Custos && Custos.watch) Custos.watch(st => { D.aprov = Custos.pendencias(st.raw); atualizaBotao(); }, ["custos", "eventos", "producao"]);
     }, 1200);

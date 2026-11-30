@@ -65,6 +65,12 @@
 .card .lb{display:flex;gap:4px;flex-wrap:wrap}
 .card .lb span{font-size:10.5px;font-weight:800;letter-spacing:.02em;border-radius:4px;padding:1px 7px;color:var(--pc);background:var(--pb)}
 .card .t{font-weight:600;font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+/* tarefas de projeto ou campanha (página Campanhas e projetos): borda e etiqueta, sempre no topo da coluna */
+.card.pj{box-shadow:inset 3px 0 0 var(--info),0 1px 1px rgba(9,30,66,.16),0 0 1px rgba(9,30,66,.2)}
+.pjt{display:inline-flex;align-items:center;gap:5px;max-width:100%;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;background:var(--info-bg);color:var(--info);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pjt.campanha{background:var(--accent-soft);color:var(--accent)}
+.pjbox{background:var(--info-bg);color:var(--info);border-radius:8px;padding:9px 12px;font-size:13px;font-weight:600;margin-top:8px}
+.pjbox a{color:inherit}
 .card .ft{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .card .bd{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--muted);border-radius:5px;padding:2px 6px;white-space:nowrap}
 .card .bd.dt{background:var(--surface-2)}
@@ -234,6 +240,7 @@ td.tt{font-weight:600;max-width:340px}
     <div class="ph">
       <div class="r1"><input class="title" type="text" id="iTitulo" maxlength="140" placeholder="Nome da tarefa" aria-label="Nome da tarefa"><button class="x" type="button" id="closeBtn" aria-label="Fechar">×</button></div>
       <div class="hint" id="meta"></div>
+      <div class="pjbox" id="pjBox" hidden></div>
     </div>
     <div class="pb">
       <div class="props">
@@ -363,7 +370,12 @@ td.tt{font-weight:600;max-width:340px}
     const tem=(t,e)=>(t.responsaveis||[]).includes(e)||(t.subtarefas||[]).some(x=>!x.feito&&x.resp===e);
     return tasks.filter(t=>(!F.resp||(F.resp==="__eu"?tem(t,me.email):F.resp==="__sem"?!(t.responsaveis||[]).length:tem(t,F.resp)))
       &&(!F.pri||priOf(t).k===F.pri)&&(!q||[t.titulo,t.descricao,t.briefing].join(" ").toLowerCase().includes(q)));}
-  const sortT=a=>a.slice().sort((x,y)=>{const pr=k=>PRI.findIndex(p=>p.k===priOf(k).k);return (x.entrega||"9999").localeCompare(y.entrega||"9999")||pr(x)-pr(y);});
+  // tarefas de projeto/campanha sempre na frente da fila; depois por entrega e prioridade
+  const sortT=a=>a.slice().sort((x,y)=>{const pr=k=>PRI.findIndex(p=>p.k===priOf(k).k);return (!!y.projeto-!!x.projeto)||(x.entrega||"9999").localeCompare(y.entrega||"9999")||pr(x)-pr(y);});
+  const pjTag=t=>t.projeto?el("span",{class:"pjt "+(t.projeto.tipo==="campanha"?"campanha":""),title:(t.projeto.tipo==="campanha"?"Campanha":"Projeto")+": "+(t.projeto.nome||"")+(t.projeto.onde?" · "+t.projeto.onde:"")},
+    (t.projeto.tipo==="campanha"?"Campanha · ":"Projeto · ")+(t.projeto.nome||"")):null;
+  // tarefa de projeto: só o dono da Central muda título, responsável e exclui; os outros mudam datas com motivo
+  const travada=t=>!!(t&&t.projeto)&&!Central.ehDono(me);
 
   function fillFilters(){const r=$("fResp"),cur=F.resp;r.textContent="";
     r.append(el("option",{value:""},"Todos os responsáveis"),el("option",{value:"__eu"},"Minhas tarefas"),el("option",{value:"__sem"},"Sem responsável"),...users.map(u=>el("option",{value:u.email},u.nome||u.email)));r.value=cur;
@@ -398,9 +410,9 @@ td.tt{font-weight:600;max-width:340px}
     const na=(t.anexos||[]).length;if(na)ft.append(bd("","ax",String(na),`${na} arquivo${na===1?"":"s"}`));
     if(t.serie)ft.append(bd("","rp",null,"Tarefa repetida"));
     ft.append(avs(t));
-    return el("div",{class:"card"+(done?" done":""),style:`--pc:var(${p.c});--pb:var(${p.b})`,draggable:"true",tabindex:"0",role:"button","aria-label":`${t.titulo||"Tarefa"} · ${p.n}${t.entrega?" · entrega "+fd(t.entrega):""}`,
+    return el("div",{class:"card"+(done?" done":"")+(t.projeto?" pj":""),style:`--pc:var(${p.c});--pb:var(${p.b})`,draggable:"true",tabindex:"0",role:"button","aria-label":`${t.titulo||"Tarefa"} · ${p.n}${t.entrega?" · entrega "+fd(t.entrega):""}`,
       onclick:()=>openTask(t),onkeydown:e=>{if(e.key==="Enter")openTask(t);},ondragstart:e=>e.dataTransfer.setData("text/plain",t.id)},
-      p.k!=="normal"?el("div",{class:"lb"},el("span",null,p.n)):null,
+      p.k!=="normal"||t.projeto?el("div",{class:"lb"},p.k!=="normal"?el("span",null,p.n):null,pjTag(t)):null,
       el("div",{class:"t"},t.titulo||"Sem nome"),ft);}
   // Kanban por mês:
   // - Ideia: repete em todos os meses (a partir do mês em que foi criada) até virar demanda ou projeto (mudar de fase).
@@ -437,7 +449,7 @@ td.tt{font-weight:600;max-width:340px}
       const g=el("div",{class:"lgroup",style:`--c:var(${f.c})`},el("header",null,el("i",{class:"dot",style:`--c:var(${f.c})`}),el("b",null,f.n),el("span",null,items.length),el("button",{type:"button",class:"btn",style:"padding:5px 10px;font-size:12.5px",onclick:()=>openTask(null,{fase:f.k})},"+ Tarefa")));
       if(!items.length)g.append(el("div",{class:"lempty"},"Nenhuma tarefa nesta fase."));
       else{const tb=el("tbody");items.forEach(t=>tb.append(el("tr",{tabindex:"0",onclick:()=>openTask(t),onkeydown:e=>{if(e.key==="Enter")openTask(t);}},
-        el("td",{class:"tt"},t.titulo||"Sem nome",t.serie?el("span",{class:"rp-tag",title:"Tarefa repetida"},"↻"):null,stkEl(t)?el("span",{style:"margin-left:8px"},stkEl(t)):null),el("td",null,avs(t)),el("td",null,priTag(t)),el("td",{class:"due"},fd(t.inicio)||"—"),el("td",null,dueEl(t)||el("span",{class:"due"},"—")),el("td",null,cmts(t)||""))));
+        el("td",{class:"tt"},t.projeto?el("div",null,pjTag(t)):null,t.titulo||"Sem nome",t.serie?el("span",{class:"rp-tag",title:"Tarefa repetida"},"↻"):null,stkEl(t)?el("span",{style:"margin-left:8px"},stkEl(t)):null),el("td",null,avs(t)),el("td",null,priTag(t)),el("td",{class:"due"},fd(t.inicio)||"—"),el("td",null,dueEl(t)||el("span",{class:"due"},"—")),el("td",null,cmts(t)||""))));
         g.append(el("div",{class:"tw"},el("table",null,el("thead",null,el("tr",null,...["Tarefa","Responsáveis","Prioridade","Início","Entrega","Comentários"].map(h=>el("th",null,h)))),tb)));}
       v.append(g);});}
   function renderCal(){$("mTitle").textContent=`${MESES[M]} ${Y}`;const dw=$("dow");dw.textContent="";DOW.forEach(d=>dw.append(el("div",null,d)));
@@ -447,7 +459,8 @@ td.tt{font-weight:600;max-width:340px}
       const c=el("div",{class:"day"+(s===td?" today":"")+(items.length?"":" blank")},el("span",{class:"num"},pad(d)));
       items.forEach(t=>{const f=faseOf(t);c.append(el("button",{type:"button",class:"chip"+(f.k==="realizado"?" done":""),style:`--c:var(${priOf(t).c})`,draggable:"true",title:`${t.titulo} · ${f.n} · ${priOf(t).n}`,
         onclick:()=>openTask(t),ondragstart:e=>e.dataTransfer.setData("text/plain",t.id)},el("span",null,t.titulo||"Sem nome"),el("small",{class:"fase",style:`color:var(${f.c})`},f.n)));});
-      drop(c,id=>{const t=tasks.find(x=>x.id===id);if(t&&t.entrega!==s)patch(t,{entrega:s},{tipo:"entrega",de:t.entrega||"",para:s});});
+      drop(c,id=>{const t=tasks.find(x=>x.id===id);if(!t||t.entrega===s)return;let mot="";if(travada(t)){mot=pedirMotivo(t);if(!mot)return;}
+        patch(t,{entrega:s},Object.assign({tipo:"entrega",de:t.entrega||"",para:s},mot?{motivo:mot}:{}));});
       g.append(c);}
     const tail=(7-(lead+days)%7)%7;for(let i=0;i<tail;i++)g.append(el("div",{class:"day out"}));
     const sem=L.filter(t=>!t.entrega).length; if(sem)$("grid").after(el("p",{class:"hint",id:"semEnt"},`${sem} tarefa(s) sem data de entrega não aparecem no calendário.`));}
@@ -462,6 +475,8 @@ td.tt{font-weight:600;max-width:340px}
     if(!$("overlay").hidden&&editingId){const t=tasks.find(x=>x.id===editingId);if(t){renderComments(t);renderHist(t);renderMeta(t);}}}
   $("viewSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;view=b.dataset.v;savePref();render();});
 
+  function pedirMotivo(t){const m=prompt(`Esta tarefa faz parte de “${(t.projeto&&t.projeto.nome)||"um projeto"}”. Qual o motivo da mudança de data?`,"");
+    return m&&m.trim().length>=5?m.trim().slice(0,300):(m!==null?(alert("Escreva o motivo com pelo menos 5 letras."),""):"");}
   // gravação com histórico
   const histItem=(o)=>Object.assign({id:uid(),por:me.email,em:new Date().toISOString()},o);
   async function patch(t,fields,hist){const body=Object.assign({},fields);if(hist)body.historico=(t.historico||[]).concat([histItem(hist)]);
@@ -485,12 +500,14 @@ td.tt{font-weight:600;max-width:340px}
     const ul=el("ul");H.forEach(x=>{let txt;
       if(x.tipo==="transferencia")txt=[el("b",null,userName(x.de)||"—")," → ",el("b",null,userName(x.para))," · fase ",el("b",null,(by(FASES,x.faseDe)||{n:"—"}).n)," → ",el("b",null,(by(FASES,x.fasePara)||{n:"—"}).n),x.nota?` · “${x.nota}”`:""];
       else if(x.tipo==="fase")txt=["Fase ",el("b",null,(by(FASES,x.faseDe)||{n:"—"}).n)," → ",el("b",null,(by(FASES,x.fasePara)||{n:"—"}).n)];
-      else if(x.tipo==="entrega")txt=["Entrega ",el("b",null,fd(x.de)||"—")," → ",el("b",null,fd(x.para))];
+      else if(x.tipo==="entrega")txt=[x.de!==x.para||!("iniDe" in x)?["Entrega ",el("b",null,fd(x.de)||"—")," → ",el("b",null,fd(x.para)||"—")]:"",
+        "iniDe" in x&&x.iniDe!==x.iniPara?[x.de!==x.para?" · início ":"Início ",el("b",null,fd(x.iniDe)||"—")," → ",el("b",null,fd(x.iniPara)||"—")]:"",
+        x.motivo?[" · motivo: ",el("b",null,`“${x.motivo}”`)]:""];
       else if(x.tipo==="criada")txt=["Tarefa criada"];
       else if(x.tipo==="subtarefa")txt=[x.feito?"Subtarefa concluída: ":"Subtarefa reaberta: ",el("b",null,x.texto||"")];
       else if(x.tipo==="repetida")txt=[x.origem?"Criada como repetição de outra tarefa":`Repetida em ${x.n} data(s): ${(x.datas||[]).map(fd).join(", ")}`];
       else txt=[x.tipo||"Alteração"];
-      ul.append(el("li",null,...txt,` · ${userName(x.por)} · ${fdt(x.em)}`));});h.append(ul);}
+      ul.append(el("li",null,...txt.flat(3),` · ${userName(x.por)} · ${fdt(x.em)}`));});h.append(ul);}
   function syncTransfer(t){const resp=(t&&t.responsaveis)||[];
     fillSel("tDe",[{k:"",n:"Ninguém (sem responsável)"}].concat(resp.map(e=>({k:e,n:userName(e)}))),resp.includes(me.email)?me.email:(resp[0]||""));
     fillSel("tPara",users.map(u=>({k:u.email,n:u.nome||u.email})),"");
@@ -504,6 +521,11 @@ td.tt{font-weight:600;max-width:340px}
     $("iIni").value=t?t.inicio||"":hoje(); $("iEnt").value=t?t.entrega||"":(preset&&preset.entrega)||"";
     buildRespOpts(t?t.responsaveis:[me.email]); $("iDesc").value=t?t.descricao||"":""; $("iBrief").value=t?t.briefing||"":"";
     $("cTxt").value=""; $("tNota").value=""; stLoad(t); anxLoad(t); rpReset(t); syncTransfer(t); renderComments(t); renderHist(t); renderMeta(t); renderDel();
+    const pj=t&&t.projeto,tv=travada(t),pb=$("pjBox");pb.hidden=!pj;pb.textContent="";
+    if(pj)pb.append(`${pj.tipo==="campanha"?"Campanha":"Projeto"} ${pj.nome||""}${pj.onde?" · "+pj.onde:""}. `,el("a",{href:"campanhas.html"},"Ver"),
+      tv?". Título e responsável são definidos pelo responsável pela Central. Para mudar uma data, informe o motivo do atraso ao salvar.":". Título, responsável e datas também mudam pelo editor do projeto.");
+    $("iTitulo").readOnly=tv;document.querySelectorAll("input[name=resp]").forEach(i=>i.disabled=tv);
+    $("secTransf").hidden=tv;$("secRep").hidden=!!pj;if(tv)$("delArea").textContent="";
     $("overlay").hidden=false; setTimeout(()=>$("iTitulo").focus(),40);}
   function closeTask(){$("overlay").hidden=true;editingId=null;}
   $("closeBtn").onclick=closeTask;$("newBtn").onclick=()=>openTask(null);
@@ -525,7 +547,11 @@ td.tt{font-weight:600;max-width:340px}
     const btn=$("saveBtn");btn.disabled=true;
     try{if(editingId){const t=tasks.find(x=>x.id===editingId);const H=[];
         if(t.fase!==body.fase)H.push(histItem({tipo:"fase",faseDe:t.fase,fasePara:body.fase}));
-        if((t.entrega||"")!==body.entrega)H.push(histItem({tipo:"entrega",de:t.entrega||"",para:body.entrega}));
+        const mudouData=(t.entrega||"")!==body.entrega||(travada(t)&&(t.inicio||"")!==body.inicio);
+        if(mudouData){let mot="";if(travada(t)){mot=pedirMotivo(t);if(!mot){btn.disabled=false;return err("Para mudar a data de uma tarefa de projeto, informe o motivo.");}
+            body.titulo=t.titulo;body.responsaveis=t.responsaveis||[];}
+          H.push(histItem(Object.assign({tipo:"entrega",de:t.entrega||"",para:body.entrega},travada(t)?{iniDe:t.inicio||"",iniPara:body.inicio}:{},mot?{motivo:mot}:{})));}
+        else if(travada(t)){body.titulo=t.titulo;body.responsaveis=t.responsaveis||[];}
         if(H.length)body.historico=(t.historico||[]).concat(H);
         await col.doc(editingId).update(body);toast("Tarefa salva");}
       else{body.criadoPor=me.email;body.comentarios=[];body.historico=[histItem({tipo:"criada"})];const r=await col.add(body);editingId=r.id;toast("Tarefa criada");

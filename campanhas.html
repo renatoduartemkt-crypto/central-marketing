@@ -203,10 +203,46 @@ h1 span{color:var(--accent)}
   function el(tag,attrs,...kids){const e=document.createElement(tag);if(attrs)for(const[k,v]of Object.entries(attrs)){if(v==null||v===false)continue;if(k==="class")e.className=v;else if(k==="style")e.setAttribute("style",v);else if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?"":v);}kids.flat().forEach(c=>{if(c!=null&&c!==false)e.append(c.nodeType?c:document.createTextNode(String(c)));});return e;}
   let tt;const toast=m=>{const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2800);};
 
-  let me=null,dono=false,colP=null,itens=[],users=[],antigos=[],pronto=false,fTipo="",fSt="ativos";
+  let me=null,dono=false,colP=null,colT=null,itens=[],users=[],antigos=[],tdocs={},pronto=false,fTipo="",fSt="ativos";
   try{fTipo=localStorage.getItem("cp-tipo")||"";fSt=localStorage.getItem("cp-st")||"ativos";}catch(_){}
   const equipe=()=>users.filter(u=>u.ativo!==false).sort((a,b)=>(a.nome||a.email).localeCompare(b.nome||b.email,"pt-BR"));
   const uNome=e=>{const u=users.find(x=>x.email===e);return u?(u.nome||u.email):(e||"");};
+
+  /* ---------- ligação com a página Tarefas ----------
+     Publicado, cada tarefa (projeto) ou ação (campanha) vira um registro na coleção "tarefas" com id fixo
+     pj_<projeto>_<tarefa> e o campo "projeto". Lá a equipe muda a situação e, com motivo, as datas.
+     Aqui a situação, as datas e o responsável vêm de lá (fonte da verdade depois de publicado). */
+  const FASE_DE={afazer:"a_fazer",andamento:"em_andamento",feito:"realizado"};
+  const ST_DE=f=>f==="realizado"?"feito":(f==="em_andamento"||f==="aguardando")?"andamento":"afazer";
+  const tid=(p,t)=>("pj_"+p.id+"_"+t.id).replace(/[^A-Za-z0-9_.@+-]/g,"_").slice(0,100);
+  // tarefas do projeto num formato único: título, entrega, início e onde (etapa ou canal)
+  function itensT(p){
+    if(p.tipo==="projeto")return etapas(p).flatMap(e=>(e.tarefas||[]).map(t=>({t,onde:e.nome||"Etapa",tit:t.titulo,ini:t.inicio,ent:t.entrega,set:(i,f)=>{t.inicio=i;t.entrega=f;}})));
+    return canaisOn(p).flatMap(c=>(canal(p,c.k).acoes||[]).map(t=>({t,onde:c.n,tit:t.nome,ini:t.data,ent:t.data,set:(i,f)=>{t.data=f||i;}})));}
+  // aplica o que está em Tarefas (situação, datas, responsável) sobre uma cópia do projeto publicado
+  function comTarefas(p){const c=clone(p);if(c.status==="rascunho")return c;
+    itensT(c).forEach(x=>{const d=tdocs[tid(c,x.t)];if(!d)return;x.t.status=ST_DE(d.fase);if((d.responsaveis||[])[0])x.t.resp=d.responsaveis[0];x.set(d.inicio||"",d.entrega||"");});
+    return c;}
+  // mudanças de data feitas em Tarefas, com o motivo (aparecem no histórico do projeto)
+  function motivos(p){return Object.entries(tdocs).filter(([,d])=>d.projeto&&d.projeto.id===p.id).flatMap(([,d])=>(d.historico||[]).filter(h=>h.motivo)
+    .map(h=>({em:h.em,por:h.por,txt:`${curto(d.titulo)}: entrega ${fd(h.de)} → ${fd(h.para)} · motivo: ${h.motivo}`})));}
+  async function sincronizar(p,base){if(!colT||p.status==="rascunho")return 0;
+    const bmap={};if(base)itensT(base).forEach(x=>bmap[x.t.id]=x);
+    const vivos=new Set(),agora=new Date().toISOString(),hi=o=>Object.assign({id:uid(),por:me.email,em:agora},o);let n=0;
+    for(const x of itensT(p)){if(!vale(x.t)||!x.t.resp)continue;const id=tid(p,x.t);vivos.add(id);
+      const projeto={id:p.id,nome:p.nome||"",tipo:p.tipo,onde:x.onde},d=tdocs[id];
+      if(!d){await colT.doc(id).set({titulo:x.tit||"",fase:FASE_DE[x.t.status]||"a_fazer",prioridade:"importante",inicio:x.ini||"",entrega:x.ent||"",responsaveis:[x.t.resp],
+        descricao:"",briefing:"",subtarefas:[],comentarios:[],projeto,criadoPor:me.email,historico:[hi({tipo:"criada"})]});n++;continue;}
+      const b=bmap[x.t.id],up={};
+      if(!b||b.tit!==x.tit)up.titulo=x.tit||"";
+      if(!b||b.t.resp!==x.t.resp)up.responsaveis=[x.t.resp];
+      if(!b||b.t.status!==x.t.status)up.fase=FASE_DE[x.t.status]||d.fase;
+      if(!b||(b.ini||"")!==(x.ini||""))up.inicio=x.ini||"";
+      if(!b||(b.ent||"")!==(x.ent||"")){up.entrega=x.ent||"";if((d.entrega||"")!==up.entrega)up.historico=(d.historico||[]).concat([hi({tipo:"entrega",de:d.entrega||"",para:up.entrega})]);}
+      if(JSON.stringify(d.projeto||{})!==JSON.stringify(projeto))up.projeto=projeto;
+      if(Object.keys(up).length){await colT.doc(id).update(up);n++;}}
+    for(const [id,d] of Object.entries(tdocs))if(d.projeto&&d.projeto.id===p.id&&!vivos.has(id)){await colT.doc(id).delete();n++;}
+    return n;}
 
   /* ---------- cálculos ---------- */
   const vale=t=>t.status!=="cancelado", feita=t=>t.status==="feito";
@@ -261,7 +297,7 @@ h1 span{color:var(--accent)}
       el("span",null,dono?"Crie um projeto (trabalho longo, com etapas) ou uma campanha (período curto, por canais). Ele fica como rascunho até você publicar.":"Quando o responsável pela Central publicar uma campanha ou projeto, ele aparece aqui."),
       dono?el("button",{class:"btn primary",type:"button",onclick:escolherTipo},"+ Criar"):null));return;}
     const tb=el("tbody");
-    L.forEach(p=>{const g=progresso(p),pc=g.n?Math.round(g.ok/g.n*100):0,s=ST[p.status]||ST.rascunho;
+    L.forEach(p=>{const g=progresso(comTarefas(p)),pc=g.n?Math.round(g.ok/g.n*100):0,s=ST[p.status]||ST.rascunho;
       tb.append(el("tr",{tabindex:"0",onclick:()=>abrir(p.id),onkeydown:ev=>{if(ev.key==="Enter")abrir(p.id);}},
         el("td",null,el("div",{class:"nm"},el("b",null,p.nome||"Sem nome"),el("span",null,el("span",{class:"tag "+p.tipo},p.tipo==="projeto"?"Projeto":"Campanha")))),
         el("td",null,el("span",{class:"st",style:`--sc:var(${s.c})`},s.n)),
@@ -289,7 +325,7 @@ h1 span{color:var(--accent)}
   /* ---------- editor ---------- */
   let E=null; // {p: cópia em edição, base: como estava salvo, no: item da árvore, novo, ro}
   const sujo=()=>E&&JSON.stringify(E.p)!==E.base;
-  function abrir(id){const p=itens.find(x=>x.id===id);if(p)editar(clone(p),false);}
+  function abrir(id){const p=itens.find(x=>x.id===id);if(p)editar(comTarefas(p),false);}
   function editar(p,novo){E={p,base:novo?"":JSON.stringify(p),no:"root",novo,ro:!dono};desenhar();}
   function fecharEd(forcar){if(!forcar&&!E.ro&&sujo()&&!confirm("Há mudanças não salvas. Fechar mesmo assim?"))return;E=null;fecharLayer();renderLista();}
   document.addEventListener("keydown",ev=>{if(ev.key!=="Escape")return;if(E)fecharEd();else if($("layer").firstChild)fecharLayer();});
@@ -414,12 +450,12 @@ h1 span{color:var(--accent)}
     if(!E.ro){s.append(el("h3",null,p.status==="rascunho"?"Antes de publicar":"Pendências"));
       if(!P.length)s.append(el("div",{class:"okbox"},p.status==="rascunho"?"Tudo pronto para publicar.":"Nada pendente."));
       s.append(el("div",{class:"pend"},...B.map(x=>el("button",{type:"button",onclick:()=>irPara(x.n)},x.t)),...A.map(x=>el("button",{type:"button",class:"av",onclick:()=>irPara(x.n)},x.t))));}
-    const H=(p.historico||[]).slice(-6).reverse();
+    const H=(p.historico||[]).concat(motivos(p)).sort((a,b)=>String(a.em).localeCompare(String(b.em))).slice(-8).reverse();
     if(H.length)s.append(el("h3",null,"Histórico"),el("div",{class:"hist"},...H.map(h=>el("div",null,el("b",null,h.txt),el("br"),`${uNome(h.por)} · ${new Date(h.em).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}`))));}
   function irPara(n){if(n==="add"){if(E.p.tipo==="projeto")novaEtapa();else{E.no="root";const d=document.querySelector(".ed-tree details");if(d)d.open=true;arvore();centro();}return;}E.no=n;arvore();centro();}
 
   function rodape(){const f=$("edFoot");if(!f)return;f.textContent="";const p=E.p;
-    if(E.ro){f.append(el("span",{class:"hint"},"Só o responsável pela Central altera. Se uma data sua precisar mudar, avise o responsável."),el("span",{class:"sp"}),el("button",{class:"btn",type:"button",onclick:()=>fecharEd(true)},"Fechar"));return;}
+    if(E.ro){f.append(el("span",{class:"hint"},"Só o responsável pela Central altera. Para atualizar a situação ou mudar uma data sua (com o motivo), use a página Tarefas."),el("span",{class:"sp"}),el("button",{class:"btn",type:"button",onclick:()=>fecharEd(true)},"Fechar"));return;}
     if(!E.novo)f.append(el("button",{class:"btn danger",type:"button",onclick:excluir},"Excluir"),el("button",{class:"btn",type:"button",onclick:duplicar},"Duplicar"));
     f.append(el("span",{class:"sp"}),el("button",{class:"btn",type:"button",onclick:()=>fecharEd()},"Fechar"));
     if(p.status==="rascunho")f.append(el("button",{class:"btn",type:"button",onclick:()=>salvar()},"Salvar rascunho"),el("button",{class:"btn primary",type:"button",onclick:publicar},"Revisar e publicar"));
@@ -436,7 +472,7 @@ h1 span{color:var(--accent)}
     return out.slice(0,8);}
   async function salvar(novoSt,evento){const p=E.p;
     if(!(p.nome||"").trim()){E.no="root";arvore();centro();toast("Dê um nome antes de salvar.");return false;}
-    const antes=E.novo?null:itens.find(x=>x.id===p.id),agora=new Date().toISOString();
+    const antes=E.base?JSON.parse(E.base):null,agora=new Date().toISOString();
     if(novoSt){p.status=novoSt;if(novoSt==="publicado"&&!p.publicadoEm)p.publicadoEm=agora;}
     const H=p.historico=p.historico||[],reg=txt=>H.push({em:agora,por:me.email,txt});
     if(E.novo)reg("Criado como rascunho");
@@ -445,13 +481,14 @@ h1 span{color:var(--accent)}
     p.dono=p.dono||me.email;p.criadoEm=p.criadoEm||agora;
     const dados=clone(p);delete dados.id;
     try{await colP.doc(p.id).set(dados);}catch(e){toast((e&&e.message)||"Não foi possível salvar.");return false;}
-    E.novo=false;E.base=JSON.stringify(p);topo();arvore();lado();rodape();toast(evento||"Salvo");return true;}
+    let nt=0;try{nt=await sincronizar(p,antes&&antes.status!=="rascunho"?antes:null);}catch(e){toast("Salvo, mas as tarefas não foram atualizadas: "+((e&&e.message)||"erro"));}
+    E.novo=false;E.base=JSON.stringify(p);topo();arvore();lado();rodape();toast((evento||"Salvo")+(nt?` · ${nt} tarefa${nt>1?"s":""} atualizada${nt>1?"s":""} em Tarefas`:""));return true;}
   async function publicar(){const B=bloqueios(E.p);
     if(B.length){irPara(B[0].n);toast(`Falta${B.length>1?"m":""} ${B.length} item${B.length>1?"s":""} para publicar. Veja “Antes de publicar”.`);return;}
-    if(!confirm("Publicar? A equipe toda passa a ver este "+(E.p.tipo==="projeto"?"projeto":"campanha")+"."))return;
+    if(!confirm("Publicar? A equipe toda passa a ver "+(E.p.tipo==="projeto"?"este projeto":"esta campanha")+", e cada "+(E.p.tipo==="projeto"?"tarefa":"ação")+" entra na página Tarefas, no topo da fila do responsável."))return;
     if(await salvar("publicado","Publicado"))fecharEd(true);}
-  async function excluir(){if(!confirm(`Excluir “${E.p.nome||"sem nome"}”? Não dá para desfazer.`))return;
-    try{await colP.doc(E.p.id).delete();toast("Excluído");fecharEd(true);}catch(e){toast((e&&e.message)||"Não foi possível excluir.");}}
+  async function excluir(){if(!confirm(`Excluir “${E.p.nome||"sem nome"}”? As tarefas dele também saem da página Tarefas. Não dá para desfazer.`))return;
+    try{await colP.doc(E.p.id).delete();for(const [id,d] of Object.entries(tdocs))if(d.projeto&&d.projeto.id===E.p.id)await colT.doc(id).delete();toast("Excluído");fecharEd(true);}catch(e){toast((e&&e.message)||"Não foi possível excluir.");}}
   function duplicar(){if(sujo()&&!confirm("Duplicar sem salvar as mudanças abertas?"))return;
     const k=clone(itens.find(x=>x.id===E.p.id)||E.p);k.id=uid();k.nome=(k.nome||"")+" (cópia)";k.status="rascunho";k.historico=[];delete k.publicadoEm;delete k.criadoEm;
     etapas(k).forEach(e=>{e.id=uid();(e.tarefas||[]).forEach(t=>{t.id=uid();t.status="afazer";});});
@@ -494,7 +531,8 @@ h1 span{color:var(--accent)}
   $("newBtn").onclick=escolherTipo;
   Central.boot("campanhas",user=>{me=user;dono=Central.ehDono(user);$("newBtn").hidden=!dono;
     if(!dono&&fSt==="rascunho")fSt="ativos";
-    colP=Store.collection("projetos");pronto=true;renderLista();
+    colP=Store.collection("projetos");colT=Store.collection("tarefas");pronto=true;renderLista();
+    colT.onSnapshot(sn=>{const o={};sn.docs.forEach(d=>{const x=d.data();if(x&&x.projeto)o[d.id]=x;});tdocs=o;if(!E)renderLista();else if(E.ro)lado();},()=>{});
     Store.collection("usuarios").onSnapshot(sn=>{users=sn.docs.map(d=>d.data()).filter(u=>u&&u.email);if(!E)renderLista();},()=>{});
     colP.onSnapshot(sn=>{itens=sn.docs.map(d=>Object.assign({},d.data(),{id:d.id})).filter(p=>p.tipo&&(dono||p.status!=="rascunho"));if(!E)renderLista();avisoAntigos();},
       ()=>{const n=$("notice");n.textContent="Não foi possível carregar. Recarregue a página.";n.hidden=false;});

@@ -53,6 +53,19 @@ const AST_CAMP_ = ['afazer', 'andamento', 'feito', 'cancelado'];
 // publicado, a equipe toda lê. Só o dono da Central cria, altera e exclui.
 function donoCentral_() { return (prop_('ADMIN_USUARIO') || 'renatoduarte.mkt@gmail.com').trim().toLowerCase(); }
 function ehDonoCentral_(eu) { return !!eu && String(eu.email || '').toLowerCase() === donoCentral_(); }
+// Tarefa que veio de um projeto/campanha publicado (campo "projeto"): só o dono da Central muda projeto, título e responsável.
+// Os outros podem mudar situação, descrição, subtarefas etc.; mudar início ou entrega exige um item novo no histórico com o motivo.
+function checarTarefaProjeto_(eu, antigo, novo) {
+  if (ehDonoCentral_(eu)) return;
+  const j = function (x) { return JSON.stringify(x === undefined ? null : x); };
+  if (!antigo || !antigo.projeto) { if (novo.projeto) throw new Error('Só o responsável pela Central cria tarefas de projeto.'); return; }
+  if (j(antigo.projeto) !== j(novo.projeto)) throw new Error('Esta tarefa pertence a um projeto e não pode ser desligada dele.');
+  if (j(antigo.titulo) !== j(novo.titulo) || j(antigo.responsaveis) !== j(novo.responsaveis)) throw new Error('Título e responsável de tarefa de projeto só o responsável pela Central altera.');
+  if (String(antigo.inicio || '') === String(novo.inicio || '') && String(antigo.entrega || '') === String(novo.entrega || '')) return;
+  const H = novo.historico || [], h = H[H.length - 1];
+  if (H.length <= (antigo.historico || []).length || !h || h.tipo !== 'entrega' || h.por !== eu.email || String(h.motivo || '').trim().length < 5)
+    throw new Error('Para mudar a data de uma tarefa de projeto, informe o motivo.');
+}
 // coleções de dinheiro das contas de anúncio: quem criou fica registrado pelo servidor; só o autor ou um administrador apaga
 const COL_AUTORIA_ = ['trafego_recargas', 'trafego_relatorios'];
 const CHUNK = 45000;           // limite seguro por célula (o Sheets aceita 50.000 caracteres)
@@ -61,7 +74,7 @@ const ABA_MOV = 'Movimentações de brindes';
 
 /* ======================= entrada da API (site no GitHub) ======================= */
 
-const VERSAO_API = '2026-11-30a';
+const VERSAO_API = '2026-11-30b';
 
 /** Abrir o link /exec no navegador mostra só o status do backend (as telas ficam no GitHub). */
 function doGet() {
@@ -564,6 +577,7 @@ function escrever_(eu, col, id, dados, acao) {
     checarAprovacao_(eu, antigo && antigo.dados, final);
     checarMetas_(eu, col, antigo && antigo.dados, final);
     checarPlano_(eu, col, antigo && antigo.dados, final);
+    if (col === 'tarefas') checarTarefaProjeto_(eu, antigo && antigo.dados, final);
     final.atualizadoEm = new Date().toISOString();
     final.atualizadoPor = eu.email;                 // o servidor sempre carimba quem gravou
     if (!antigo && !final.criadoEm) final.criadoEm = final.atualizadoEm;
@@ -580,6 +594,7 @@ function excluir_(eu, col, id) {
     if (!antigo) return { ok: true };
     if (col === 'brindes_mov') throw new Error('Movimentações de brindes não podem ser apagadas. Use “Estornar”.');
     if ((col === 'metas_mensais' || col === 'centros_custo' || col === 'plan_bi') && !isAdmin_(eu)) throw new Error(col === 'plan_bi' ? 'Só o administrador exclui a base de análise.' : 'Só o administrador exclui metas e centros de custo.');
+    if (col === 'tarefas' && antigo.dados && antigo.dados.projeto && !ehDonoCentral_(eu)) throw new Error('Tarefas de projeto só saem pelo editor do projeto.');
     if (COL_AUTORIA_.indexOf(col) >= 0 && !isAdmin_(eu) && antigo.dados.criadoPor !== eu.email) throw new Error('Só quem lançou ou um administrador pode excluir este registro.');
     if (antigo.dados && antigo.dados.status === 'aprovado' && !isAdmin_(eu)) throw new Error('Só administradores excluem registros aprovados.');
     const sh = aba_(col);
