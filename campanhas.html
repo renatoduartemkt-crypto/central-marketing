@@ -131,6 +131,12 @@ h1 span{color:var(--accent)}
 .pend{display:flex;flex-direction:column;gap:6px}
 .pend button{border:0;background:var(--bad-bg);color:var(--bad);border-radius:8px;padding:7px 9px;text-align:left;font-size:12.5px;font-weight:600}
 .pend button.av{background:var(--warn-bg);color:var(--warn)}
+.card.warnc{background:var(--warn-bg);border-color:var(--warn);color:var(--warn)}
+.card.warnc h3{color:var(--warn)}
+.card.warnc p{margin:0;font-size:13.5px;line-height:1.45}
+.card.warnc .acts{display:flex;gap:8px;flex-wrap:wrap}
+.tn .late{margin-left:auto;flex:none;font-size:11px;font-weight:800;color:var(--warn);background:var(--warn-bg);border-radius:999px;padding:1px 6px}
+.prev{display:block;font-size:12px;font-weight:700;color:var(--warn)}
 .okbox{background:var(--ok-bg);color:var(--ok);border-radius:8px;padding:8px 10px;font-size:12.5px;font-weight:700}
 .hist{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted)}
 .hist b{color:var(--fg);font-weight:600}
@@ -285,6 +291,46 @@ h1 span{color:var(--accent)}
   function curto(t){t=String(t||"").trim();return t.length>45?t.slice(0,44)+"…":t;}
   const bloqueios=p=>pendencias(p).filter(x=>!x.av);
 
+  /* ---------- datas em cascata (projetos) ----------
+     Uma tarefa aberta e atrasada conta como entregue no mínimo hoje. Se a última entrega da etapa passa do fim dela,
+     a etapa atrasou; as seguintes herdam o mesmo atraso (dias corridos). A previsão é o fim da última etapa com o atraso. */
+  const addD=(s,n)=>{const d=new Date(s+"T12:00");d.setDate(d.getDate()+n);return d.toISOString().slice(0,10);};
+  const difD=(a,b)=>Math.round((new Date(b+"T12:00")-new Date(a+"T12:00"))/864e5);
+  function cascata(p){if(p.tipo!=="projeto")return null;const h=hoje(),L=[];let carry=0,primeiro=-1;
+    etapas(p).forEach((e,i)=>{if(!e.fim){L.push({e,carry,own:0,proj:"",causa:null});return;}
+      const T=(e.tarefas||[]).filter(t=>vale(t)&&!feita(t)&&t.entrega).map(t=>({t,d:t.entrega<h?h:t.entrega})).sort((a,b)=>a.d.localeCompare(b.d));
+      const ult=T[T.length-1],base=addD(e.fim,carry),proj=ult&&ult.d>base?ult.d:base,own=Math.max(0,difD(base,proj));
+      if(own>0&&primeiro<0)primeiro=i;carry=Math.max(0,difD(e.fim,proj));L.push({e,carry,own,proj,causa:own>0&&ult?ult.t:null});});
+    const fins=L.map(x=>x.proj).filter(Boolean).sort(),fimEt=fins[fins.length-1]||"",previsao=p.fim&&fimEt>p.fim?fimEt:(p.fim||fimEt);
+    return {L,primeiro,previsao,atraso:p.fim&&previsao?Math.max(0,difD(p.fim,previsao)):0};}
+  const nDias=n=>`${n} dia${n===1?"":"s"}`;
+  // empurra as etapas seguintes (e as tarefas abertas delas) pelo atraso da etapa i
+  function empurrar(i){const p=E.p,C=cascata(p),x=C.L[i],n=x.carry;if(!n)return;
+    const E2=etapas(p);E2[i].fim=x.proj;
+    E2.slice(i+1).forEach(e=>{if(e.inicio)e.inicio=addD(e.inicio,n);if(e.fim)e.fim=addD(e.fim,n);
+      (e.tarefas||[]).forEach(t=>{if(feita(t)||!vale(t))return;if(t.inicio)t.inicio=addD(t.inicio,n);if(t.entrega)t.entrega=addD(t.entrega,n);});});
+    const fins=E2.map(e=>e.fim).filter(Boolean).sort(),ult=fins[fins.length-1];const antes=p.fim;if(ult&&(!p.fim||ult>p.fim))p.fim=ult;
+    (E.eventos=E.eventos||[]).push(`Atraso em ${E2[i].nome||"etapa "+(i+1)}: etapas seguintes empurradas ${nDias(n)}${antes!==p.fim?` · entrega ${fd(antes)} → ${fd(p.fim)}`:""}`);
+    mudou(true);centro();toast(`Etapas seguintes empurradas ${nDias(n)}. Confira e salve.`);}
+  // mantém a entrega final e encaixa as etapas seguintes no tempo que sobrou (proporcional)
+  function apertar(i){const p=E.p,C=cascata(p),x=C.L[i],E2=etapas(p),seg=E2.slice(i+1);
+    if(!p.fim)return toast("Informe a entrega do projeto primeiro.");
+    const A2=addD(x.proj,1),F=p.fim,ini=seg.map(e=>e.inicio).filter(Boolean).sort(),A=ini[0];
+    if(A2>F)return toast("Não cabe: a etapa atrasada já passa da entrega final. Use “Empurrar”.");
+    E2[i].fim=x.proj;
+    if(A&&A<A2){const tot=difD(A,F),nov=difD(A2,F),m=d=>!d?d:d<A?d:tot<=0?F:addD(A2,Math.round(difD(A,d)*nov/tot));
+      seg.forEach(e=>{e.inicio=m(e.inicio);e.fim=m(e.fim);(e.tarefas||[]).forEach(t=>{if(feita(t)||!vale(t))return;t.inicio=m(t.inicio);t.entrega=m(t.entrega);});});}
+    (E.eventos=E.eventos||[]).push(`Atraso em ${E2[i].nome||"etapa "+(i+1)}: prazos das etapas seguintes apertados para manter a entrega em ${fd(F)}`);
+    mudou(true);centro();toast("Prazos apertados para manter a entrega. Confira e salve.");}
+  function cardCascata(p,soEtapa){const C=cascata(p);if(!C||C.primeiro<0)return null;const i=C.primeiro,x=C.L[i],e=x.e,nm=e.nome||`Etapa ${i+1}`;
+    if(soEtapa&&soEtapa!==e){const y=C.L.find(z=>z.e===soEtapa);return y&&y.carry?el("section",{class:"card warnc"},el("p",null,`Esta etapa herda ${nDias(y.carry)} de atraso de “${nm}”. Fim previsto: ${fd(y.proj)}.`)):null;}
+    const tem=etapas(p).length>i+1,causa=x.causa?`“${curto(x.causa.titulo)}”${x.causa.entrega<hoje()?" está atrasada":" vai até "+fd(x.causa.entrega)}`:"uma tarefa";
+    return el("section",{class:"card warnc"},el("h3",null,`${nm} está ${nDias(x.own)} atrasada`),
+      el("p",null,`${causa}, e o fim da etapa era ${fd(e.fim)}. `,tem?`Se nada mudar, as etapas seguintes também atrasam e `:"",
+        C.atraso?`a entrega passa de ${fd(p.fim)} para ${fd(C.previsao)}.`:`a entrega final ainda fica dentro do prazo (${fd(p.fim)}).`),
+      E.ro?null:el("div",{class:"acts"},el("button",{type:"button",class:"btn sm",onclick:()=>empurrar(i)},tem?"Empurrar as etapas seguintes":"Estender a etapa"),
+        tem?el("button",{type:"button",class:"btn sm",onclick:()=>apertar(i)},"Manter a entrega e apertar os prazos"):null));}
+
   /* ---------- lista ---------- */
   function filtrados(){return itens.filter(p=>(!fTipo||p.tipo===fTipo)&&(fSt==="ativos"?p.status!=="concluido":p.status===fSt))
     .sort((a,b)=>(a.status==="rascunho")-(b.status==="rascunho")||String(a.fim||"9").localeCompare(String(b.fim||"9"))||String(a.nome).localeCompare(String(b.nome),"pt-BR"));}
@@ -301,7 +347,7 @@ h1 span{color:var(--accent)}
       tb.append(el("tr",{tabindex:"0",onclick:()=>abrir(p.id),onkeydown:ev=>{if(ev.key==="Enter")abrir(p.id);}},
         el("td",null,el("div",{class:"nm"},el("b",null,p.nome||"Sem nome"),el("span",null,el("span",{class:"tag "+p.tipo},p.tipo==="projeto"?"Projeto":"Campanha")))),
         el("td",null,el("span",{class:"st",style:`--sc:var(${s.c})`},s.n)),
-        el("td",{class:"hide-m"},p.inicio||p.fim?`${fd(p.inicio)} a ${fd(p.fim)}`:"—"),
+        el("td",{class:"hide-m"},p.inicio||p.fim?`${fd(p.inicio)} a ${fd(p.fim)}`:"—",(C=>C&&C.atraso?el("span",{class:"prev"},`previsão ${fd(C.previsao)} (+${nDias(C.atraso)})`):null)(cascata(comTarefas(p)))),
         el("td",null,el("div",{class:"prog",style:`--p:${pc}%`},el("i"),el("span",null,g.n?`${g.ok}/${g.n}`:"sem tarefas"))),
         el("td",{class:"hide-m"},g.atr?el("span",{class:"atr"},`${g.atr} atrasada${g.atr>1?"s":""}`):g.prox?`${fdc(g.prox.entrega)} · ${g.prox.t.titulo||g.prox.t.nome||""}`:"—")));});
     box.append(el("table",null,el("thead",null,el("tr",null,el("th",null,"Nome"),el("th",null,"Situação"),el("th",{class:"hide-m"},"Período"),el("th",null,"Tarefas feitas"),el("th",{class:"hide-m"},"Próximo prazo"))),tb));}
@@ -372,7 +418,8 @@ h1 span{color:var(--accent)}
     const no=(n,lb,cls)=>el("button",{type:"button",class:"tn "+(cls||""),"aria-current":String(E.no===n),onclick:()=>{E.no=n;arvore();centro();}},ic(n),el("span",{class:"lb"},lb));
     t.append(no("root",p.tipo==="projeto"?"Projeto":"Campanha","root"));
     if(p.tipo==="projeto"){t.append(el("div",{class:"tgrp"},"Etapas"));
-      etapas(p).forEach((e,i)=>t.append(no("e:"+e.id,`${i+1}. ${e.nome||"Etapa sem nome"}`,"l1")));
+      const C=cascata(p);etapas(p).forEach((e,i)=>{const b=no("e:"+e.id,`${i+1}. ${e.nome||"Etapa sem nome"}`,"l1"),x=C.L[i];
+        if(x&&x.carry)b.append(el("span",{class:"late",title:`${nDias(x.carry)} de atraso previsto`},"+"+x.carry+"d"));t.append(b);});
       if(!E.ro)t.append(el("button",{type:"button",class:"tn l1 add",onclick:novaEtapa},"+ Nova etapa"));}
     else{t.append(el("div",{class:"tgrp"},"Canais"));
       canaisOn(p).forEach(c=>t.append(no("c:"+c.k,c.n,"l1")));
@@ -385,12 +432,12 @@ h1 span{color:var(--accent)}
     setTimeout(()=>{const i=document.querySelector("#edMain input");if(i)i.focus();},30);}
 
   function centro(){const m=$("edMain");if(!m)return;m.textContent="";const p=E.p,n=E.no;
-    if(n==="root")m.append(...(p.tipo==="projeto"?formProjeto(p):formCampanha(p)));
+    if(n==="root")m.append(...(p.tipo==="projeto"?formProjeto(p):formCampanha(p)).filter(Boolean));
     else if(n.startsWith("e:")){const e=etapas(p).find(x=>"e:"+x.id===n);if(!e){E.no="root";return centro();}m.append(...formEtapa(p,e));}
     else if(n.startsWith("c:")){const k=n.slice(2);if(!canal(p,k).ativo){E.no="root";return centro();}m.append(...formCanal(p,k));}
     duracoes();m.scrollTop=0;}
   const card=(tit,sub,...kids)=>el("section",{class:"card"},el("h3",null,tit),sub?el("p",{class:"sub"},sub):null,...kids);
-  function formProjeto(p){return [
+  function formProjeto(p){return [cardCascata(p),
     card("Nome e objetivo",null,fld("Nome do projeto",inp(p,"nome",{maxlength:"90",placeholder:"Divulgação do aplicativo Lopes"})),
       fld("Objetivo",inp(p,"objetivo",{maxlength:"200",placeholder:"O que precisa ser verdade quando o projeto terminar"})),
       fld("Como vamos medir",inp(p,"meta",{maxlength:"160",placeholder:"500 clientes comprando pelo aplicativo até março"}))),
@@ -421,7 +468,7 @@ h1 span{color:var(--accent)}
     return box;}
   function formEtapa(p,e){const i=etapas(p).indexOf(e);e.tarefas=e.tarefas||[];
     const mover=d=>{const L=p.etapas,j=i+d;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];mudou();centro();};
-    return [card(`Etapa ${i+1}`,"Cada etapa começa quando a anterior termina. Se uma atrasar, as seguintes também atrasam.",
+    return [cardCascata(p,e),card(`Etapa ${i+1}`,"Cada etapa começa quando a anterior termina. Se uma atrasar, as seguintes também atrasam.",
         fld("Nome da etapa",inp(e,"nome",{maxlength:"80",placeholder:"Criação das peças"})),
         el("div",{class:"row2"},fld("Início",inp(e,"inicio",null,"date")),fld("Fim",inp(e,"fim",null,"date"))),durSpan(e),
         fld("Entregável",inp(e,"entregavel",{maxlength:"160",placeholder:"O que esta etapa entrega pronto"}))),
@@ -442,6 +489,7 @@ h1 span{color:var(--accent)}
     const kv=(k,v,cls)=>el("div",{class:"kv"},el("span",null,k),el("b",{class:cls||null},v));
     s.append(...[el("h3",null,"Resumo"),
       kv("Período",p.inicio||p.fim?`${fd(p.inicio)} a ${fd(p.fim)}${dias(p.inicio,p.fim)?` · ${dias(p.inicio,p.fim)} dias`:""}`:"a definir"),
+      (C=>C&&C.atraso?kv("Previsão de entrega",`${fd(C.previsao)} · ${nDias(C.atraso)} de atraso`,"atr"):null)(cascata(p)),
       p.tipo==="projeto"?kv("Etapas",String(etapas(p).length)):kv("Canais",canaisOn(p).map(c=>c.n).join(", ")||"nenhum"),
       kv(p.tipo==="projeto"?"Tarefas":"Ações",g.n?`${g.n} · ${g.ok} feitas`:"nenhuma"),
       g.atr?kv("Atrasadas",String(g.atr),"atr"):null,
@@ -476,7 +524,7 @@ h1 span{color:var(--accent)}
     if(novoSt){p.status=novoSt;if(novoSt==="publicado"&&!p.publicadoEm)p.publicadoEm=agora;}
     const H=p.historico=p.historico||[],reg=txt=>H.push({em:agora,por:me.email,txt});
     if(E.novo)reg("Criado como rascunho");
-    mudancasDeData(antes,p).forEach(reg);if(evento)reg(evento);
+    mudancasDeData(antes,p).forEach(reg);(E.eventos||[]).forEach(reg);E.eventos=[];if(evento)reg(evento);
     if(H.length>80)p.historico=H.slice(-80);
     p.dono=p.dono||me.email;p.criadoEm=p.criadoEm||agora;
     const dados=clone(p);delete dados.id;
