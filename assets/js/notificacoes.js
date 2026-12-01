@@ -155,30 +155,62 @@
     const tn = turno(); if (ultimo === tn) return;
     const L = demandasAtraso(); if (!L.length) return;
     try { localStorage.setItem(KJ(), tn); } catch (_) {}
+    mostrarJanela(L);
+  }
+  /* Cartão flutuante no canto inferior direito (no celular, rodapé de ponta a ponta): não escurece a página nem trava o uso.
+     Cabeçalho em laranja/vermelho com sino animado, contadores grandes e botão X para fechar (também fecha com Esc). */
+  function mostrarJanela(L){
+    const velha = document.getElementById("nt-jan"); if (velha) velha.remove();
     if (!document.getElementById("nt-jcss")) { const st = document.createElement("style"); st.id = "nt-jcss";
-      st.textContent = ".nt-jov{position:fixed;inset:0;background:rgba(10,16,28,.5);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}" +
-        ".nt-jbox{background:var(--surface);color:var(--fg);border-radius:14px;width:min(520px,100%);max-height:85vh;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 50px rgba(0,0,0,.3)}" +
-        ".nt-jbox h2{margin:0;font-size:19px;color:var(--navy)}.nt-jbox p{margin:0;font-size:13.5px;color:var(--muted)}" +
-        ".nt-jl{display:flex;flex-direction:column;gap:6px}.nt-jl a{display:flex;gap:10px;align-items:flex-start;text-decoration:none;color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:9px 11px}" +
-        ".nt-jl a:hover{border-color:var(--muted)}.nt-jl b{font-size:14px;display:block;overflow-wrap:anywhere}.nt-jl small{font-size:12px;color:var(--muted)}" +
+      st.textContent =
+        // width com !important: a regra do menu lateral (body.has-side > :not(#app-nav) { width:100% }) pega tudo que fica direto no body
+        ".nt-jan{position:fixed;left:auto;right:20px;bottom:20px;z-index:60;width:min(410px,calc(100vw - 32px))!important;max-height:calc(100vh - 40px);display:flex;flex-direction:column;" +
+          "background:var(--surface);color:var(--fg);border:2px solid var(--accent);border-radius:16px;overflow:hidden;box-shadow:0 18px 48px rgba(0,0,0,.35);" +
+          "animation:ntEntra .45s cubic-bezier(.2,.9,.3,1.2),ntBrilho 1.6s ease-out .5s 3}" +
+        ".nt-jh{position:relative;background:var(--grad);color:#fff;padding:14px 48px 14px 16px;display:flex;gap:12px;align-items:center}" +
+        ".nt-jsino{flex:none;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;animation:ntSino 1.2s ease-in-out .5s 3;transform-origin:50% 10%}" +
+        ".nt-jh h2{margin:0;font-size:18px;line-height:1.2;color:#fff}.nt-jh p{margin:2px 0 0;font-size:13px;color:rgba(255,255,255,.92)}" +
+        ".nt-jx{position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.18);color:#fff;font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center}" +
+        ".nt-jx:hover{background:rgba(0,0,0,.32)}.nt-jx:focus-visible{outline:2px solid #fff;outline-offset:2px}" +
+        ".nt-jn{display:flex;gap:8px;padding:12px 14px 4px}.nt-jn div{flex:1;border-radius:10px;padding:8px 10px;display:flex;align-items:baseline;gap:6px}" +
+        ".nt-jn b{font-size:24px;line-height:1}.nt-jn span{font-size:12.5px;font-weight:700}" +
+        ".nt-jn .a{background:var(--bad-bg);color:var(--bad)}.nt-jn .h{background:var(--warn-bg);color:var(--warn)}" +
+        ".nt-jl{display:flex;flex-direction:column;gap:6px;padding:8px 14px;overflow:auto}" +
+        ".nt-jl a{display:flex;gap:10px;align-items:flex-start;text-decoration:none;color:var(--fg);border:1px solid var(--line);border-left:4px solid var(--bad);border-radius:10px;padding:8px 10px}" +
+        ".nt-jl a.hj{border-left-color:var(--warn)}.nt-jl a:hover{border-color:var(--muted)}" +
+        ".nt-jl b{font-size:14px;display:block;overflow-wrap:anywhere}.nt-jl small{font-size:12px;color:var(--muted)}" +
         ".nt-jd{flex:none;font-size:11.5px;font-weight:800;border-radius:6px;padding:3px 7px;background:var(--bad-bg);color:var(--bad);white-space:nowrap}.nt-jd.hj{background:var(--warn-bg);color:var(--warn)}" +
         ".nt-jpj{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px;background:var(--info-bg);color:var(--info);margin-top:3px}" +
-        ".nt-jf{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.nt-jf a,.nt-jf button{border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:8px;padding:9px 14px;font-weight:600;font-size:14px;text-decoration:none;cursor:pointer}" +
-        ".nt-jf a{background:var(--btn-primary);border-color:var(--btn-primary);color:#fff}";
+        ".nt-jmais{margin:0;padding:0 14px;font-size:12.5px;color:var(--muted)}" +
+        ".nt-jf{padding:10px 14px 14px}.nt-jf a{display:block;text-align:center;background:var(--btn-primary);color:#fff;border-radius:10px;padding:11px 14px;font-weight:700;font-size:14.5px;text-decoration:none}" +
+        ".nt-jf a:hover{background:var(--btn-primary-h)}" +
+        "@keyframes ntEntra{from{opacity:0;transform:translateY(40px) scale(.96)}to{opacity:1;transform:none}}" +
+        "@keyframes ntBrilho{0%{box-shadow:0 18px 48px rgba(0,0,0,.35),0 0 0 0 rgba(240,79,44,.55)}100%{box-shadow:0 18px 48px rgba(0,0,0,.35),0 0 0 16px rgba(240,79,44,0)}}" +
+        "@keyframes ntSino{0%,100%{transform:rotate(0)}15%{transform:rotate(16deg)}30%{transform:rotate(-14deg)}45%{transform:rotate(10deg)}60%{transform:rotate(-6deg)}75%{transform:rotate(3deg)}}" +
+        "@media (max-width:560px){.nt-jan{left:12px;right:12px;bottom:12px;width:auto!important;max-height:75vh}}" +
+        "@media (prefers-reduced-motion:reduce){.nt-jan,.nt-jsino{animation:none}}" +
+        "@media print{.nt-jan{display:none}}";
       document.head.append(st); }
     const h = hoje(), atr = L.filter(x => x.data < h).length, hj = L.length - atr;
-    const fechar = () => { ov.remove(); document.removeEventListener("keydown", esc); }, esc = e => { if (e.key === "Escape") fechar(); };
-    const ov = el("div", { class: "nt-jov", onclick: e => { if (e.target === ov) fechar(); } },
-      el("div", { class: "nt-jbox", role: "dialog", "aria-modal": "true", "aria-labelledby": "nt-jt" },
-        el("h2", { id: "nt-jt" }, atr ? "Demandas em atraso" : "Demandas para hoje"),
-        el("p", null, [atr ? `${atr} atrasada${atr > 1 ? "s" : ""}` : "", hj ? `${hj} vence${hj > 1 ? "m" : ""} hoje` : ""].filter(Boolean).join(" · ") + ". As de projetos e campanhas vêm primeiro."),
-        el("div", { class: "nt-jl" }, ...L.slice(0, 12).map(x => el("a", { href: x.href },
-          el("span", { class: "nt-jd" + (x.data < h ? "" : " hj") }, x.data < h ? prazo(x.data).replace("venceu ", "") : "hoje"),
-          el("span", null, el("b", null, curto(x.titulo, 110)), x.pj ? el("span", { class: x.sub ? "" : "nt-jpj" }, x.sub ? el("small", null, x.pj) : x.pj) : null)))),
-        L.length > 12 ? el("p", null, `E mais ${L.length - 12}. Veja todas em Tarefas.`) : null,
-        el("div", { class: "nt-jf" }, el("button", { type: "button", onclick: fechar }, "Fechar"), el("a", { href: url("tarefas.html") }, "Ver em Tarefas"))));
-    document.body.append(ov); document.addEventListener("keydown", esc);
-    const b = ov.querySelector("button"); if (b) b.focus();
+    const fechar = () => { box.remove(); document.removeEventListener("keydown", esc); }, esc = e => { if (e.key === "Escape") fechar(); };
+    const sino = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    sino.setAttribute("viewBox", "0 0 24 24"); sino.setAttribute("width", "22"); sino.setAttribute("height", "22"); sino.setAttribute("aria-hidden", "true");
+    sino.innerHTML = '<path fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/>';
+    const box = el("section", { id: "nt-jan", class: "nt-jan", role: "dialog", "aria-modal": "false", "aria-labelledby": "nt-jt", "aria-live": "assertive" },
+      el("div", { class: "nt-jh" },
+        el("span", { class: "nt-jsino" }, sino),
+        el("div", null, el("h2", { id: "nt-jt" }, atr ? "Você tem demandas em atraso" : "Demandas que vencem hoje"),
+          el("p", null, "As de projetos e campanhas vêm primeiro.")),
+        el("button", { type: "button", class: "nt-jx", "aria-label": "Fechar aviso de demandas", title: "Fechar", onclick: fechar }, "×")),
+      el("div", { class: "nt-jn" },
+        atr ? el("div", { class: "a" }, el("b", null, String(atr)), el("span", null, atr > 1 ? "atrasadas" : "atrasada")) : null,
+        hj ? el("div", { class: "h" }, el("b", null, String(hj)), el("span", null, hj > 1 ? "vencem hoje" : "vence hoje")) : null),
+      el("div", { class: "nt-jl" }, ...L.slice(0, 12).map(x => el("a", { href: x.href, class: x.data < h ? "" : "hj" },
+        el("span", { class: "nt-jd" + (x.data < h ? "" : " hj") }, x.data < h ? prazo(x.data).replace("venceu ", "") : "hoje"),
+        el("span", null, el("b", null, curto(x.titulo, 110)), x.pj ? el("span", { class: x.sub ? "" : "nt-jpj" }, x.sub ? el("small", null, x.pj) : x.pj) : null)))),
+      L.length > 12 ? el("p", { class: "nt-jmais" }, `E mais ${L.length - 12}. Veja todas em Tarefas.`) : null,
+      el("div", { class: "nt-jf" }, el("a", { href: url("tarefas.html") }, "Ver em Tarefas")));
+    document.body.append(box); document.addEventListener("keydown", esc);
   }
   // a janela também abre se a pessoa deixar a página aberta e passar das 16h
   setInterval(() => { if (me && D.tarefas.length) { janelaFeita = false; janelaAtraso(); } }, 10 * 60 * 1000);
