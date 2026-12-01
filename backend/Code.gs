@@ -74,7 +74,7 @@ const ABA_MOV = 'Movimentações de brindes';
 
 /* ======================= entrada da API (site no GitHub) ======================= */
 
-const VERSAO_API = '2026-11-30b';
+const VERSAO_API = '2026-11-30c';
 
 /** Abrir o link /exec no navegador mostra só o status do backend (as telas ficam no GitHub). */
 function doGet() {
@@ -982,18 +982,43 @@ function entradaRedes_(j) {
   return comLock_(function () {
     const id = 'alcance-' + mes, a = ler_('metas_mensais', id), d = Object.assign({ tipo: 'alcance', mes: mes }, a ? a.dados : {});
     const em = new Date().toISOString();
-    chaves.forEach(function (k) { d[k] = Object.assign({}, d[k] || {}, { realizado: numOk_(v[k]), auto: { fonte: String(j.fonte || 'mLabs').slice(0, 40), em: em, ate: String(j.ate || '').slice(0, 10) } }); });
+    chaves.forEach(function (k) {
+      const n = numOk_(v[k]), auto = { fonte: String(j.fonte || 'mLabs').slice(0, 40), em: em, ate: String(j.ate || '').slice(0, 10) };
+      // ig_lopes: o mLabs traz o alcance do perfil do Instagram (orgânico + anúncios no Instagram); o total da meta sai de igTotal_
+      d[k] = Object.assign({}, d[k] || {}, k === 'ig_lopes' ? { mlabs: n, auto: auto } : { realizado: n, auto: auto });
+    });
+    if (chaves.indexOf('ig_lopes') >= 0) igTotal_(d);
     // histórico do mês: uma leitura por dia (a mais recente do dia substitui a anterior), para o gráfico de evolução
     const ate = /^\d{4}-\d{2}-\d{2}$/.test(j.ate || '') ? j.ate : em.slice(0, 10);
-    const serie = (Array.isArray(d.serie) ? d.serie : []).filter(function (x) { return x && x.ate !== ate; });
-    const ant = (Array.isArray(d.serie) ? d.serie : []).find(function (x) { return x && x.ate === ate; }) || {};
-    const ponto = Object.assign({}, ant, { ate: ate });
-    chaves.forEach(function (k) { ponto[k] = d[k].realizado; });
-    d.serie = serie.concat([ponto]).sort(function (x, y) { return x.ate < y.ate ? -1 : 1; }).slice(-62);
+    pontoSerie_(d, ate, chaves);
     d.atualizadoEm = em; d.atualizadoPor = ROTINA_;
     gravarLinha_('metas_mensais', id, d, ROTINA_, !a, a);
     return 'redes ' + mes + ': ' + chaves.map(function (k) { return k + '=' + d[k].realizado; }).join(', ');
   });
+}
+// histórico do mês (alcance-AAAA-MM.serie): grava o realizado atual das chaves no ponto do dia "ate"
+function pontoSerie_(d, ate, chaves) {
+  const lista = Array.isArray(d.serie) ? d.serie : [];
+  const ant = lista.find(function (x) { return x && x.ate === ate; }) || {};
+  const ponto = Object.assign({}, ant, { ate: ate });
+  chaves.forEach(function (k) { if (d[k] && d[k].realizado != null) ponto[k] = d[k].realizado; });
+  d.serie = lista.filter(function (x) { return x && x.ate !== ate; }).concat([ponto]).sort(function (x, y) { return x.ate < y.ate ? -1 : 1; }).slice(-62);
+}
+/* Meta de alcance da Lopes (chave ig_lopes) = alcance do Meta como um todo (decisão do gestor em 30/11/2026):
+     pagoMeta      = alcance dos anúncios da conta 706295495584068 (Instagram + Facebook + WhatsApp, pessoas únicas) — rotina do Meta Ads
+     pagoInstagram = parte desse alcance que foi no Instagram — rotina do Meta Ads (publisher_platform)
+     mlabs         = alcance do perfil do Instagram no mLabs, que JÁ inclui os anúncios no Instagram (conferido dia a dia em nov/2026)
+     organico      = mlabs − pagoInstagram (estimado, nunca negativo)
+     realizado     = pagoMeta + organico. Sem leitura do Meta, vale o mLabs. Quem viu anúncio e post pode entrar duas vezes (soma aproximada).
+   Mês antigo sem "mlabs": o realizado que veio do mLabs passa a ser o mlabs. Realizado digitado à mão (sem auto) fica como está. */
+function igTotal_(d) {
+  const x = d.ig_lopes = Object.assign({}, d.ig_lopes || {});
+  if (x.mlabs == null && x.auto && /mlabs/i.test(x.auto.fonte || '')) x.mlabs = +x.realizado || 0;
+  delete x.pago;
+  if (x.mlabs != null && x.pagoInstagram != null) x.organico = Math.max(0, Math.round(x.mlabs - x.pagoInstagram));
+  else if (x.mlabs != null) delete x.organico;
+  if (x.pagoMeta != null) x.realizado = Math.round(x.pagoMeta + (+x.organico || 0));
+  else if (x.mlabs != null) x.realizado = Math.round(x.mlabs);
 }
 // resultados dos disparos (RD Station): encontra o e-mail planejado do mesmo dia e grava os números nele
 // palavras que não ajudam a reconhecer o e-mail (marca, estados, cópias)
@@ -1152,10 +1177,24 @@ function entradaMetaAds_(j) {
   const totais = metaLinha_(j.totais || {});
   if (!camps.length && !diario.length && !totais.gasto) throw new Error('sem campanhas, sem dias e sem gasto.');
   const conta = { id: metaTxt_((j.conta || {}).id, 40), nome: metaTxt_((j.conta || {}).nome, 120) };
+  // alcance do mês por plataforma (instagram, facebook, whatsapp, messenger, audience_network); o do Instagram entra na meta de alcance
+  const plataformas = {};
+  Object.keys(j.plataformas || {}).slice(0, 10).forEach(function (k) {
+    const p = j.plataformas[k] || {}, nome = metaTxt_(k, 30).toLowerCase().replace(/[^a-z_]/g, '');
+    if (nome) plataformas[nome] = { gasto: metaNum_(p.gasto), alcance: Math.round(metaNum_(p.alcance)), impressoes: Math.round(metaNum_(p.impressoes)) };
+  });
   return comLock_(function () {
     const agora = new Date().toISOString();
     const idP = 'metaads-' + mes, aP = ler_('metas_mensais', idP);
-    gravarLinha_('metas_mensais', idP, { tipo: 'metaads', mes: mes, ate: ate, conta: conta, totais: totais, campanhas: camps, diario: diario, fonte: 'Meta Ads (conector)', atualizadoEm: agora, atualizadoPor: ROTINA_ }, ROTINA_, !aP, aP);
+    gravarLinha_('metas_mensais', idP, { tipo: 'metaads', mes: mes, ate: ate, conta: conta, totais: totais, plataformas: plataformas, campanhas: camps, diario: diario, fonte: 'Meta Ads (conector)', atualizadoEm: agora, atualizadoPor: ROTINA_ }, ROTINA_, !aP, aP);
+    if (totais.alcance && plataformas.instagram) {   // meta de alcance da Lopes = pago no Meta todo + orgânico do Instagram (igTotal_)
+      const idA = 'alcance-' + mes, aA = ler_('metas_mensais', idA), dA = Object.assign({ tipo: 'alcance', mes: mes }, aA ? aA.dados : {});
+      dA.ig_lopes = Object.assign({}, dA.ig_lopes || {}, { pagoMeta: totais.alcance, pagoInstagram: plataformas.instagram.alcance, autoPago: { fonte: 'Meta Ads', em: agora, ate: ate } });
+      igTotal_(dA);
+      pontoSerie_(dA, ate, ['ig_lopes']);
+      dA.atualizadoEm = agora; dA.atualizadoPor = ROTINA_;
+      gravarLinha_('metas_mensais', idA, dA, ROTINA_, !aA, aA);
+    }
     // relatório automático do mês: as campanhas com gasto, no formato da importação manual
     const idR = 'meta-auto-' + mes, aR = ler_('trafego_relatorios', idR), ligacoes = {};
     ((aR && aR.dados && aR.dados.linhas) || []).forEach(function (l) { if (l.campanhaId) ligacoes[l.nome] = l.campanhaId; });
@@ -1166,7 +1205,7 @@ function entradaMetaAds_(j) {
     if (outros >= 0.5) linhas.push({ nome: 'Outras campanhas (arquivadas ou excluídas)', campanhaId: '', gasto: outros, impressoes: 0, alcance: 0, cliques: 0, resultados: 0, indicador: '', alcanceSomado: false });
     gravarLinha_('trafego_relatorios', idR, { empresa: 'lopes', inicio: mes + '-01', fim: ate, arquivo: 'Automático · Meta Ads (conector)', auto: true,
       gasto: Math.round(Math.max(soma, totais.gasto) * 100) / 100, linhas: linhas, atualizadoEm: agora, atualizadoPor: ROTINA_ }, ROTINA_, !aR, aR);
-    return 'meta ads ' + mes + ' até ' + ate + ': ' + camps.length + ' campanhas, gasto R$ ' + totais.gasto;
+    return 'meta ads ' + mes + ' até ' + ate + ': ' + camps.length + ' campanhas, gasto R$ ' + totais.gasto + (plataformas.instagram ? ', alcance pago ' + totais.alcance + ' (Instagram ' + plataformas.instagram.alcance + ')' : '');
   });
 }
 /* Resumo das redes no mês (conector do mLabs na rotina): seguidores e interações por rede.

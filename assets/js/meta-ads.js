@@ -67,7 +67,7 @@
       const kpi = (rot, val, sub, cls) => el("div", { class: "ma-k " + (cls || "") }, el("small", null, rot), el("b", { "data-caber": "" }, val), sub ? el("span", null, sub) : null);
       card.append(el("div", { class: "ma-kpis" },
         kpi("Gasto no mês", brl(T.gasto), `${int(T.impressoes)} impressões`, "dest"),
-        kpi("Alcance", int(T.alcance), "contas da Meta alcançadas"),
+        kpi("Alcance", int(T.alcance), (D.plataformas || {}).instagram ? `${int(D.plataformas.instagram.alcance)} no Instagram · ${int((D.plataformas.facebook || {}).alcance)} no Facebook` : "contas da Meta alcançadas"),
         kpi("Leads", L ? int(L) : "—", `${int(T.conversas)} conversas · ${int(T.leads)} cadastros`),
         kpi("Custo por lead", L ? brl(T.gasto / L) : "—", "gasto ÷ leads"),
         kpi("Custo por clique", T.cliquesLink ? brl(T.gasto / T.cliquesLink) : "—", `${int(T.cliquesLink)} cliques no link`),

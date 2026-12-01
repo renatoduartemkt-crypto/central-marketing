@@ -175,7 +175,7 @@ table.cc{min-width:760px}
   <section id="tAlc" style="display:flex;flex-direction:column;gap:16px" hidden>
     <div class="tot" id="alcTot"></div>
     <div class="mx" id="alcMx"></div>
-    <p class="hint" style="margin:0">Metas conforme o planejamento de KPIs de Marketing 2026: Instagram por alcance, LinkedIn Lopes por interações, e ROAS de e-mail (RD) e de mídia paga (Meta + Google). Atualize o realizado sempre que conferir os números; a meta e o realizado valem para o mês selecionado.</p>
+    <p class="hint" style="margin:0">Metas conforme o planejamento de KPIs de Marketing 2026: alcance no Meta (anúncios no Instagram, Facebook e WhatsApp + orgânico do Instagram), LinkedIn Lopes por interações, e ROAS de e-mail (RD) e de mídia paga (Meta + Google). Atualize o realizado sempre que conferir os números; a meta e o realizado valem para o mês selecionado.</p>
   </section>
 
   <!-- CUSTOS DO SETOR -->
@@ -203,12 +203,13 @@ table.cc{min-width:760px}
   const lerN=s=>Custos.parseBR(s);
   const mostra=(v,dec)=>v==null||v===""?"":(+v||0).toLocaleString("pt-BR",{minimumFractionDigits:dec,maximumFractionDigits:dec});
   // métricas conforme a planilha "planejamento KPIs de Marketing 2026": Instagram = alcance; LinkedIn Lopes = interações; LinkedIn Opta = seguidores
-  const ALC=[{k:"ig_lopes",emp:"lopes",rede:"Instagram",n:"Instagram Lopes · Alcance",mt:"alcance",un:"pessoas",curto:"IG Lopes"},
+  // ig_lopes = alcance do Meta como um todo (anúncios no Instagram, Facebook e WhatsApp + orgânico do Instagram), decisão de 30/11/2026
+  const ALC=[{k:"ig_lopes",emp:"lopes",rede:"Instagram",n:"Meta Lopes · Alcance (anúncios + orgânico)",mt:"alcance",un:"pessoas",curto:"Meta Lopes"},
              {k:"in_lopes",emp:"lopes",rede:"LinkedIn",n:"LinkedIn Lopes · Interações",mt:"interações",un:"interações",curto:"LinkedIn Lopes"},
              {k:"roas_email",emp:"roas",rede:"ROAS",n:"ROAS E-mail (RD Station)",mt:"ROAS",un:"x",dec:2,h:"Receita via e-mail ÷ custo mensal do RD",curto:"ROAS E-mail"},
              {k:"roas_pago",emp:"roas",rede:"ROAS",n:"ROAS Pago (Meta + Google)",mt:"ROAS",un:"x",dec:2,h:"Receita atribuída às campanhas ÷ investimento",curto:"ROAS Pago"}];
   const fmtG=(g,v)=>g.dec?(+v||0).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})+"x":num(Math.round(+v||0));
-  const EMP=[{k:"lopes",n:"Distribuidora Lopes",c:"--lopes",b:"--lopes-bg",sub:"Instagram · LinkedIn"},{k:"roas",n:"ROAS",c:"--accent",b:"--accent-soft",sub:"E-mail · Pago"}];
+  const EMP=[{k:"lopes",n:"Distribuidora Lopes",c:"--lopes",b:"--lopes-bg",sub:"Meta · LinkedIn"},{k:"roas",n:"ROAS",c:"--accent",b:"--accent-soft",sub:"E-mail · Pago"}];
   const now=new Date(); let Y=now.getFullYear(), M=now.getMonth(), tab="ecom";
   try{const t=localStorage.getItem("metas-tab");if(t==="alc"||t==="ecom"||t==="custos")tab=t;}catch(_){}
   let site="lopes";
@@ -353,7 +354,7 @@ table.cc{min-width:760px}
           const st=g.dec?"0.01":"1";
           const im=el("input",{class:"inp",type:"text",inputmode:"decimal",autocomplete:"off",id:g.k+"m",readonly:Auth.isAdmin()?null:"readonly",title:Auth.isAdmin()?null:"Meta definida pelo gerente do setor"});
           const ir=el("input",{class:"inp",type:"text",inputmode:"decimal",autocomplete:"off",id:g.k+"r"});
-          const save=()=>{const id="alcance-"+mk(); const patch={tipo:"alcance",mes:mk()}; patch[g.k]={meta:Auth.isAdmin()?lerN(im.value):(+(metaA()[g.k]||{}).meta||0),realizado:lerN(ir.value)}; mensais[id]=Object.assign({},mensais[id],patch); renderAlc(); saveDoc(colM,id,patch);};
+          const save=()=>{const id="alcance-"+mk(); const patch={tipo:"alcance",mes:mk()}; patch[g.k]=Object.assign({},metaA()[g.k],{meta:Auth.isAdmin()?lerN(im.value):(+(metaA()[g.k]||{}).meta||0),realizado:lerN(ir.value)}); mensais[id]=Object.assign({},mensais[id],patch); renderAlc(); saveDoc(colM,id,patch);};
           im.addEventListener("change",save); ir.addEventListener("change",save);
           body.append(el("div",{class:"goal","data-g":g.k,style:`--nc:var(${g.rede==="Instagram"?"--ig":g.rede==="LinkedIn"?"--in":"--accent"})`},
             el("div",{class:"gh"},el("b",null,g.n),el("span",{class:"pct"})),g.h?el("span",{class:"hint"},g.h):null,
@@ -363,7 +364,10 @@ table.cc{min-width:760px}
         mx.append(el("div",{class:"emp",style:`--ec:var(${e.c});--eb:var(${e.b})`},el("header",null,el("b",null,e.n),el("span",{class:"eyebrow",style:"color:inherit"},e.sub)),body));});}
     ALC.forEach(g=>{const box=mx.querySelector(`[data-g="${g.k}"]`); const v=val(g.k), meta=+v.meta||0, real=+v.realizado||0, p=meta?real/meta*100:0;
       box.querySelector(".pct").textContent=meta?pct(p):"—";
-      const au=box.querySelector(".auto"); if(au)au.textContent=v.auto&&v.auto.em?`Realizado atualizado automaticamente pelo ${v.auto.fonte||"mLabs"} em ${new Date(v.auto.em).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})}`:"";
+      const quando=s=>new Date(s).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"});
+      // Meta Lopes: realizado = anúncios no Meta todo (Meta Ads) + orgânico do Instagram (mLabs − anúncios no Instagram), somado pelo backend
+      const au=box.querySelector(".auto"); if(au)au.textContent=v.pagoMeta!=null&&v.autoPago&&v.autoPago.em?`Anúncios ${num(v.pagoMeta)} (Instagram, Facebook e WhatsApp · Meta Ads, ${quando(v.autoPago.em)}) + orgânico do Instagram ≈ ${v.organico!=null?num(v.organico):"sem leitura"} (mLabs ${v.mlabs!=null?num(v.mlabs):"—"} − ${num(v.pagoInstagram)} de anúncios no Instagram${v.auto&&v.auto.em?`, ${quando(v.auto.em)}`:""}). Soma aproximada: quem viu anúncio e post pode entrar duas vezes.`
+        :v.auto&&v.auto.em?`Realizado atualizado automaticamente pelo ${v.auto.fonte||"mLabs"} em ${quando(v.auto.em)}`:"";
       const bar=box.querySelector(".meter i"); bar.className=p>=100?"ok":""; bar.style.width=Math.min(100,p)+"%";
       box.querySelector(".rest").textContent=meta?(real>=meta?`Meta batida · ${fmtG(g,real-meta)} acima`:(g.dec?`Faltam ${fmtG(g,meta-real)} de ROAS (meta ${fmtG(g,meta)})`:`Faltam ${fmtG(g,meta-real)} ${g.un} (${pct(100-p)})`)):"Defina a meta do mês";
       const im=$(g.k+"m"), ir=$(g.k+"r"); if(document.activeElement!==im)im.value=meta?mostra(meta,g.dec||0):""; if(document.activeElement!==ir)ir.value=real?mostra(real,g.dec||0):"";});

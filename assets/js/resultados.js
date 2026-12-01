@@ -1,7 +1,8 @@
 /* Central de Marketing — resultados trazidos pela rotina automática (mLabs e RD Station).
    Resultados.redes(doc, { ano, mes, compacto })  → bloco com Instagram e LinkedIn: realizado, meta, ritmo e evolução dia a dia
    Resultados.emails(lista, { ano, mes, compacto }) → bloco com os disparos do mês: entregues, aberturas, cliques e taxa de cada envio
-   doc = metas_mensais "alcance-AAAA-MM" ({ ig_lopes:{meta,realizado,auto}, in_lopes:{…}, serie:[{ate,ig_lopes,in_lopes}] })
+   doc = metas_mensais "alcance-AAAA-MM" ({ ig_lopes:{meta,realizado,mlabs,pagoMeta,pagoInstagram,organico,auto,autoPago}, in_lopes:{…}, serie:[{ate,ig_lopes,in_lopes}] })
+   ig_lopes = alcance do Meta como um todo: realizado = pagoMeta + organico (mlabs − pagoInstagram); quem soma é o backend (igTotal_).
    Os gráficos são SVG simples, sem biblioteca, para funcionarem também na exportação em PDF. */
 (function(){
   const NS = "http://www.w3.org/2000/svg";
@@ -52,7 +53,7 @@
     return svg;
   }
 
-  const REDES = [["ig_lopes", "Instagram Lopes", "alcance", "var(--accent)"], ["in_lopes", "LinkedIn Lopes", "interações", "var(--info)"]];
+  const REDES = [["ig_lopes", "Meta Lopes", "alcance", "var(--accent)"], ["in_lopes", "LinkedIn Lopes", "interações", "var(--info)"]];
   function redes(doc, { ano, mes, compacto } = {}){
     doc = doc || {};
     const dias = new Date(ano, mes, 0).getDate(), serie = Array.isArray(doc.serie) ? doc.serie : [];
@@ -70,11 +71,16 @@
         h("div", { class: "rs-hd" }, h("span", { class: "rs-nm" }, h("i", { style: `background:${cor}` }), nome, h("small", null, " · " + metrica)),
           meta ? h("span", { class: "rs-pc " + (pc >= 100 ? "ok" : pc >= (ate / dias) * 100 ? "bom" : "baixo") }, Math.floor(pc) + "% da meta") : null),
         h("div", { class: "rs-vl" }, h("b", null, x.realizado != null ? curto(real) : "—"), h("span", null, meta ? `de ${curto(meta)}` : "sem meta definida")),
+        // Meta Lopes: total = pago no Meta todo (Meta Ads) + orgânico do Instagram (mLabs − pago no Instagram)
+        x.pagoMeta != null ? h("div", { class: "rs-sub", title: "Soma aproximada: quem viu um anúncio e também um post pode entrar nas duas parcelas" },
+          `anúncios ${curto(x.pagoMeta)} (Instagram, Facebook e WhatsApp) + orgânico do Instagram ≈ ${x.organico != null ? curto(x.organico) : "sem leitura"}`) : null,
         meta ? h("div", { class: "rs-bar-m", "aria-hidden": "true" }, h("i", { style: `width:${Math.min(100, pc)}%;background:${cor}` })) : null,
         compacto ? null : h("div", { class: "rs-sub" }, ate ? `até ${pad(ate)}/${pad(mes)}` : "ainda sem leitura neste mês", ritmo ? ` · no ritmo atual, fecha o mês com ${curto(ritmo)}` : ""),
         pts.length ? grafLinha(pts, { dias, meta, cor, rotulo: `Evolução de ${nome} (${metrica}) no mês`, alto: compacto ? 90 : 150 }) : h("p", { class: "rs-vz" }, "O gráfico aparece a partir da primeira leitura do mês.")));
     });
-    box.append(h("p", { class: "rs-ft" }, ultimo ? `Números do mLabs, atualizados automaticamente em ${dataHora(ultimo)}.` : "Os números chegam pela rotina diária do mLabs."));
+    const pago = (doc.ig_lopes || {}).autoPago;
+    if (pago && pago.em > ultimo) ultimo = pago.em;
+    box.append(h("p", { class: "rs-ft" }, ultimo ? `Números do mLabs${pago ? " e do Meta Ads" : ""}, atualizados automaticamente em ${dataHora(ultimo)}.` : "Os números chegam pela rotina diária do mLabs e do Meta Ads."));
     return box;
   }
 
