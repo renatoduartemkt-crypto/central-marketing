@@ -308,16 +308,16 @@ h1 span{color:var(--accent)}
     if(!(p.nome||"").trim())bq("root","Dê um nome");
     if(p.tipo==="projeto"){
       if(!(p.objetivo||"").trim())bq("root","Escreva o objetivo do projeto");
-      if(!p.inicio||!p.fim)bq("root","Informe início e entrega do projeto");else if(p.fim<p.inicio)bq("root","A entrega do projeto está antes do início");
+      if(!p.inicio||!p.fim)bq("root","Informe início e entrega do projeto");else if(p.fim<p.inicio)bq("root",`A entrega do projeto (${fdL(p.fim)}) está antes do início (${fdL(p.inicio)}). Confira o ano`);
       if(!etapas(p).length)bq("add","Crie pelo menos uma etapa");
       etapas(p).forEach((e,i)=>{const n="e:"+e.id,nm=e.nome||`Etapa ${i+1}`;
         if(!(e.nome||"").trim())bq(n,`Etapa ${i+1}: dê um nome`);
-        if(!e.inicio||!e.fim)bq(n,`${nm}: informe início e fim`);else if(e.fim<e.inicio)bq(n,`${nm}: o fim está antes do início`);
+        if(!e.inicio||!e.fim)bq(n,`${nm}: informe início e fim`);else if(e.fim<e.inicio)bq(n,`${nm}: o fim (${fdL(e.fim)}) está antes do início (${fdL(e.inicio)}). Confira o ano`);
         else if(p.inicio&&p.fim&&(e.inicio<p.inicio||e.fim>p.fim))av(n,`${nm}: fora do período do projeto`);
         const T=(e.tarefas||[]).filter(vale);if(!T.length)bq(n,`${nm}: crie pelo menos uma tarefa`);
         T.forEach(t=>{const tn=curto(t.titulo)||"Tarefa sem nome";if(!(t.titulo||"").trim())bq(n,`${nm}: tarefa sem nome`);
           if(!t.resp)bq(n,`${tn}: escolha o responsável`);if(!t.entrega)bq(n,`${tn}: informe a entrega`);
-          else if(t.inicio&&t.entrega<t.inicio)bq(n,`${tn}: a entrega está antes do início`);
+          else if(t.inicio&&t.entrega<t.inicio)bq(n,`${tn}: a entrega (${fdL(t.entrega)}) está antes do início (${fdL(t.inicio)}). Confira o ano`);
           else if(e.inicio&&e.fim&&(t.entrega<e.inicio||t.entrega>e.fim))av(n,`${tn}: entrega fora do período da etapa`);});});}
     else{
       if(!p.objetivo)bq("root","Escolha o objetivo da campanha");
@@ -423,8 +423,15 @@ h1 span{color:var(--accent)}
   const ro=()=>E.ro;
   function inp(o,k,attrs,tipo){const i=el("input",Object.assign({type:tipo||"text",disabled:ro()},attrs||{}));
     if(tipo==="money"){i.type="text";i.inputMode="decimal";i.value=mostraR(o[k]);i.addEventListener("change",()=>{o[k]=lerR(i.value);i.value=mostraR(o[k]);mudou();});}
-    else{i.value=o[k]||"";i.addEventListener(tipo==="date"?"change":"input",()=>{o[k]=tipo==="date"?i.value:i.value;mudou(tipo==="date");});}
+    else{i.value=o[k]||"";i.addEventListener(tipo==="date"?"change":"input",()=>{
+      // virada do ano: ao digitar só dia e mês, o campo mantém o ano do início (ex.: 08/01 vira 08/01/2026 num projeto que começa em 12/2026).
+      // Se a data final ficou antes do início e, um ano depois, cai até 6 meses após o início, ajusta o ano e avisa.
+      if(tipo==="date"&&(k==="fim"||k==="entrega")&&i.value&&o.inicio&&i.value<o.inicio){const v=anoMais(i.value);
+        if(v>=o.inicio&&dias(o.inicio,v)<=184){i.value=v;toast(`Ano ajustado para ${v.slice(0,4)}: ${fdL(v)} (a data ficou antes do início).`);}}
+      o[k]=i.value;mudou(tipo==="date");});}
     return i;}
+  const anoMais=s=>{const d=new Date(s+"T12:00");d.setFullYear(d.getFullYear()+1);return d.toISOString().slice(0,10);};
+  const fdL=s=>s?`${s.slice(8,10)}/${s.slice(5,7)}/${s.slice(0,4)}`:"—";
   // texto que cresce com o conteúdo (nome das tarefas e ações)
   function cresce(t){t.style.height="auto";t.style.height=Math.max(38,t.scrollHeight+2)+"px";}
   function txaAuto(o,k,attrs){const t=el("textarea",Object.assign({disabled:ro(),rows:"1",class:"tt-in"},attrs||{}));t.value=o[k]||"";
