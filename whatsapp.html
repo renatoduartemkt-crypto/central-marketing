@@ -108,6 +108,8 @@
 .tag.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
 .tag.wa{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
 .tag.warn{background:color-mix(in srgb,var(--warn) 22%,transparent);color:var(--fg)}
+.tag.info{background:color-mix(in srgb,var(--info) 18%,transparent);color:var(--info)}
+.wa-tb td .tag{white-space:normal;line-height:1.35;padding:2px 8px;border-radius:8px}
 .wa-f{display:flex;gap:8px;flex-wrap:wrap}
 .wa-f input,.wa-f select{border:1px solid var(--line);border-radius:7px;padding:6px 8px;font:inherit;font-size:13px;background:var(--surface);color:var(--fg);min-width:0}
 .wa-f input{flex:1}
@@ -148,7 +150,7 @@
 <script>
 (function(){
   const $=id=>document.getElementById(id);
-  const {el,num,brl,pp,dm,head,CAN,nCan}=Whats;
+  const {el,num,brl,pp,dm,head,tile,CAN,nCan}=Whats;
   const MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
   const pad=n=>String(n).padStart(2,"0");
   const q=(new URLSearchParams(location.search).get("mes")||"").match(/^(\d{4})-(\d{2})$/), now=new Date();
@@ -211,7 +213,7 @@
   function renderFunil(W){const m=$("funil");m.textContent="";const ven=W&&W.vendas, dis=W&&W.disparos;m.hidden=!ven;if(!ven)return;
     const F=Whats.resumoFunil(ven,dis), C=ven.cli, wa=new Set(dis?dis.cli.map(r=>r[0]):[]);
     const ln=(l,cf,vf,ca,va,cls)=>el("tr",cls?{class:cls}:null,el("td",null,l),el("td",{class:"n"},num(cf)),el("td",{class:"n"},brl(vf)),el("td",{class:"n"},num(ca)),el("td",{class:"n"},brl(va)),el("td",{class:"n"},brl(vf+va)));
-    m.append(head("Jornada do site · para onde foram os orçamentos",null,ven.periodo||"período não informado"),
+    m.append(head("Jornada do site · para onde foram os orçamentos",null,ven.periodo?Whats.perTx(ven.periodo):"período não informado"),
       el("div",{class:"wa-scroll",style:"max-height:none"},el("table",{class:"wa-tb"},
         el("thead",null,el("tr",null,el("th",null,"Canal"),el("th",{class:"n"},"Fecharam (clientes)"),el("th",{class:"n"},"Valor fechado"),el("th",{class:"n"},"Em aberto (clientes)"),el("th",{class:"n"},"Valor em aberto"),el("th",{class:"n"},"Total"))),
         el("tbody",null,...CAN.map(c=>ln(c[1],F.cliFe[c[0]],F.fe[c[0]],F.cliAb[c[0]],F.ab[c[0]])),ln("Total (cada cliente uma vez)",F.fecharam,F.fechado,F.abertos,F.aberto,"tot")))),
@@ -234,11 +236,11 @@
         el("tbody",null,...X.L.map(x=>{const r=x.r,v=x.v;return el("tr",null,
           el("td",null,el("span",{class:"nm",title:r[1]},r[1]),el("small",null,r[0])),
           el("td",null,el("small",null,`${dm(r[3])}${r[4]?" · respondeu":" · não respondeu"}`)),
-          el("td",null,el("small",null,[r[5]||"—",r[7]>0?`comprou ${brl(r[7])} (${r[6].split(", ").map(nCan).join(", ")})`:null].filter(Boolean).join(" · "))),
+          el("td",null,el("small",null,[(r[9]==="orc"?r[5].replace(/orçamento$/,"orçamento no site (relatório de vendas)"):r[5])||"—",r[7]>0?`comprou ${brl(r[7])} (${r[6].split(", ").map(nCan).join(", ")})${r[8]==="vendas"?" pelo relatório de vendas":""}`:null].filter(Boolean).join(" · "))),
           el("td",null,el("small",null,`orçou ${brl(v[3]+v[4]+v[5]+v[6]+v[7]+v[8])} · fechou: ${can(v)}`)),
-          el("td",null,el("span",{class:"tag "+x.st[2]},x.st[1]),x.igual?el("small",{style:"display:block"},"valor igual nos dois relatórios"):null));})))),
-      el("p",{class:"foot"},"Clientes que só deixaram carrinho no site não aparecem no relatório de vendas, que conta orçamento e pedido."));}
-  function renderReg(W){const m=$("mReg");m.textContent="";const dis=W&&W.disparos, ven=W&&W.vendas;m.hidden=!dis;if(!dis)return;
+          el("td",null,el("span",{class:"tag "+x.st[2]},x.st[1])));})))),
+      el("p",{class:"foot"},Whats.notaCruz(Whats.cruzar(W))+" Clientes que só deixaram carrinho no site não aparecem no relatório de vendas, que conta orçamento e pedido."));}
+  function renderReg(W){const m=$("mReg");m.textContent="";const dis=Whats.cruzar(W), ven=W&&W.vendas;m.hidden=!dis;if(!dis)return;
     const VC=ven?new Map(ven.cli.map(r=>[r[0],r])):new Map(), th=(t,c)=>el("th",c?{class:c}:null,t);
     const F=[["todos","Todos"],["resp","Responderam"],["comp","Compraram em 30 dias"],["orc","Orçamento ou carrinho"],["site","Orçaram no site"],["sem","Sem retorno ainda"]];
     const passa=r=>{const f=WA.filtro, v=VC.get(r[0]);
@@ -256,7 +258,7 @@
           el("td",null,el("span",{class:"nm",title:r[1]},r[1]||"(sem nome)"),el("small",null,r[0])),
           el("td",null,el("small",null,`${dm(r[3])} · ${r[2]}`)),
           el("td",null,r[4]?el("span",{class:"tag ok"},"respondeu"):null," ",r[5]?el("small",null,r[5]):null," ",tdSite(r)),
-          el("td",{class:"n"},r[7]>0?brl(r[7]):"—",r[6]?el("small",{style:"display:block"},r[6].split(", ").map(nCan).join(", ")):null)))))),
+          el("td",{class:"n"},r[7]>0?brl(r[7]):"—",r[6]?el("small",{style:"display:block"},r[6].split(", ").map(nCan).join(", ")+(r[8]==="vendas"?" · relatório de vendas":"")):null)))))),
       el("div",{class:"wa-acts"},L.length>WA.lim?el("button",{type:"button",class:"btn-s",onclick:()=>{WA.lim+=200;renderReg(W);}},`Mostrar mais (${num(L.length-WA.lim)})`):null,
         el("button",{type:"button",class:"btn-s",onclick:()=>baixarCSV(`clientes-whatsapp-${mk()}.csv`,[["codigo","cliente","campanha","data envio","respondeu","situacao pedido","canal da compra","valor 30 dias","orcou no site","aberto no site/canais","fechado nos canais"]].concat(L.map(r=>{const v=VC.get(r[0]);return [r[0],r[1],r[2],r[3],r[4]?"sim":"não",r[5],r[6].split(", ").map(nCan).join(", "),dec(r[7]),v?"sim":"não",v?dec(v[3]+v[4]+v[5]):"",v?dec(v[6]+v[7]+v[8]):""];})))},"Baixar lista (Excel)")),
       el("p",{class:"foot"},`Disparos ${dis.arq?"de \""+dis.arq+"\"":""}${W.atualizadoEm?" · atualizado em "+dm(W.atualizadoEm.slice(0,10)):""}. ${num(dis.iniciadasCliente)} conversas começaram pelo cliente (sem disparo) e também estão na lista.`));}
@@ -265,7 +267,8 @@
     renderActs();
     const a=$("mWa");a.textContent="";a.append(...Whats.cardDisparos(W,{per}));
     const b=$("mFun");b.textContent="";b.append(...Whats.cardFunil(W,{per}));
-    renderEnv(W);renderCamp(W&&W.disparos);renderVal(W);renderRes(W);renderFunil(W);renderReg(W);}
+    // regra do site: tudo de disparos usa o cruzamento com o relatório de vendas (Whats.cruzar)
+    renderEnv(W);renderCamp(Whats.cruzar(W));renderVal(W);renderRes(W);renderFunil(W);renderReg(W);}
   $("prevM").onclick=()=>{M--;if(M<0){M=11;Y--;}render();};
   $("nextM").onclick=()=>{M++;if(M>11){M=0;Y++;}render();};
   let rolou=false;

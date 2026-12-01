@@ -25,6 +25,11 @@
   const nCan=k=>({CALLCENTER:"Callcenter",FORCA_VENDAS:"Força de vendas",B2B:"Site",WEB:"Site"}[k]||k||"");
   const nSit=s=>String(s||"").split(/,\s*/).filter(Boolean).map(x=>({PEDIDO:"pedido",ORCAMENTO:"orçamento",CARRINHO:"carrinho",PERDIDO:"perdido",EXCLUIDO:"excluído",CANCELADO_ERP:"cancelado",PEDIDO_MESCLADO:"pedido mesclado"}[x]||x.toLowerCase()));
   const temSit=(s,...k)=>k.some(x=>String(s||"").indexOf(x)>=0);
+  // período digitado com dia além do fim do mês ("31/11/2026") vira o último dia do mês ("30/11/2026"); usado ao gravar e ao mostrar
+  // primeira e última data do período ("01/11/2026 a 30/11/2026" → ["2026-11-01","2026-11-30"]); só dia/mês no início usa o ano do fim
+  const datasPer=p=>{const t=perTx(p),L=[...t.matchAll(/(\d{2})\/(\d{2})(?:\/(\d{4}))?/g)];if(!L.length)return ["",""];
+    const a=L[L.length-1][3]||"";if(!a)return ["",""];const f=m=>`${m[3]||a}-${m[2]}-${m[1]}`;return [f(L[0]),f(L[L.length-1])];};
+  const perTx=p=>String(p||"").replace(/(\d{1,2})\/(\d{1,2})\/(\d{4})/g,(t,d,m,a)=>{const u=new Date(+a,+m,0).getDate();return `${pad(Math.min(+d,u))}/${pad(+m)}/${a}`;});
   const CAN=[["site","Site","var(--accent)","pelo"],["cc","Callcenter","var(--cc)","pelo"],["fv","Força de vendas","var(--ok)","pela"]];
 
   /* ---------- leitura das planilhas ---------- */
@@ -105,7 +110,7 @@
     if(!dis&&!ven&&!res)return null;
     const mes=dis&&dis.ate?dis.ate.slice(0,7):mesAtual, id="whats-"+mes, ant=mensais[id]||{};
     if(ven||res){const p=prompt("Qual é o período do relatório de vendas por canal? (ex.: 01/11 a 16/11/2026)",(ant.vendas&&ant.vendas.periodo)||(ant.resumido&&ant.resumido.periodo)||"");
-      if(p===null)return {mes:null,msg:"Envio cancelado."};if(ven)ven.periodo=p.trim().slice(0,60);if(res)res.periodo=p.trim().slice(0,60);}
+      if(p===null)return {mes:null,msg:"Envio cancelado."};const pn=perTx(p.trim()).slice(0,60);if(ven)ven.periodo=pn;if(res)res.periodo=pn;}
     // quem subiu: fica no histórico do mês (o servidor também carimba atualizadoPor e grava na aba _log)
     const eu=(window.Auth&&Auth.current&&Auth.current())||{}, em=new Date().toISOString(), por=String(eu.email||"").toLowerCase();
     [dis,ven,res].forEach(o=>{if(o){o.enviadoPor=por;o.enviadoEm=em;}});
@@ -156,7 +161,7 @@
 
   /* Disparos = nutrição e reativação: a mensagem vai só para clientes inativos há mais de 90 dias, e o relatório
      só conta orçamento, carrinho e compra que aconteceram DEPOIS do envio. Reativado = comprou em até 30 dias. */
-  function cardDisparos(W,o){o=o||{};const dis=W&&W.disparos, out=[head("WhatsApp · nutrição de inativos",o.link,dis&&dis.ini?`Disparos de ${dm(dis.ini)} a ${dm(dis.ate)}`:o.per,o.lab)];
+  function cardDisparos(W,o){o=o||{};const dis=cruzar(W), out=[head("WhatsApp · nutrição de inativos",o.link,dis&&dis.ini?`Disparos de ${dm(dis.ini)} a ${dm(dis.ate)}`:o.per,o.lab)];
     if(!dis){out.push(el("p",{class:"foot"},o.vazio||"Os disparos deste mês ainda não foram enviados."));return out;}
     const R=resumoDisparos(dis), g=R.g;
     out.push(el("div",{class:"kpi"},el("b",null,num(R.msgs)),el("span",null,`mensagens para inativos há +90 dias · ${R.ativas} de ${R.camps} ${plural(R.camps,"campanha ativa","campanhas ativas")}`)),
@@ -166,11 +171,22 @@
       el("div",{class:"sec"},el("div",{class:"sub"},"Nutrição e reativação · depois da mensagem"),
         el("div",{class:"tiles q4"},tile(num(R.resp),"responderam",`${pp(R.resp/(R.clientes||1))} dos clientes`),tile(num(R.orcTot),"voltaram ao site","carrinho ou orçamento"),
           tile(brlC(R.valor),"reativados",`${num(g.comp)} clientes`),tile(`${num(R.cc)} · ${num(R.fv)}`,"Callcenter · FV","canal da compra")),
-        el("p",{class:"foot"},`${num(g.comp-R.respComp)} dos ${num(g.comp)} reativados não responderam: leram e compraram pelo canal de costume.${R.site?` ${num(R.site)} compraram pelo site.`:""}`)));
+        el("p",{class:"foot"},`${num(g.comp-R.respComp)} dos ${num(g.comp)} reativados não responderam: leram e compraram pelo canal de costume.${R.site?` ${num(R.site)} compraram pelo site.`:""}`),
+        el("p",{class:"foot"},notaCruz(dis))));
     return out;}
+  // nota geral da regra de cruzamento (cartão e página)
+  const notaCruz=dis=>{const z=dis&&dis.cruz;if(!z)return "Conferência: as compras dos disparos são cruzadas com o relatório de vendas por canal assim que ele é enviado.";
+    const c=z.cf, p=(n,s,pl)=>`${num(n)} ${n===1?s:pl}`;
+    const comp=c.ok+c.dif+c.soDis;
+    return `Conferência dos dois relatórios (disparos até ${z.ateDis?dm(z.ateDis):"a data dele"} × vendas${z.periodo?" de "+z.periodo:""}), ${p(c.ambos,"cliente","clientes")} nas duas planilhas. `+
+      `Disparo com compra no relatório de disparos: ${num(comp)}${comp?` (${p(c.ok,"confirmada","confirmadas")} no de vendas${c.dif?`, ${num(c.dif)} com valor diferente, vale o de disparos`:""}${c.soDis?`, ${num(c.soDis)} sem pedido no de vendas`:""})`:""}. `+
+      `Disparo sem venda no relatório de disparos, ligado ao de vendas: ${p(c.soVen,"compra finalizada","compras finalizadas")}${c.soVen?` (${brl(z.valor)}, somadas aos resultados)`:""}`+
+      `${c.orc?` e ${p(c.orc,"orçamento no site","orçamentos no site")} que o de disparos não registrou`:""}, todos dentro dos 30 dias após o disparo`+
+      `${c.fora30?` (${p(c.fora30,"cliente ficou","clientes ficaram")} de fora: o período do relatório de vendas passa de 30 dias depois do disparo)`:""}. `+
+      "O de disparos conta compras até a data dele, e quem recebe a mensagem tende a comprar pelo canal de costume, sem passar pelo site.";};
   /* Jornada do site = todos os clientes que passaram pelo site no período (ativos ou não, com RCA ou não).
      Objetivo diferente dos disparos: aqui não entra WhatsApp. O cruzamento fica só na validação (validacao()). */
-  function cardFunil(W,o){o=o||{};const ven=W&&W.vendas, out=[head("Jornada do site · orçamentos",o.link,ven&&ven.periodo?ven.periodo:o.per,o.lab)];
+  function cardFunil(W,o){o=o||{};const ven=W&&W.vendas, out=[head("Jornada do site · orçamentos",o.link,ven&&ven.periodo?perTx(ven.periodo):o.per,o.lab)];
     if(!ven){out.push(el("p",{class:"foot"},o.vazio||"O relatório de vendas por canal deste mês ainda não foi enviado."));return out;}
     const F=resumoFunil(ven), t=F.orcado||1;
     out.push(el("div",{class:"kpi"},el("b",null,`${Math.round(F.fechado/t*100)}%`),el("span",null,`dos ${brlC(F.orcado)} orçados no site já viraram pedido`)),
@@ -186,15 +202,50 @@
       ` Resumido ${brl(X.tot.v)} × detalhado ${brl(X.tot.det)}${Math.abs(X.tot.dif)>=0.01?` (diferença de ${brl(X.tot.dif)})`:""}${X.mesmoPeriodo?"":" · períodos diferentes"}. Os dois contam a Opta; o cartão acima não conta.`));
     else if(ven)out.push(el("p",{class:"foot"},"Suba também o relatório resumido para conferir o detalhado (contraprova)."));
     return out;}
-  /* Validação dos disparos: só os clientes que estão nas duas planilhas. Caminho completo = depois da mensagem foi ao site
-     (carrinho/orçamento no relatório de disparos), comprou em até 30 dias, e o relatório de vendas mostra o pedido vindo do site. */
-  function validacao(W){const dis=W&&W.disparos, ven=W&&W.vendas;if(!dis||!ven)return null;
+  /* REGRA DO SITE — cruzamento disparos × vendas (Renato, 01/12/2026; seguir ao pé da letra):
+     sempre que houver as duas planilhas do mês, os dados de disparos são cruzados com os de vendas, cliente a cliente.
+     - Base = TODOS os clientes da planilha de disparos (todas as linhas de cada cliente já entram em procDisparos).
+     - O relatório de disparos conta as compras só até a data em que foi gerado, e quem recebeu a mensagem costuma comprar pelo
+       canal de costume (Callcenter ou Força de vendas), sem passar pelo site. Por isso a compra pode estar só no relatório de vendas.
+     - Compra do cliente = a do relatório de disparos; se ele não registrou e o relatório de vendas mostra pedido fechado,
+       vale o de vendas (valor fechado e canais). Ex.: nov/2026, clientes 44911, 49837 e 55489.
+     Todo número de disparos (cartões, campanhas, validação, lista) usa cruzar(W), nunca W.disparos direto.
+     Linha cruzada: igual à de disparos + r[8] = "vendas" quando a compra veio do relatório de vendas. */
+  function cruzar(W){const dis=W&&W.disparos, ven=W&&W.vendas;if(!dis)return null;if(!ven)return dis;
+    const V=new Map(ven.cli.map(r=>[r[0],r]));let n=0,valor=0;
+    // conferência dos dois relatórios (suporte visual na nota de rodapé): só clientes que estão nas duas planilhas
+    // O relatório de disparos é metade da informação:
+    //  (a) houve disparo e compra → o site confere a compra no relatório de vendas (confirmada, valor diferente ou não consta);
+    //  (b) houve disparo e o de disparos não traz venda → o site busca no relatório de vendas e liga os dois: depois da mensagem
+    //      o cliente converteu (orçamento/carrinho no site ou compra finalizada). Quem está no relatório de vendas orçou no site.
+    // Regra dos 30 dias após o disparo: o relatório de vendas não traz a data do pedido, então a ligação só vale quando TODO o
+    // período dele cabe na janela do cliente: começa no máximo 90 dias antes do disparo (o cliente estava inativo havia +90 dias,
+    // então pedido no período só pode ser depois da mensagem) e termina até 30 dias depois do disparo. Fora disso, não liga.
+    const [iniV,fimV]=datasPer(ven.periodo), cabe=d=>!!(d&&iniV&&fimV&&fimV>=d&&iniV>=addD(d,-90)&&fimV<=addD(d,30));
+    const cf={ambos:0,ok:0,dif:0,soVen:0,soDis:0,orc:0,fora30:0};
+    const cli=dis.cli.map(r=>{const v=V.get(r[0]);if(!v)return r;const fe=v[6]+v[7]+v[8];cf.ambos++;
+      if(r[7]>0){if(fe>0){if(Math.abs(fe-r[7])<0.05)cf.ok++;else cf.dif++;}else cf.soDis++;return r;}
+      if(!cabe(r[3])){if(fe>0||!/orçamento|carrinho/.test(r[5]))cf.fora30++;return r;}
+      const x=r.slice();
+      // conversão no site que o relatório de disparos não registrou (orçamento no relatório de vendas)
+      if(!/orçamento|carrinho/.test(x[5])){x[5]=[x[5],"orçamento"].filter(Boolean).join(", ");x[9]="orc";cf.orc++;}
+      if(fe>0){x[6]=[v[6]>0?"B2B":"",v[7]>0?"CALLCENTER":"",v[8]>0?"FORCA_VENDAS":""].filter(Boolean).join(", ");
+        x[7]=Math.round(fe*100)/100;x[8]="vendas";n++;valor+=x[7];cf.soVen++;}
+      return x;});
+    // campanhas: quem recebeu o template e teve a compra vinda do relatório de vendas passa a contar como comprou
+    const camps=!n?dis.camps:dis.camps.map(c=>{const A=cli.filter(x=>x[8]==="vendas"&&String(x[2]).split(" + ").indexOf(c.t)>=0);
+      return A.length?Object.assign({},c,{compr:c.compr+A.length,valor:Math.round((c.valor+A.reduce((s,x)=>s+x[7],0))*100)/100}):c;});
+    return Object.assign({},dis,{cli,camps,cruz:{n,valor:Math.round(valor*100)/100,cf,ateDis:dis.ateConv||dis.ate||"",periodo:perTx(ven.periodo||"")}});}
+  /* Validação dos disparos: só os clientes que estão nas duas planilhas, já com o cruzamento (cruzar). Caminho completo =
+     depois da mensagem foi ao site (carrinho/orçamento no relatório de disparos) e fechou pedido. */
+  function validacao(W){const dis=cruzar(W), ven=W&&W.vendas;if(!dis||!ven)return null;
     const V=new Map(ven.cli.map(r=>[r[0],r]));
     const L=dis.cli.filter(r=>V.has(r[0])).map(r=>{const v=V.get(r[0]), site=/orçamento|carrinho/.test(r[5]), comp=r[7]>0, fora=v[7]+v[8], noSite=v[6];
-      const st=site&&comp&&fora>0?["completo","Mensagem → site → pedido em outro canal","ok"]:site&&comp&&noSite>0?["site","Mensagem → site → pedido no site","ok"]
-        :site?["foi","Foi ao site, ainda não fechou","warn"]:comp?["semsite","Comprou, sem passagem pelo site depois da mensagem",""]:["nada","Sem retorno depois da mensagem",""];
-      return {r,v,st,igual:comp&&Math.abs((fora+noSite)-r[7])<0.05};});
+      const st=site&&fora>0?["completo","Mensagem → site → pedido em outro canal","ok"]:site&&noSite>0?["site","Mensagem → site → pedido no site","ok"]
+        :site&&comp?["site","Mensagem → site → comprou","ok"]:site?["foi","Foi ao site, ainda não fechou","warn"]
+        :comp?["semsite","Comprou, sem passagem pelo site depois da mensagem",""]:["nada","Sem retorno depois da mensagem",""];
+      return {r,v,st};});
     const ord={completo:0,site:1,foi:2,semsite:3,nada:4};L.sort((a,b)=>ord[a.st[0]]-ord[b.st[0]]||b.r[7]-a.r[7]);
     return {L,total:L.length,completo:L.filter(x=>x.st[0]==="completo"||x.st[0]==="site").length};}
-  window.Whats={procDisparos,procVendas,procResumo,contraprova,subir,resumoDisparos,resumoFunil,cardDisparos,cardFunil,validacao,CAN,nCan,num,brl,brlC,pp,dm,el,row,meter,tile,head};
+  window.Whats={procDisparos,procVendas,procResumo,contraprova,subir,resumoDisparos,resumoFunil,cardDisparos,cardFunil,validacao,cruzar,notaCruz,perTx,CAN,nCan,num,brl,brlC,pp,dm,el,row,meter,tile,head};
 })();
