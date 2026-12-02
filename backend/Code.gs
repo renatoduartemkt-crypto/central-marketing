@@ -74,7 +74,7 @@ const ABA_MOV = 'Movimentações de brindes';
 
 /* ======================= entrada da API (site no GitHub) ======================= */
 
-const VERSAO_API = '2026-12-02a';
+const VERSAO_API = '2026-12-02b';
 
 /** Abrir o link /exec no navegador mostra só o status do backend (as telas ficam no GitHub). */
 function doGet() {
@@ -1178,6 +1178,26 @@ function metaLinha_(x) {
 }
 const META_IND_ = { 'actions:onsite_conversion.messaging_conversation_started_7d': 'Conversas no WhatsApp', 'actions:omni_landing_page_view': 'Visitas à página',
   'actions:offsite_conversion.fb_pixel_purchase': 'Compras no site', 'reach': 'Alcance', 'actions:link_click': 'Cliques no link', 'lead': 'Leads', 'actions:post_engagement': 'Engajamentos' };
+/* Google Ads do mês (rotina "Google Ads → Central de Marketing", lê o relatório "Claude - Lopes Google Ads" do mLabs).
+   Grava metas_mensais/gads-AAAA-MM = { mes, ate, conta, totais:{custo, cliques, impressoes, ctr, cpc, cpm, conversoes, custoConversao,
+   taxaConversao, valorConversoes, roas}, variacao:{mesmas chaves, % sobre o período anterior} } — seção Google Ads da página Redes sociais. */
+const GADS_CAMPOS_ = ['custo', 'cliques', 'impressoes', 'ctr', 'cpc', 'cpm', 'conversoes', 'custoConversao', 'taxaConversao', 'valorConversoes', 'roas'];
+function entradaGoogleAds_(j) {
+  const mes = String(j.mes || '');
+  if (!/^\d{4}-\d{2}$/.test(mes)) throw new Error('mês inválido (use AAAA-MM).');
+  const t = j.totais || {}, v = j.variacao || {}, totais = {}, variacao = {};
+  GADS_CAMPOS_.forEach(function (k) {
+    const n = Number(t[k]); if (t[k] !== undefined && t[k] !== null && t[k] !== '' && isFinite(n) && n >= 0) totais[k] = Math.round(n * 100) / 100;
+    const p = Number(v[k]); if (v[k] !== undefined && v[k] !== null && v[k] !== '' && isFinite(p)) variacao[k] = Math.round(p * 10) / 10;
+  });
+  if (totais.custo == null && totais.cliques == null) throw new Error('sem custo e sem cliques do Google Ads.');
+  return comLock_(function () {
+    const id = 'gads-' + mes, a = ler_('metas_mensais', id);
+    gravarLinha_('metas_mensais', id, { tipo: 'gads', mes: mes, ate: metaData_(j.ate), conta: metaTxt_(j.conta || 'Distribuidora Lopes', 80), totais: totais, variacao: variacao,
+      fonte: 'Google Ads (mLabs)', atualizadoEm: new Date().toISOString(), atualizadoPor: ROTINA_ }, ROTINA_, !a, a);
+    return 'google ads ' + mes + ': custo R$ ' + (totais.custo || 0) + ', ' + (totais.cliques || 0) + ' cliques, ' + (totais.conversoes || 0) + ' conversões';
+  });
+}
 function entradaMetaAds_(j) {
   const mes = String(j.mes || '');
   if (!/^\d{4}-\d{2}$/.test(mes)) throw new Error('mês inválido (use AAAA-MM).');
@@ -1307,6 +1327,7 @@ function importarEntrada() {
       else if (j.tipo === 'rd_segmentacoes') msg = entradaSegmentacoes_(j);
       else if (j.tipo === 'clarity_mensal') msg = entradaClarity_(j);
       else if (j.tipo === 'meta_ads') msg = entradaMetaAds_(j);
+      else if (j.tipo === 'google_ads') msg = entradaGoogleAds_(j);
       else if (j.tipo === 'google_agenda') msg = entradaGoogle_(j);
       else if (j.tipo === 'redes_resumo') msg = entradaRedesResumo_(j);
       else if (j.tipo === 'rd_base') msg = entradaRdBase_(j);

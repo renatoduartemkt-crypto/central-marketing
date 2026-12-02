@@ -207,6 +207,7 @@ textarea{min-height:76px;resize:vertical}
 
   <section class="summary" id="summary" aria-label="Resumo do mês"></section>
   <section class="resbox" aria-labelledby="resRT"><div class="reshd"><h2 id="resRT">Desempenho do mês</h2><a href="metas.html">Ver metas ›</a></div><div id="resRedes"></div></section>
+  <section class="resbox" aria-labelledby="gadsT"><div class="reshd"><h2 id="gadsT">Google Ads · campanhas do mês</h2><a href="trafego.html">Tráfego pago ›</a></div><div id="gadsBox"></div></section>
 
   <div class="filters" aria-label="Filtros">
     <span class="eyebrow">Filtrar</span>
@@ -396,7 +397,8 @@ textarea{min-height:76px;resize:vertical}
     if(canWrite)l.append(el("span",null,"Arraste os posts para trocar a data (calendário) ou o status (kanban)."));}
 
   let mensais={};
-  function renderRes(){const b=$("resRedes");if(!b||!window.Resultados)return;b.textContent="";b.append(Resultados.redes(mensais[`alcance-${Y}-${String(M+1).padStart(2,"0")}`],{ano:Y,mes:M+1}));}
+  function renderRes(){const b=$("resRedes");if(!b||!window.Resultados)return;b.textContent="";b.append(Resultados.redes(mensais[`alcance-${Y}-${String(M+1).padStart(2,"0")}`],{ano:Y,mes:M+1}));
+    const g=$("gadsBox");if(g&&Resultados.googleAds){g.textContent="";g.append(Resultados.googleAds(mensais[`gads-${Y}-${String(M+1).padStart(2,"0")}`]));}}
   function render(){renderRes();
     $("monthTitle").textContent=`${MESES[M]} ${Y}`;
     [...$("viewSeg").children].forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===view)));

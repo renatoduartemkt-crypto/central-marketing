@@ -135,6 +135,7 @@ body.has-side>*:not(#app-nav){grid-column:2;min-width:0;width:100%}
 .rs-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .rs-kpis>div{display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface)}
 .rs-kpis small{font-size:12px;font-weight:700;color:var(--muted)}.rs-kpis b{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}.rs-kpis span{font-size:12px;color:var(--muted)}
+.rs-var{font-style:normal;font-weight:700;font-size:11.5px;white-space:nowrap}.rs-var.up{color:var(--ok)}.rs-var.dn{color:var(--bad)}
 .rs-gt{font-size:12.5px;font-weight:700;color:var(--muted)}
 .rs-top{display:flex;flex-direction:column;gap:4px}.rs-top small{font-size:12px;font-weight:700;color:var(--muted)}
 .rs-tl{display:flex;justify-content:space-between;gap:10px;font-size:13.5px}.rs-tl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

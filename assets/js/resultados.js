@@ -118,5 +118,29 @@
     } else box.append(h("p", { class: "rs-vz" }, "Nenhum disparo do mês com resultado ainda. Os números chegam pela rotina diária do RD Station."));
     return box;
   }
-  window.Resultados = { redes, emails, curto };
+  /* Google Ads do mês: doc = metas_mensais "gads-AAAA-MM" ({ ate, totais:{custo,cliques,impressoes,ctr,cpc,conversoes,
+     custoConversao,taxaConversao,valorConversoes,roas}, variacao:{% sobre o período anterior}, atualizadoEm }) */
+  function googleAds(doc){
+    const box = h("div", { class: "rs rs-gads" });
+    if (!doc || !doc.totais) { box.append(h("p", { class: "rs-vz" }, "Os números do Google Ads deste mês ainda não chegaram. Eles vêm pela rotina diária, pelo mLabs.")); return box; }
+    const T = doc.totais, V = doc.variacao || {};
+    const brl = v => (+v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    const dec = (v, d) => (+v || 0).toLocaleString("pt-BR", { maximumFractionDigits: d });
+    // variação sobre o período anterior; "menor é melhor" (custos) inverte o sentido
+    const vr = (k, menor) => { const p = V[k]; if (p == null) return ""; const bom = menor ? p < 0 : p > 0;
+      return h("em", { class: "rs-var " + (Math.abs(p) < 0.05 ? "" : bom ? "up" : "dn"), title: "Comparado com o período anterior" }, (p > 0 ? "+" : "") + dec(p, 1) + "%"); };
+    const k = (rot, val, sub, key, menor) => h("div", null, h("small", null, rot), h("b", null, val), h("span", null, sub || "", " ", key ? vr(key, menor) : ""));
+    box.append(h("div", { class: "rs-kpis" },
+      k("Investimento", brl(T.custo), "no mês", "custo"),
+      k("Cliques", nf(T.cliques), `CTR ${pctTx(T.ctr)}`, "cliques"),
+      k("Impressões", curto(T.impressoes), `CPM ${brl(T.cpm)}`, "impressoes"),
+      k("CPC médio", brl(T.cpc), "custo por clique", "cpc", true),
+      k("Conversões", dec(T.conversoes, 0), `taxa de ${pctTx(T.taxaConversao)}`, "conversoes"),
+      k("Custo por conversão", brl(T.custoConversao), "", "custoConversao", true),
+      k("Valor das conversões", brl(T.valorConversoes), "atribuído pelo Google", "valorConversoes"),
+      k("ROAS", T.roas != null ? dec(T.roas, 2) + "x" : "—", "valor ÷ investimento", "roas")));
+    box.append(h("p", { class: "rs-ft" }, `Google Ads da Distribuidora Lopes pelo mLabs${doc.ate ? `, dados até ${doc.ate.slice(8, 10)}/${doc.ate.slice(5, 7)}` : ""}${doc.atualizadoEm ? `, atualizados em ${dataHora(doc.atualizadoEm)}` : ""}. As porcentagens comparam com o período anterior de mesmo tamanho.`));
+    return box;
+  }
+  window.Resultados = { redes, emails, googleAds, curto };
 })();
