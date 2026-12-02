@@ -9,7 +9,7 @@
 <title>Minha agenda diária · Central de Marketing</title>
 <link rel="preconnect" href="https://use.typekit.net" crossorigin>
 <link rel="stylesheet" href="https://use.typekit.net/qnr0hwt.css">
-<link rel="stylesheet" href="assets/css/base.css?v=20261202d">
+<link rel="stylesheet" href="assets/css/base.css?v=20261202e">
 <style>
 /* Layout: saudação + progresso do dia → lista no estilo Todoist (Atrasadas, Hoje, Concluídas hoje) → conversa da tarefa no estilo Slack (ao lado; no celular abre por cima) */
 :root{
@@ -22,7 +22,6 @@
 :root[data-theme="dark"]{
   --f-ideia:#8F9CB2; --f-plan:#C4A6F2; --f-fazer:#6DB0F2; --f-and:#F2C46A; --f-agu:#F29A6A; --f-ok:#5FD39A;
   --p-urg:#FF8A6E; --p-imp:#F2C46A; --p-nor:#6DB0F2; --p-bai:#9AA8BE}
-.wrap{max-width:1360px}
 .top{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between}
 .ola{margin:6px 0 0;color:var(--muted);font-size:15px}
 .ola b{color:var(--fg)}
@@ -185,6 +184,14 @@
 .send:disabled{background:var(--surface-2);color:var(--muted);cursor:default}
 .th-vazio{padding:40px 24px;text-align:center;color:var(--muted)}
 .th-vazio strong{display:block;color:var(--fg);font-size:16px;margin-bottom:4px}
+/* coluna da direita sem tarefa escolhida: próximos 7 dias */
+.th-prox{padding:16px 16px 18px;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+.th-prox h2{font-size:16px;margin:0 0 6px}
+.th-prox .px-d{font-size:11.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:10px 0 2px}
+.th-prox .px-i{display:flex;gap:9px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:7px 8px;color:var(--fg);font:inherit;font-size:14px;cursor:pointer}
+.th-prox .px-i:hover{background:var(--surface-2)}
+.th-prox .px-i span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.th-prox .hint{margin:8px 0 0}
 .toast2{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--navy);color:var(--bg);padding:8px 8px 8px 16px;border-radius:10px;font-size:14px;font-weight:600;z-index:30;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 32px)}
 .toast2 button{border:0;background:rgba(255,255,255,.16);color:inherit;font-weight:800;border-radius:7px;padding:6px 10px;cursor:pointer}
 @media (max-width:1000px){
@@ -271,7 +278,13 @@
       if(t.fase==="realizado"&&(t.historico||[]).some(x=>x.tipo==="fase"&&x.fasePara==="realizado"&&x.por===me.email&&x.em&&isoTz(new Date(x.em))===h))L.push({key:"t:"+t.id,t,data:t.entrega,titulo:t.titulo||"(sem título)",feito:true});
       (t.subtarefas||[]).forEach(s=>{if(s.feito&&s.feitoPor===me.email&&s.feitoEm&&isoTz(new Date(s.feitoEm))===h)L.push({key:"s:"+t.id+":"+s.id,t,s,data:s.data,titulo:s.texto||"(subtarefa)",feito:true});});});
     return L;}
-  const achar=k=>itens().concat(feitosHoje()).find(x=>x.key===k);
+  // o que é meu e vence nos próximos 7 dias (amanhã em diante): aparece na coluna da direita quando nenhuma tarefa está aberta
+  function proximos(){const h=hoje(),z=maisDias(h,7),L=[],ok=d=>d&&d>h&&d<=z;
+    tasks.forEach(t=>{if(t.fase==="realizado")return;
+      if((t.responsaveis||[]).includes(me.email)&&ok(t.entrega))L.push({key:"t:"+t.id,t,data:t.entrega,titulo:t.titulo||"(sem título)"});
+      (t.subtarefas||[]).forEach(s=>{if(!s.feito&&s.resp===me.email&&ok(s.data))L.push({key:"s:"+t.id+":"+s.id,t,s,data:s.data,titulo:s.texto||"(subtarefa)"});});});
+    return L.sort((a,b)=>a.data.localeCompare(b.data)||a.titulo.localeCompare(b.titulo));}
+  const achar=k=>itens().concat(feitosHoje(),proximos()).find(x=>x.key===k);
 
   /* ---------- concluir / reabrir ---------- */
   async function concluir(x,feito){const t=x.t;
@@ -349,7 +362,12 @@
     // guarda o rascunho da mensagem enquanto a tela é redesenhada
     const old=th.querySelector("textarea"),rasc=old?old.value:"",foco=old&&document.activeElement===old;
     th.textContent="";
-    if(!x){th.setAttribute("data-vazio","");selKey=null;th.append(el("div",{class:"th-vazio"},el("strong",null,"Escolha uma tarefa"),"A conversa, os detalhes e as subtarefas aparecem aqui."));return;}
+    if(!x){th.setAttribute("data-vazio","");selKey=null;const P=proximos(),box=el("div",{class:"th-prox"},el("h2",null,"Próximos 7 dias"));let dia="";
+      P.forEach(y=>{if(y.data!==dia){dia=y.data;box.append(el("div",{class:"px-d"},new Date(dia+"T12:00:00").toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit"}).replace(".","")));}
+        box.append(el("button",{type:"button",class:"px-i",title:y.s?`Subtarefa de: ${y.t.titulo||""}`:null,onclick:()=>abrir(y.key)},el("i",{class:"dot",style:`--c:var(${faseOf(y.t).c})`}),el("span",null,y.titulo)));});
+      if(!P.length)box.append(el("p",{class:"hint"},"Nada seu com entrega nos próximos 7 dias."));
+      box.append(el("p",{class:"hint"},"Clique numa tarefa para ver a conversa, os detalhes e as subtarefas."));
+      th.append(box);return;}
     th.removeAttribute("data-vazio");const t=x.t,f=faseOf(t),p=priOf(t),h=hoje();
     th.append(el("div",{class:"th-h"},el("div",{class:"tt"},el("h2",null,"# ",t.titulo||"(sem título)"),
       el("div",{class:"sub"},el("span",{class:"fase"},el("i",{class:"dot",style:`--c:var(${f.c})`}),f.n),el("span",{style:`color:var(${p.c});font-weight:700`},"⚑ "+p.n),

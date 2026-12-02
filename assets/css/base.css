@@ -52,6 +52,9 @@ body.has-side>*:not(#app-nav){grid-column:2;min-width:0;width:100%}
 .appnav a:hover{color:var(--bar-fg);background:rgba(255,255,255,.07)}
 .appnav a[aria-current="page"]{color:var(--bar-fg);background:rgba(255,255,255,.12);font-weight:700}
 .appnav a[aria-current="page"]::before{content:"";width:6px;height:6px;border-radius:50%;background:#F04F2C;margin-right:9px;flex:none}
+/* no computador o menu fica mais compacto, para caber em telas de ~700 px de altura (no celular continua com 38 px para o dedo) */
+@media (min-width:901px){.appnav a{min-height:36px}.appnav{gap:12px}.side-body{gap:16px}.nav-t{padding-bottom:3px}}
+@media (min-width:901px) and (max-height:760px){.appnav a{min-height:32px;font-size:14px}.appnav{gap:10px}.tema button{min-height:30px}}
 .who{display:flex;align-items:center;gap:10px;margin-top:auto;padding:12px 10px 0;border-top:1px solid rgba(255,255,255,.12)}
 .who .av{width:36px;height:36px;border-radius:50%;background:#F04F2C;color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
 .av.foto{background:var(--surface-2);overflow:hidden}.av.foto img{width:100%;height:100%;object-fit:cover;display:block}

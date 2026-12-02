@@ -9,7 +9,7 @@
 <title>Tarefas da equipe · Central de Marketing</title>
 <link rel="preconnect" href="https://use.typekit.net" crossorigin>
 <link rel="stylesheet" href="https://use.typekit.net/qnr0hwt.css">
-<link rel="stylesheet" href="assets/css/base.css?v=20261202d">
+<link rel="stylesheet" href="assets/css/base.css?v=20261202e">
 <style>
 /* Layout: cabeçalho + barra de filtros/visões; área alterna kanban por fase, lista agrupada e calendário de entregas; card da tarefa abre em painel lateral */
 :root{
@@ -57,13 +57,20 @@
 .kbar .hj{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 11px;font-size:13px;font-weight:700;color:var(--fg);cursor:pointer}
 .kbar .hint{margin-left:auto}
 .kanban{display:flex;gap:12px;overflow-x:auto;align-items:flex-start;padding-bottom:10px;scroll-snap-type:x proximity}
-.colk{flex:0 0 280px;background:var(--surface-2);border-radius:12px;padding:8px;display:flex;flex-direction:column;max-height:calc(100vh - 150px);min-height:120px;scroll-snap-align:start}
+.colk{flex:0 0 280px;background:var(--surface-2);border-radius:12px;padding:8px;display:flex;flex-direction:column;min-height:120px;scroll-snap-align:start}
+/* coluna vazia fica recolhida numa faixa estreita (continua recebendo cartões arrastados); clicar abre */
+.colk.min{flex:0 0 46px;padding:0;min-height:220px}
+.colk.min .hd{flex:1;display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 0;background:none;border:0;border-radius:12px;color:var(--fg);font:inherit;cursor:pointer}
+.colk.min .hd:hover{background:color-mix(in srgb,var(--fg) 6%,transparent)}
+.colk.min .hd i{width:10px;height:10px;border-radius:3px;background:var(--c);flex:none}
+.colk.min .hd span{font-size:12px;font-weight:700;color:var(--muted);background:var(--surface);border-radius:999px;padding:1px 7px}
+.colk.min .hd b{writing-mode:vertical-rl;white-space:nowrap;font-size:14px}
 .colk.drop{outline:2px dashed var(--accent);outline-offset:-3px}
 .colk header{display:flex;align-items:center;gap:8px;padding:6px 8px 10px}
 .colk header i{width:10px;height:10px;border-radius:3px;background:var(--c);flex:none}
 .colk header b{font-size:14px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .colk header span{font-size:12px;font-weight:700;color:var(--muted);background:var(--surface);border-radius:999px;padding:1px 8px}
-.kcards{display:flex;flex-direction:column;gap:8px;overflow-y:auto;padding:2px 2px 4px;min-height:8px;scrollbar-width:thin}
+.kcards{display:flex;flex-direction:column;gap:8px;padding:2px 2px 4px;min-height:8px}
 .addk{border:0;background:transparent;border-radius:8px;padding:8px 10px;margin-top:4px;font-size:13.5px;color:var(--muted);cursor:pointer;font-weight:600;text-align:left}
 .addk:hover{color:var(--fg);background:color-mix(in srgb,var(--fg) 8%,transparent)}
 .kmore{border:0;background:transparent;color:var(--accent);font-weight:700;font-size:12.5px;padding:4px 8px;cursor:pointer;text-align:left}
@@ -435,7 +442,7 @@ td.tt{font-weight:600;max-width:340px}
   // - Demais: aparecem em todos os meses entre a data de início e a de entrega (começa em nov e termina em dez = nos dois).
   //   No mês atual também aparecem as atrasadas de meses anteriores e as abertas sem data;
   //   realizadas sem data entram no mês em que foram atualizadas.
-  const KMK="central-mkt:tarefas-kmodo";let kModo="mes",KY=new Date().getFullYear(),KM=new Date().getMonth(),kMais={};
+  const KMK="central-mkt:tarefas-kmodo";let kModo="mes",KY=new Date().getFullYear(),KM=new Date().getMonth(),kMais={},kAbre={}; // kAbre: colunas vazias que a pessoa abriu
   try{if(localStorage.getItem(KMK)==="tudo")kModo="tudo";}catch(_){}
   function noMes(t){const mk=`${KY}-${pad(KM+1)}`,h=hoje(),atual=mk===h.slice(0,7),feito=t.fase==="realizado";
     if(faseOf(t).k==="ideia"){const desde=[String(t.criadoEm||"").slice(0,7),String(t.inicio||"").slice(0,7)].filter(Boolean).sort()[0]||"";return !desde||mk>=desde;}
@@ -450,6 +457,9 @@ td.tt{font-weight:600;max-width:340px}
     ["kPrev","kNext","kHoje"].forEach(id=>$(id).hidden=kModo!=="mes");$("kHoje").hidden=kModo!=="mes"||atual;
     $("kHint").textContent=kModo==="mes"?`${L.length} de ${T.length} tarefas`+(atual?" · ideias aparecem em todos os meses; atrasadas de meses anteriores também aparecem aqui":" · ideias aparecem em todos os meses"):`${T.length} tarefas`;
     FASES.forEach(f=>{const items=L.filter(t=>faseOf(t).k===f.k),max=kMais[f.k]?Infinity:LIM;
+      if(!items.length&&!kAbre[f.k]){const c=el("div",{class:"colk min",style:`--c:var(${f.c})`},
+          el("button",{type:"button",class:"hd",title:`${f.n}: nenhuma tarefa${kModo==="mes"?" neste mês":""}. Clique para abrir a coluna.`,"aria-label":`${f.n}: vazia. Abrir a coluna`,onclick:()=>{kAbre[f.k]=true;renderKanban();}},el("i"),el("span",null,"0"),el("b",null,f.n)));
+        drop(c,id=>changeFase(id,f.k));k.append(c);return;}
       const lista=el("div",{class:"kcards"},...items.slice(0,max).map(card));
       if(!items.length)lista.append(el("p",{class:"kvazio"},kModo==="mes"?"Nada neste mês.":"Nenhuma tarefa."));
       if(items.length>max)lista.append(el("button",{type:"button",class:"kmore",onclick:()=>{kMais[f.k]=true;renderKanban();}},`Mostrar mais ${items.length-max}`));

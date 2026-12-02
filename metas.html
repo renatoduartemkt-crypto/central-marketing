@@ -9,7 +9,7 @@
 <title>Metas e custos · Central de Marketing</title>
 <link rel="preconnect" href="https://use.typekit.net" crossorigin>
 <link rel="stylesheet" href="https://use.typekit.net/qnr0hwt.css">
-<link rel="stylesheet" href="assets/css/base.css?v=20261202d">
+<link rel="stylesheet" href="assets/css/base.css?v=20261202e">
 <style>
 /* Layout: cabeçalho + mês; abas E-commerce / Alcance; e-commerce = placar + gráfico diário + tabela de lançamento; alcance = matriz empresa × rede */
 :root{--opta:#0F7A6C;--opta-bg:#DDF1EC;--lopes:#1B2D49;--lopes-bg:#E3E9F2;--ig:#C13584;--in:#0A66C2}
@@ -63,13 +63,13 @@ td input{width:120px;text-align:right;background:var(--bg);border:1px solid var(
 td input.sm{width:80px}
 tfoot td{font-weight:700;border-bottom:0}
 /* alcance */
-.mx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-@media (max-width:1180px){.mx{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mx{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 .emp .eyebrow::before{display:none}
 .emp{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
 .emp>header{padding:12px 16px;display:flex;justify-content:space-between;align-items:center;background:var(--eb);color:var(--ec)}
 .emp>header b{font-size:17px}
-.emp .body{padding:14px 16px;display:flex;flex-direction:column;gap:14px}
+.emp .body{padding:14px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px 28px;align-items:start}
+@media (min-width:1101px){.emp .body .goal{border-bottom:0;padding-bottom:0}}
 .goal{display:flex;flex-direction:column;gap:9px;padding-bottom:14px;border-bottom:1px solid var(--line)}
 .goal:last-child{border-bottom:0;padding-bottom:0}
 .goal .gh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
@@ -113,6 +113,12 @@ table.cc{min-width:760px}
 .mform .money{font-family:var(--mono);text-align:right}
 @media (max-width:860px){.ck{grid-template-columns:1fr 1fr}.mform{grid-template-columns:1fr 1fr}}
 @media (max-width:560px){.mform{grid-template-columns:1fr}.mform .w2{grid-column:auto}}
+/* E-commerce: metas num bloco recolhível, depois do resultado */
+#metaBox>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+#metaBox>summary::-webkit-details-marker{display:none}
+#metaBox>summary h2::before{content:"▸";display:inline-block;margin-right:8px;color:var(--muted);transition:transform .15s}
+#metaBox[open]>summary h2::before{transform:rotate(90deg)}
+#metaBox:not([open]){gap:0}
 @media (max-width:860px){.score,.mx{grid-template-columns:1fr}.kv{grid-template-columns:1fr 1fr}}
 /* painel do site no Microsoft Clarity (comparação com o mesmo período do mês e do ano anteriores) */
 .cl-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:10px}
@@ -149,16 +155,16 @@ table.cc{min-width:760px}
 
   <!-- E-COMMERCE -->
   <section id="tEcom" style="display:flex;flex-direction:column;gap:16px">
-    <div class="box">
-      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h2>Metas do e-commerce <small id="metaInfo"></small></h2>
-        <div class="tabs sites" id="siteSeg" hidden role="group" aria-label="Site"><button type="button" data-s="lopes" aria-pressed="true"><i style="--c:#1B2D49"></i>Site Lopes</button></div></div>
+    <div class="score" id="score"></div>
+    <details class="box" id="metaBox">
+      <summary><h2>Editar metas <small id="metaInfo"></small></h2><span class="hint" id="metaResumo"></span></summary>
+      <div class="tabs sites" id="siteSeg" hidden role="group" aria-label="Site"><button type="button" data-s="lopes" aria-pressed="true"><i style="--c:#1B2D49"></i>Site Lopes</button></div>
       <div class="metas">
         <div class="field"><label for="mVendas">Meta de vendas do mês (R$)</label><input class="inp money" type="text" id="mVendas" inputmode="decimal" placeholder="0,00" autocomplete="off" readonly></div>
         <div class="field"><label for="mPos">Meta de positivações do mês</label><input class="inp" type="text" id="mPos" inputmode="numeric" placeholder="0" autocomplete="off" readonly></div>
         <p class="lock-note" id="metaLock" hidden>🔒 As metas são definidas pelo gerente do setor.</p>
       </div>
-    </div>
-    <div class="score" id="score"></div>
+    </details>
     <div class="box" id="clarity" hidden></div>
     <div class="box">
       <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline"><h2>Vendas por dia</h2>
@@ -245,6 +251,10 @@ table.cc{min-width:760px}
     if(document.activeElement!==$("mVendas"))$("mVendas").value=mv?mostra(mv,2):""; if(document.activeElement!==$("mPos"))$("mPos").value=mp?mostra(mp,0):"";
     $("mVendas").disabled=$("mPos").disabled=site==="total";
     const adm=Auth.isAdmin(); $("mVendas").readOnly=$("mPos").readOnly=!adm; $("metaLock").hidden=adm;
+    // o bloco de metas fica fechado; abre sozinho só para o gerente quando o mês ainda não tem meta (até ele abrir ou fechar na mão)
+    const mb=$("metaBox"); if(!mb._ok){mb._ok=1;mb.querySelector("summary").addEventListener("click",()=>{mb._mexeu=true;});}
+    if(!mb._mexeu&&!mb.contains(document.activeElement))mb.open=adm&&!mv&&site!=="total";
+    $("metaResumo").textContent=mv||mp?`Vendas ${mv?brl(mv):"sem meta"} · positivações ${mp?mostra(mp,0):"sem meta"}`:"sem meta definida neste mês";
     document.querySelectorAll("#siteSeg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.s===site)));
     const vend=rows[N-1].acV, pos=rows[N-1].acP, hoje=todayIso();
     // a meta é dividida só pelos dias úteis (seg a sex): o faturamento do fim de semana entra na segunda-feira
