@@ -18,7 +18,7 @@
   const brl0 = v => (+v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: 0, maximumFractionDigits: 0 });
   const curto = v => { v = +v || 0; if (!v) return "—"; if (Math.abs(v) >= 1e6) return "R$ " + (v / 1e6).toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + " mi"; if (Math.abs(v) >= 1e3) return "R$ " + Math.round(v / 1e3).toLocaleString("pt-BR") + " mil"; return "R$ " + Math.round(v); };
   const num = v => (+v || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const pct = v => isFinite(v) ? (+v).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "%" : "—";
+  const pct = v => isFinite(v) ? (+v).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "%" : "—";
   const fd = s => s ? `${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(0, 4)}` : "—";
   const lerR = s => Central.lerDinheiro(s);
 
@@ -28,7 +28,7 @@
   const SIT = [{ k: "pendente", n: "Não iniciado" }, { k: "andamento", n: "Em andamento" }, { k: "feito", n: "Fechado" }];
   const ETAPAS = [{ k: "prospeccao", n: "Prospecção" }, { k: "negociacao", n: "Em negociação" }, { k: "fechado", n: "Fechado" }, { k: "perdido", n: "Perdido" }];
   const COTAS = [{ k: "diamante", n: "Diamante" }, { k: "ouro", n: "Ouro" }, { k: "prata", n: "Prata" }];
-  const STATUS = { proposto: "Aguardando aprovação", aprovado: "Aprovado", recusado: "Recusado" };
+  const STATUS = { proposto: "Proposta a decidir", aprovado: "Aprovado", recusado: "Recusado" };
   // situação de eventos e brindes (menu suspenso). "Firmes" = confirmados pelo gerente: entram no orçamento confirmado.
   const SITUACOES = {
     plan_eventos: [["ideia", "Ideia"], ["negociacao", "Negociando patrocínio"], ["confirmado", "Confirmado"], ["realizado", "Realizado"], ["cancelado", "Cancelado"]],
@@ -219,7 +219,7 @@
     const bar = (p, cor) => el("div", { class: "pl-bar" }, el("i", { style: `width:${Math.max(0, Math.min(100, p))}%;background:var(${cor || "--ok"})` }));
     const b23 = c.base2026["200023"][0];
     B.append(el("div", { class: "pl-frentes" },
-      frente("Cronograma", `${tot ? Math.round(feitos / tot * 100) : 0}%`, `${feitos} de ${tot} itens fechados nas 5 fases`, "cronograma", bar(tot ? feitos / tot * 100 : 0)),
+      frente("Cronograma", `${Central.pct1(tot ? feitos / tot * 100 : 0)}%`, `${feitos} de ${tot} itens fechados nas 5 fases`, "cronograma", bar(tot ? feitos / tot * 100 : 0)),
       frente("Plano de trade e cotas", pct(ct.pct), `${brl0(ct.fechado)} de ${brl0(ct.potencial)} · ${brl0(ct.negociacao)} em negociação`, "trade", bar(ct.pct, ct.pct >= 90 ? "--ok" : ct.pct >= 70 ? "--warn" : "--bad")),
       frente("Eventos", brl0(ev.bruto) + " custo bruto", contaSit("plan_eventos", D.eventos), "eventos", bar(ev.bruto ? eventosTot(firme("plan_eventos")).bruto / ev.bruto * 100 : 0, "--info")),
       frente("Ações promocionais", brl0(soma(D.acoes.filter(ativo).map(x => x.custo))), `${D.acoes.filter(ativo).length} ação(ões) · ${contaSit("plan_acoes", D.acoes)}`, "acoes", bar(D.acoes.length ? D.acoes.filter(firme("plan_acoes")).length / D.acoes.filter(ativo).length * 100 : 0, "--accent")),
@@ -538,7 +538,7 @@
     const A = D.brindes.filter(ativo), A23 = A.filter(em23), bruto = soma(A23.map(totBr)), verba = soma(A23.map(x => x.verba)), dez = soma(A23.filter(x => mesBr(x) === 12).map(totBr));
     const fora = soma(A.filter(x => !em23(x)).map(totBr)), K = soma(A23.filter(firme(col)).map(totBr)), base = c.base2026["200023"] || [0, 0];
     B.append(totais([[`${gruposBr(A).size} / ${A.length}`, "itens / compras"], [curto(bruto), "a orçar na 200023"], [curto(verba), "verba de indústria"], [curto(Math.max(0, bruto - verba)), "líquido 200023", "net"],
-      [curto(K), "já aprovado"], [bruto ? Math.round(dez / bruto * 100) + "%" : "—", "pago em dezembro"], [curto(fora), "fora da 200023"]]));
+      [curto(K), "já aprovado"], [bruto ? Central.pct1(dez / bruto * 100) + "%" : "—", "pago em dezembro"], [curto(fora), "fora da 200023"]]));
     B.append(el("p", { class: "pl-ref" }, el("b", null, `Referência ${ANO - 1}: ${brl0(base[0])} planejados`), ` na conta 200023 (${brl0(base[1])} realizados até setembro), com 70% concentrados em dezembro. A régua considera o mês de pagamento, não o de uso. Brindes já incluídos no custo de um evento aparecem na lista, mas não somam na 200023.`));
     const temF = F.brMes || F.brSit || F.brFin || F.brConta;
     B.append(el("div", { class: "pl-filters" }, el("span", { class: "pl-who" }, "Ver"), seg([["mes", "Por mês de pagamento"], ["item", "Por item"]], F.brVer, v => { F.brVer = v; render(); }),
@@ -862,7 +862,7 @@
     const cats = F.fiCentro ? (CATS[F.fiCentro] || []) : [];
     B.append(el("div", { class: "pl-filters" }, filtro("Mês", mesesOpt.map(([a, b]) => [String(a), b]), F.fiMes ? String(F.fiMes) : "", v => { F.fiMes = +v || null; render(); }), centroSel(),
       cats.length ? filtro("Categoria", cats, F.fiCat, v => { F.fiCat = v; render(); }) : null,
-      filtro("Situação", [["aprovado", "Aprovado"], ["proposto", "Aguardando aprovação"], ["recusado", "Recusado"]], F.fiSit, v => { F.fiSit = v; render(); }),
+      filtro("Situação", [["aprovado", "Aprovado"], ["proposto", "Proposta a decidir"], ["recusado", "Recusado"]], F.fiSit, v => { F.fiSit = v; render(); }),
       filtro("Origem", [["lanc", "Lançados aqui"], ["Eventos", "Aba Eventos"], ["Ações promocionais", "Aba Ações promocionais"], ["Brindes", "Aba Brindes"]], F.fiOrig, v => { F.fiOrig = v; render(); }),
       (F.fiMes || F.fiCentro || F.fiCat || F.fiSit || F.fiOrig) ? el("button", { type: "button", class: "pl-link", onclick: () => { F.fiMes = null; F.fiCentro = F.fiCat = F.fiSit = F.fiOrig = ""; render(); } }, "Limpar filtros") : null));
     // custos que vêm das outras abas do planejamento (só leitura aqui; editar na aba de origem)
@@ -963,13 +963,13 @@
 
   function aprovar(B){
     const P = pendentes();
-    if (!P.length) B.append(card("Aguardando aprovação", null, el("div", { class: "pl-empty" }, "Nada aguardando aprovação.")));
+    if (!P.length) B.append(card("Propostas do plano 2027 a decidir", null, el("div", { class: "pl-empty" }, "Nenhuma proposta esperando decisão.")));
     else {
       const tb = el("tbody");
       P.forEach(p => tb.append(el("tr", null, el("td", null, p.tipo), el("td", null, el("b", null, p.txt), el("div", { class: "pl-who" }, quem(p.x.criadoPor))), el("td", { class: "r m" }, p.val != null ? brl(p.val) : "—"),
         el("td", null, admin ? el("div", { class: "pl-acts" }, el("button", { class: "pl-btn ok", type: "button", onclick: () => decidir([p], "aprovado") }, "Aprovar"), el("button", { class: "pl-btn bad", type: "button", onclick: () => decidir([p], "recusado") }, "Recusar"), el("button", { class: "pl-btn", type: "button", onclick: () => form(p.col, p.x) }, "Abrir"))
           : el("span", { class: "pl-who" }, "aguardando o gerente")))));
-      B.append(card("Aguardando aprovação", admin ? el("button", { class: "pl-btn ok", type: "button", onclick: () => decidir(P, "aprovado") }, `Aprovar todos (${P.length})`) : null,
+      B.append(card(`Propostas do plano 2027 a decidir (${P.length})`, admin ? el("button", { class: "pl-btn ok", type: "button", onclick: () => decidir(P, "aprovado") }, `Aprovar todos (${P.length})`) : null,
         el("div", { class: "pl-tw" }, el("table", { class: "pl-t", style: "min-width:720px" }, el("thead", null, el("tr", null, el("th", null, "Tipo"), el("th", null, "Item"), el("th", { class: "r" }, "Valor"), el("th", null, ""))), tb))));
     }
     // eventos e brindes ainda não confirmados (não contam no aviso de pendências: estão em planejamento)
@@ -1100,7 +1100,7 @@
     if (novo && v._copia) bd.append(el("p", { class: "pl-lock" }, `Cópia de "${v._copia}". Ajuste a data e o que mudar e clique em Salvar para criar o novo evento.`));
     if (travado) bd.append(el("p", { class: "pl-lock" }, LIVRES[col].length ? `🔒 Item ${FIRMES[col] ? "confirmado" : "aprovado"}. Você pode atualizar ${LIVRES[col].map(k => (sp.f.find(f => f[0] === k) || [k, k])[1].toLowerCase()).join(" e ")}; o restante só o gerente altera.` : "🔒 Item aprovado. Só o gerente altera."));
     else if (!novo && !admin && FIRMES[col]) bd.append(el("p", { class: "pl-lock" }, "Em planejamento: você pode editar e mudar a situação até o gerente confirmar."));
-    else if (!novo && x.status === "proposto" && !admin) bd.append(el("p", { class: "pl-lock" }, "Aguardando aprovação do gerente."));
+    else if (!novo && x.status === "proposto" && !admin) bd.append(el("p", { class: "pl-lock" }, "Proposta esperando a decisão do gerente."));
     sp.f.forEach(([k, lab, tipo, opts, cls]) => {
       let i;
       if (tipo === "select") {

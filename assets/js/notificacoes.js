@@ -39,7 +39,7 @@
   // texto do prazo: "venceu há 2 dias", "vence hoje", "vence amanhã", "vence em 3 dias"
   function prazo(d){
     const n = difDias(hoje(), d);
-    if (n < 0) return n === -1 ? "venceu ontem" : `venceu há ${-n} dias`;
+    if (n < 0) return n === -1 ? "atrasada desde ontem" : `atrasada há ${-n} dias`;
     return n === 0 ? "vence hoje" : n === 1 ? "vence amanhã" : `vence em ${n} dias`;
   }
 
@@ -94,10 +94,13 @@
     coments.sort((a, b) => b.em.localeCompare(a.em));
     aprov.sort((a, b) => (a.tipo === "pendente" ? 0 : 1) - (b.tipo === "pendente" ? 0 : 1) || String(b.em).localeCompare(String(a.em)));
     equipe.sort((a, b) => a.data.localeCompare(b.data));
-    return { vencidas: prazos.filter(x => x.tipo === "vencida"), avencer: prazos.filter(x => x.tipo === "avencer"), coments, aprov, equipe };
+    // o que já foi visto (comentários e decisões) fica separado, recolhido no fim, e não entra no número do sininho
+    const ativo = x => x.novo || x.tipo === "pendente";
+    const vistos = coments.concat(aprov).filter(x => !ativo(x)).sort((a, b) => String(b.em).localeCompare(String(a.em)));
+    return { vencidas: prazos.filter(x => x.tipo === "vencida"), avencer: prazos.filter(x => x.tipo === "avencer"), coments: coments.filter(ativo), aprov: aprov.filter(ativo), equipe, vistos };
   }
-  // o número no sininho: vencidas + a vencer + aguardando aprovação + comentários e decisões ainda não vistos
-  const conta = L => L.vencidas.length + L.avencer.length + L.coments.filter(x => x.novo).length + L.aprov.filter(x => x.tipo === "pendente" || x.novo).length;
+  // o número no sininho = a soma das seções da lista (o que foi visto fica fora das duas contas)
+  const conta = L => L.vencidas.length + L.avencer.length + L.coments.length + L.aprov.length + L.equipe.length;
 
   /* ---------- desenho ---------- */
   function atualizaBotao(){
@@ -109,7 +112,7 @@
   }
   function desenha(){
     const L = lista(); painel.textContent = "";
-    const resumo = [[L.vencidas.length, "vencida", "vencidas", "v"], [L.avencer.length, "a vencer", "a vencer", "a"], [L.coments.filter(x => x.novo).length, "comentário novo", "comentários novos", "c"], [L.aprov.filter(x => x.tipo === "pendente" || x.novo).length, "aprovação", "aprovações", "p"], [L.equipe.length, "atrasada da equipe", "atrasadas da equipe", "e"]]
+    const resumo = [[L.vencidas.length, "atrasada", "atrasadas", "v"], [L.avencer.length, "a vencer", "a vencer", "a"], [L.coments.length, "comentário novo", "comentários novos", "c"], [L.aprov.length, "aprovação", "aprovações", "p"], [L.equipe.length, "atrasada da equipe", "atrasadas da equipe", "e"]]
       .filter(r => r[0]).map(([n, s, p, k]) => el("span", { class: "nt-chip k-" + k }, `${n} ${n === 1 ? s : p}`));
     painel.append(el("div", { class: "nt-hd" }, el("b", null, "Notificações"),
       el("button", { type: "button", class: "nt-x", "aria-label": "Fechar", onclick: fechar }, "×")),
@@ -119,11 +122,13 @@
     const secao = (tit, arr, mais) => { if (!arr.length) return;
       painel.append(el("div", { class: "nt-sec" }, el("h4", null, tit, el("span", null, arr.length)), ...arr.slice(0, MAX).map(item),
         arr.length > MAX && mais ? el("a", { class: "nt-mais", href: url(mais), target: Store.modo() === "gas" ? "_top" : null }, `Ver todas (${arr.length})`) : null)); };
-    secao("Vencidas", L.vencidas, "tarefas.html");
+    secao("Atrasadas", L.vencidas, "tarefas.html");
     secao(`A vencer (próximos ${DIAS_AVISO} dias)`, L.avencer, "tarefas.html");
     secao("Comentários", L.coments, "tarefas.html");
     secao("Aprovações", L.aprov, admin() ? "aprovacoes.html" : null);
     secao("Atrasadas da equipe", L.equipe, "tarefas.html");
+    if (L.vistos.length) painel.append(el("details", { class: "nt-sec nt-vistos" },
+      el("summary", null, `Já vistos (${L.vistos.length})`), ...L.vistos.slice(0, MAX).map(item)));
   }
   // no computador o painel abre ao lado do menu; no celular, logo abaixo da barra do topo
   function posiciona(){
@@ -206,7 +211,7 @@
         atr ? el("div", { class: "a" }, el("b", null, String(atr)), el("span", null, atr > 1 ? "atrasadas" : "atrasada")) : null,
         hj ? el("div", { class: "h" }, el("b", null, String(hj)), el("span", null, hj > 1 ? "vencem hoje" : "vence hoje")) : null),
       el("div", { class: "nt-jl" }, ...L.slice(0, 12).map(x => el("a", { href: x.href, class: x.data < h ? "" : "hj" },
-        el("span", { class: "nt-jd" + (x.data < h ? "" : " hj") }, x.data < h ? prazo(x.data).replace("venceu ", "") : "hoje"),
+        el("span", { class: "nt-jd" + (x.data < h ? "" : " hj") }, x.data < h ? prazo(x.data).replace("atrasada ", "") : "hoje"),
         el("span", null, el("b", null, curto(x.titulo, 110)), x.pj ? el("span", { class: x.sub ? "" : "nt-jpj" }, x.sub ? el("small", null, x.pj) : x.pj) : null)))),
       L.length > 12 ? el("p", { class: "nt-jmais" }, `E mais ${L.length - 12}. Veja todas em Tarefas.`) : null,
       el("div", { class: "nt-jf" }, el("a", { href: url("tarefas.html") }, "Ver em Tarefas")));

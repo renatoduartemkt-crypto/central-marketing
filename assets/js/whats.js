@@ -20,7 +20,7 @@
   // R$ curto para os cartões: R$ 165,3 mil · R$ 1,53 mi
   const brlC=v=>{v=+v||0;const a=Math.abs(v);if(a>=1e6)return `R$ ${(v/1e6).toLocaleString("pt-BR",{maximumFractionDigits:2})} mi`;
     if(a>=1e4)return `R$ ${(v/1e3).toLocaleString("pt-BR",{maximumFractionDigits:1})} mil`;return brl(v);};
-  const pp=v=>`${((+v||0)*100).toLocaleString("pt-BR",{maximumFractionDigits:1})}%`;
+  const pp=v=>`${((+v||0)*100).toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1})}%`;
   const dm=s=>s?`${s.slice(8,10)}/${s.slice(5,7)}`:"";
   const nCan=k=>({CALLCENTER:"Callcenter",FORCA_VENDAS:"Força de vendas",B2B:"Site",WEB:"Site"}[k]||k||"");
   const nSit=s=>String(s||"").split(/,\s*/).filter(Boolean).map(x=>({PEDIDO:"pedido",ORCAMENTO:"orçamento",CARRINHO:"carrinho",PERDIDO:"perdido",EXCLUIDO:"excluído",CANCELADO_ERP:"cancelado",PEDIDO_MESCLADO:"pedido mesclado"}[x]||x.toLowerCase()));
@@ -189,7 +189,7 @@
   function cardFunil(W,o){o=o||{};const ven=W&&W.vendas, out=[head("Jornada do site · orçamentos",o.link,ven&&ven.periodo?perTx(ven.periodo):o.per,o.lab)];
     if(!ven){out.push(el("p",{class:"foot"},o.vazio||"O relatório de vendas por canal deste mês ainda não foi enviado."));return out;}
     const F=resumoFunil(ven), t=F.orcado||1;
-    out.push(el("div",{class:"kpi"},el("b",null,`${Math.round(F.fechado/t*100)}%`),el("span",null,`dos ${brlC(F.orcado)} orçados no site já viraram pedido`)),
+    out.push(el("div",{class:"kpi"},el("b",null,`${Central.pct1(F.fechado/t*100)}%`),el("span",null,`dos ${brlC(F.orcado)} orçados no site já viraram pedido`)),
       meter([[F.fe.site,"var(--accent)"],[F.fe.cc,"var(--cc)"],[F.fe.fv,"var(--ok)"],[F.aberto,"var(--surface-2)"]]),
       el("div",{class:"rows"},row("Fechado pelo site",brl(F.fe.site),"var(--accent)"),row("Fechado pelo Callcenter",brl(F.fe.cc),"var(--cc)"),
         row("Fechado pela Força de vendas",brl(F.fe.fv),"var(--ok)"),row("Ainda em aberto",brl(F.aberto),"var(--muted)"),row("Total orçado no site (soma)",brl(F.orcado))),

@@ -9,7 +9,7 @@
 <title>Eventos · Central de Marketing</title>
 <link rel="preconnect" href="https://use.typekit.net" crossorigin>
 <link rel="stylesheet" href="https://use.typekit.net/qnr0hwt.css">
-<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/base.css?v=20261202b">
 <style>
 /* Layout: alertas de vencimento de todos os eventos → seletor de eventos → evento escolhido com abas (Visão geral, Checklist, Orçamentos, Verba e custos) */
 .top{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between}
@@ -251,7 +251,7 @@ tbody tr:last-child td{border-bottom:0}
 <script src="assets/js/marca.js" charset="utf-8"></script>
 <script src="assets/js/store.js" charset="utf-8"></script>
 <script src="assets/js/auth.js" charset="utf-8"></script>
-<script src="assets/js/layout.js" charset="utf-8"></script>
+<script src="assets/js/layout.js?v=20261202b" charset="utf-8"></script>
 <script src="assets/js/custos.js" charset="utf-8"></script>
 <script src="assets/js/relatorio.js" charset="utf-8"></script>
 <script src="assets/js/anexos.js" charset="utf-8"></script>
@@ -309,12 +309,13 @@ tbody tr:last-child td{border-bottom:0}
     return[...m.values()].sort((a,b)=>b.proj-a.proj||b.gasto-a.gasto);}
   function dueState(item){if(item.feito)return{c:"ok",t:"Feito"};if(!item.prazo)return{c:"",t:"Sem prazo"};
     const d=diff(item.prazo,hoje());
-    if(d<0)return{c:"bad",t:`Vencida há ${-d} dia${d===-1?"":"s"}`,d};
+    if(d<0)return{c:"bad",t:`Atrasada há ${-d} dia${d===-1?"":"s"}`,d};
     if(d===0)return{c:"bad",t:"Vence hoje",d};
     if(d<=3)return{c:"warn",t:`Vence em ${d} dia${d===1?"":"s"}`,d};
     if(d<=7)return{c:"info",t:`Em ${d} dias`,d};
     return{c:"",t:fds(item.prazo),d};}
-  function alertsOf(e){return(e.checklist||[]).filter(i=>!i.feito&&i.prazo&&diff(i.prazo,hoje())<=7).map(i=>({e,i,s:dueState(i)}));}
+  // evento já realizado não gera alerta de prazo (regra única de "atrasada" do site)
+  function alertsOf(e){if(isPast(e))return[];return(e.checklist||[]).filter(i=>!i.feito&&i.prazo&&diff(i.prazo,hoje())<=7).map(i=>({e,i,s:dueState(i)}));}
 
   // gravação: busca a versão atual do evento e grava só o campo alterado
   async function save(id,fields,msg){try{await col.doc(id).update(fields);if(msg)toast(msg);}catch(_){toast("Não foi possível salvar. Tente de novo.");}}
@@ -334,16 +335,16 @@ tbody tr:last-child td{border-bottom:0}
     const dc=$("dlCentros");dc.textContent="";cs.forEach(c=>dc.append(el("option",{value:c})));const df=$("dlForn");df.textContent="";[...fs].sort().forEach(f=>df.append(el("option",{value:f})));}
 
   // ALERTAS
-  function renderAlerts(){const all=events.filter(e=>!isPast(e)||alertsOf(e).some(a=>a.s.d<0)).flatMap(alertsOf).sort((a,b)=>a.i.prazo.localeCompare(b.i.prazo));
+  function renderAlerts(){const all=events.flatMap(alertsOf).sort((a,b)=>a.i.prazo.localeCompare(b.i.prazo));
     const over=events.filter(e=>totVerba(e)>0&&Math.max(totCustos(e),totComp(e))>totVerba(e));
     const pend=events.filter(e=>!isPast(e)||pendAdit(e).length).flatMap(e=>pendAdit(e).map(x=>Object.assign({e},x)));
     const venc=all.filter(a=>a.s.d<0).length,hj=all.filter(a=>a.s.d===0).length,prox=all.length-venc-hj;
     const s=$("alSum");s.textContent="";
-    s.append(el("span",{class:"pill bad"},`${venc} vencida${venc===1?"":"s"}`),el("span",{class:"pill warn"},`${hj} vence${hj===1?"":"m"} hoje`),el("span",{class:"pill info"},`${prox} nos próximos 7 dias`));
+    s.append(el("span",{class:"pill bad"},`${venc} atrasada${venc===1?"":"s"}`),el("span",{class:"pill warn"},`${hj} vence${hj===1?"":"m"} hoje`),el("span",{class:"pill info"},`${prox} nos próximos 7 dias`));
     if(over.length)s.append(el("span",{class:"pill bad"},`${over.length} evento${over.length===1?"":"s"} acima da verba`));
     if(pend.length)s.append(el("span",{class:"pill warn"},`${pend.length} aditivo${pend.length===1?"":"s"} aguardando aprovação`));
     const l=$("alerts");l.textContent="";
-    if(!all.length&&!over.length&&!pend.length){l.append(el("p",{class:"hint",style:"margin:0"},events.length?"Nenhuma demanda vencida ou vencendo nos próximos 7 dias.":"Cadastre um evento para acompanhar os prazos das demandas."));return;}
+    if(!all.length&&!over.length&&!pend.length){l.append(el("p",{class:"hint",style:"margin:0"},events.length?"Nenhuma tarefa atrasada ou vencendo nos próximos 7 dias.":"Cadastre um evento para acompanhar os prazos das demandas."));return;}
     over.forEach(e=>{const g=totCustos(e),cp=totComp(e),v=totVerba(e),byG=g>v;l.append(el("button",{type:"button",class:"al bad",onclick:()=>{sub=byG?"custos":"contratos";select(e.id,"custos");}},el("span",{class:"tg"},byG?"Verba estourada":"Contratos acima da verba"),
       el("span",{class:"tx"},el("b",null,e.nome),el("small",null,byG?`Gasto ${brl(g)} de ${brl(v)} projetados`:`Contratos + aditivos ${brl(cp)} de ${brl(v)} projetados`)),el("span",{class:"dt"},"+"+brl(Math.max(g,cp)-v))));});
     pend.slice(0,alAll?pend.length:3).forEach(x=>l.append(el("button",{type:"button",class:"al warn",onclick:()=>{sub="contratos";select(x.e.id,"custos");}},el("span",{class:"tg"},"Aditivo pendente"),
@@ -363,7 +364,7 @@ tbody tr:last-child td{border-bottom:0}
       box.append(el("button",{type:"button",class:"ev","aria-pressed":String(e.id===selId),onclick:()=>select(e.id)},
         el("b",null,e.nome||"Sem nome"),
         el("div",{class:"r"},el("span",null,fd(e.inicio)+(e.local?" · "+e.local:"")),el("span",{class:"cd"},cd)),
-        el("div",{class:"r"},el("span",null,`Checklist ${done}/${ck.length}`),el("span",{style:"display:flex;gap:4px"},al?el("span",{class:"pill bad",style:"padding:1px 8px;font-size:11.5px"},`${al} vencida${al===1?"":"s"}`):null,hj?el("span",{class:"pill warn",style:"padding:1px 8px;font-size:11.5px"},`${hj} hoje`):null)),
+        el("div",{class:"r"},el("span",null,`Checklist ${done}/${ck.length}`),el("span",{style:"display:flex;gap:4px"},al?el("span",{class:"pill bad",style:"padding:1px 8px;font-size:11.5px"},`${al} atrasada${al===1?"":"s"}`):null,hj?el("span",{class:"pill warn",style:"padding:1px 8px;font-size:11.5px"},`${hj} hoje`):null)),
         el("div",{class:"mini",title:"Checklist concluído"},el("i",{style:`width:${ck.length?done/ck.length*100:0}%`})),
         el("div",{class:"r"},el("span",null,v?`Verba usada ${pct(p)}`:"Sem verba projetada"),el("span",{class:"mono"},brl(g))),
         el("div",{class:"mini",title:"Verba usada"},el("i",{style:`width:${Math.min(100,p)}%;--c:var(${p>100?"--bad":p>85?"--warn":"--info"})`}))));});}
@@ -424,7 +425,7 @@ tbody tr:last-child td{border-bottom:0}
     void al;}
 
   // CHECKLIST
-  function ckRow(e,i){const s=dueState(i);
+  function ckRow(e,i){const s=isPast(e)&&!i.feito?{c:"",t:"Não feito"}:dueState(i);
     return el("div",{class:"ci"+(i.feito?" done":"")},
       el("input",{type:"checkbox",checked:i.feito?true:null,"aria-label":"Concluída: "+i.texto,onchange:ev=>{const v=ev.target.checked;mutate("checklist",a=>{const x=a.find(y=>y.id===i.id);if(x){x.feito=v;x.feitoEm=v?new Date().toISOString():"";x.feitoPor=v?me.email:"";}},v?"Demanda concluída":"Demanda reaberta");}}),
       el("span",{class:"tx"},i.texto),

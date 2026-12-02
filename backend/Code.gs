@@ -1233,7 +1233,7 @@ function entradaMetaAds_(j) {
     const idR = 'meta-auto-' + mes, aR = ler_('trafego_relatorios', idR), ligacoes = {};
     ((aR && aR.dados && aR.dados.linhas) || []).forEach(function (l) { if (l.campanhaId) ligacoes[l.nome] = l.campanhaId; });
     const linhas = camps.filter(function (c) { return c.gasto > 0; }).map(function (c) {
-      return { nome: c.nome, campanhaId: ligacoes[c.nome] || '', gasto: c.gasto, impressoes: c.impressoes, alcance: c.alcance, cliques: c.cliques, resultados: c.resultados, indicador: META_IND_[c.indicador] || c.indicador, alcanceSomado: false };
+      return { nome: c.nome, campanhaId: ligacoes[c.nome] || '', gasto: c.gasto, impressoes: c.impressoes, alcance: c.alcance, cliques: c.cliquesLink || c.cliques, resultados: c.resultados, indicador: META_IND_[c.indicador] || c.indicador, alcanceSomado: false };
     });
     const soma = linhas.reduce(function (s, l) { return s + l.gasto; }, 0), outros = Math.round((totais.gasto - soma) * 100) / 100;
     if (outros >= 0.5) linhas.push({ nome: 'Outras campanhas (arquivadas ou excluídas)', campanhaId: '', gasto: outros, impressoes: 0, alcance: 0, cliques: 0, resultados: 0, indicador: '', alcanceSomado: false });

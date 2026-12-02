@@ -9,7 +9,7 @@
 <title>E-mail marketing · Central de Marketing</title>
 <link rel="preconnect" href="https://use.typekit.net" crossorigin>
 <link rel="stylesheet" href="https://use.typekit.net/qnr0hwt.css">
-<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/base.css?v=20261202b">
 <style>
 /* Layout: cabeçalho + resumo, depois calendário mensal (seg→dom) que vira agenda em telas estreitas; formulário em painel sobreposto */
 :root{
@@ -315,8 +315,8 @@ textarea{min-height:76px;resize:vertical}
 <script src="assets/js/marca.js" charset="utf-8"></script>
 <script src="assets/js/store.js" charset="utf-8"></script>
 <script src="assets/js/auth.js" charset="utf-8"></script>
-<script src="assets/js/layout.js" charset="utf-8"></script>
-<script src="assets/js/resultados.js" charset="utf-8"></script>
+<script src="assets/js/layout.js?v=20261202b" charset="utf-8"></script>
+<script src="assets/js/resultados.js?v=20261202b" charset="utf-8"></script>
 <script>
 (function(){
   const NOW=new Date(); let YEAR=NOW.getFullYear(), MONTH=NOW.getMonth();
@@ -329,8 +329,10 @@ textarea{min-height:76px;resize:vertical}
   const segsOf=e=>Array.isArray(e.segs)?e.segs:(e.seg&&e.seg!=="estado"?[e.seg]:[]);
   const ufsOf=e=>Array.isArray(e.estados)?e.estados:[];
   // flag de execução: mede o planejado × realizado
-  const EXEC=[{k:"nao_enviado",n:"Não enviado",c:"--bad",b:"--bad-bg"},{k:"producao",n:"Em produção",c:"--warn",b:"--warn-bg"},{k:"enviado",n:"Enviado",c:"--ok",b:"--ok-bg"}];
+  const EXEC=[{k:"nao_enviado",n:"A enviar",c:"--muted",b:"--surface-2"},{k:"producao",n:"Em produção",c:"--warn",b:"--warn-bg"},{k:"enviado",n:"Enviado",c:"--ok",b:"--ok-bg"}];
   const execOf=e=>e.execucao||(e.status==="enviado"?"enviado":(e.status==="producao"||e.status==="agendado")?"producao":"nao_enviado");
+  // como mostrar a situação: data passada e não enviado = "Atrasado" em vermelho (o vermelho fica só para isso)
+  const exView=e=>{const x=by(EXEC,execOf(e));return e.data&&e.data<todayIso()&&x.k!=="enviado"?Object.assign({},x,{n:x.k==="producao"?"Em produção · atrasado":"Atrasado",c:"--bad"}):x;};
   const HOLIDAYS={"2026-10-12":"Feriado nacional","2026-11-02":"Feriado nacional","2026-11-15":"Feriado nacional","2026-11-20":"Feriado nacional","2026-12-25":"Natal",
     "2027-01-01":"Ano-novo","2027-03-26":"Sexta-feira Santa","2027-04-21":"Feriado nacional","2027-05-01":"Dia do Trabalho","2027-09-07":"Independência","2027-10-12":"Feriado nacional","2027-11-02":"Feriado nacional","2027-11-15":"Feriado nacional","2027-11-20":"Feriado nacional","2027-12-25":"Natal"};
   const DOW=["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"];
@@ -373,15 +375,17 @@ textarea{min-height:76px;resize:vertical}
   // resumo
   function renderSummary(){
     const list=filtered(); const s=$("summary"); s.textContent="";
-    const n=list.length, cnt=k=>list.filter(e=>execOf(e)===k).length, sent=cnt("enviado"), prod=cnt("producao"), nao=cnt("nao_enviado");
-    const hoje=todayIso(), atras=list.filter(e=>e.data<hoje&&execOf(e)!=="enviado").length, pct=n?Math.round(sent/n*100):0;
+    // grupos que somam o total: enviado · atrasado (data passou e não foi enviado) · em produção · a enviar (data futura)
+    const hoje=todayIso(), atrasado=e=>e.data<hoje&&execOf(e)!=="enviado", cnt=k=>list.filter(e=>!atrasado(e)&&execOf(e)===k).length;
+    const n=list.length, sent=cnt("enviado"), prod=cnt("producao"), nao=cnt("nao_enviado"), atras=list.filter(atrasado).length, pct=Central.pct1(n?sent/n*100:0);
     const pv=el("div",{class:"stat pvr"},
       el("div",null,el("h3",null,"Planejado"),el("div",{class:"big"},n),el("span",{class:"hint"},"e-mails no mês")),
       el("div",null,el("h3",null,"Realizado"),el("div",{class:"big",style:"color:var(--ok)"},sent),el("span",{class:"hint"},`${pct}% enviados`)),
       el("div",null,el("h3",null,"Em produção"),el("div",{class:"big",style:"color:var(--warn)"},prod)),
-      el("div",null,el("h3",null,"Não enviados"),el("div",{class:"big",style:"color:var(--bad)"},nao),el("span",{class:"hint"},atras?`${atras} com data já passada`:"nenhum atrasado")),
-      el("div",{class:"meter",title:`${sent} enviados, ${prod} em produção, ${nao} não enviados`},
-        el("i",{style:`width:${n?sent/n*100:0}%;background:var(--ok)`}),el("i",{style:`width:${n?prod/n*100:0}%;background:var(--warn)`}),el("i",{style:`width:${n?nao/n*100:0}%;background:var(--bad)`})));
+      el("div",null,el("h3",null,"A enviar"),el("div",{class:"big",style:"color:var(--muted)"},nao),el("span",{class:"hint"},"data de hoje em diante")),
+      el("div",null,el("h3",null,"Atrasados"),el("div",{class:"big",style:atras?"color:var(--bad)":""},atras),el("span",{class:"hint"},atras?"data já passou e não foi enviado":"nenhum atrasado")),
+      el("div",{class:"meter",title:`${sent} enviado${sent===1?"":"s"}, ${prod} em produção, ${nao} a enviar, ${atras} atrasado${atras===1?"":"s"}`},
+        el("i",{style:`width:${n?sent/n*100:0}%;background:var(--ok)`}),el("i",{style:`width:${n?prod/n*100:0}%;background:var(--warn)`}),el("i",{style:`width:${n?nao/n*100:0}%;background:var(--muted)`}),el("i",{style:`width:${n?atras/n*100:0}%;background:var(--bad)`})));
     s.append(pv);
     const block=(title,items,keyFn,colorFn)=>{const st=el("div",{class:"stat"},el("h3",null,title));const bars=el("div",{class:"bars"});const max=Math.max(1,...items.map(it=>list.filter(e=>keyFn(e,it)).length));items.forEach(it=>{const n=list.filter(e=>keyFn(e,it)).length;bars.append(el("div",{class:"bar"},el("span",null,it.short||it.n),el("div",{class:"track"},el("div",{class:"fill",style:`width:${n/max*100}%;background:${colorFn(it)}`})),el("b",null,n)));});st.append(bars);return st;};
     s.append(block("Por empresa",EMPRESAS,(e,it)=>e.empresa===it.k,it=>`var(${it.c})`));
@@ -395,7 +399,7 @@ textarea{min-height:76px;resize:vertical}
   // calendário
   function chip(e){
     const t=by(TIPOS,e.tipo)||TIPOS[0]; const emp=by(EMPRESAS,e.empresa)||EMPRESAS[0];
-    const ex=by(EXEC,execOf(e));
+    const ex=exView(e);
     return el("button",{type:"button",class:"chip"+(execOf(e)==="enviado"?" sent":""),style:vars(t.c,t.b),title:`${emp.n} · ${t.n} · ${segLabel(e)}${e.assunto?" — "+e.assunto:""}`,onclick:ev=>{ev.stopPropagation();openForm(e);}},
       el("span",{class:"l1"},el("span",{class:"h"},e.hora||"--:--"),`${emp.n} · ${t.n}`),
       el("span",{class:"flagx",style:`--sc:var(${ex.c})`},"● "+ex.n),
@@ -437,7 +441,7 @@ textarea{min-height:76px;resize:vertical}
     const w=$("listWrap"); w.textContent=""; const list=sorted(filtered());
     if(!list.length){w.append(emptyState());return;}
     const tb=el("tbody");
-    list.forEach(e=>{const t=by(TIPOS,e.tipo)||TIPOS[0]; const emp=by(EMPRESAS,e.empresa)||EMPRESAS[0]; const ex=by(EXEC,execOf(e));
+    list.forEach(e=>{const t=by(TIPOS,e.tipo)||TIPOS[0]; const emp=by(EMPRESAS,e.empresa)||EMPRESAS[0]; const ex=exView(e);
       const sel=el("select",{class:"exsel","aria-label":"Execução do envio",style:`color:var(${ex.c})`,onclick:ev=>ev.stopPropagation(),onchange:ev=>setExec(e.id,ev.target.value)},...EXEC.map(x=>el("option",{value:x.k},x.n)));
       sel.value=execOf(e); if(!canWrite)sel.disabled=true;
       tb.append(el("tr",{tabindex:"0",onclick:()=>openForm(e),onkeydown:ev=>{if(ev.key==="Enter")openForm(e);}},

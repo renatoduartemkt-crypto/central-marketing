@@ -9,7 +9,7 @@
 <title>Metas e custos · Central de Marketing</title>
 <link rel="preconnect" href="https://use.typekit.net" crossorigin>
 <link rel="stylesheet" href="https://use.typekit.net/qnr0hwt.css">
-<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/base.css?v=20261202b">
 <style>
 /* Layout: cabeçalho + mês; abas E-commerce / Alcance; e-commerce = placar + gráfico diário + tabela de lançamento; alcance = matriz empresa × rede */
 :root{--opta:#0F7A6C;--opta-bg:#DDF1EC;--lopes:#1B2D49;--lopes-bg:#E3E9F2;--ig:#C13584;--in:#0A66C2}
@@ -187,7 +187,7 @@ table.cc{min-width:760px}
 <script src="assets/js/marca.js" charset="utf-8"></script>
 <script src="assets/js/store.js" charset="utf-8"></script>
 <script src="assets/js/auth.js" charset="utf-8"></script>
-<script src="assets/js/layout.js" charset="utf-8"></script>
+<script src="assets/js/layout.js?v=20261202b" charset="utf-8"></script>
 <script src="assets/js/custos.js" charset="utf-8"></script>
 <script src="assets/js/relatorio.js" charset="utf-8"></script>
 <script>
@@ -198,7 +198,7 @@ table.cc{min-width:760px}
   const pad=n=>String(n).padStart(2,"0");
   const brl=(v,d=2)=>(+v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL",minimumFractionDigits:d,maximumFractionDigits:d});
   const num=v=>(+v||0).toLocaleString("pt-BR");
-  const pct=v=>(isFinite(v)?v:0).toLocaleString("pt-BR",{maximumFractionDigits:1})+"%";
+  const pct=v=>Central.pct1(v)+"%";
   // campos de número no padrão brasileiro: aceita "16.857,81", "16857,81" ou "16857.81"
   const lerN=s=>Custos.parseBR(s);
   const mostra=(v,dec)=>v==null||v===""?"":(+v||0).toLocaleString("pt-BR",{minimumFractionDigits:dec,maximumFractionDigits:dec});
@@ -207,8 +207,8 @@ table.cc{min-width:760px}
   const ALC=[{k:"ig_lopes",emp:"lopes",rede:"Instagram",n:"Meta Lopes · Alcance (anúncios + orgânico)",mt:"alcance",un:"pessoas",curto:"Meta Lopes"},
              // in_lopes = impressões orgânicas (mLabs) + pagas (exportação da página do LinkedIn), decisão de 02/12/2026
              {k:"in_lopes",emp:"lopes",rede:"LinkedIn",n:"LinkedIn Lopes · Impressões (orgânicas + anúncios)",mt:"impressões",un:"impressões",curto:"LinkedIn Lopes"},
-             {k:"roas_email",emp:"roas",rede:"ROAS",n:"ROAS E-mail (RD Station)",mt:"ROAS",un:"x",dec:2,h:"Receita via e-mail ÷ custo mensal do RD",curto:"ROAS E-mail",rec:"Receita gerada pelo e-mail",cus:"Custo do RD Station no mês"},
-             {k:"roas_pago",emp:"roas",rede:"ROAS",n:"ROAS Pago (Meta + Google)",mt:"ROAS",un:"x",dec:2,h:"Receita atribuída às campanhas ÷ investimento",curto:"ROAS Pago",rec:"Receita atribuída às campanhas",cus:"Investimento em mídia (Meta + Google)"}];
+             {k:"roas_email",emp:"roas",rede:"ROAS",n:"ROAS E-mail (RD Station)",mt:"ROAS",un:"x",dec:1,h:"Receita via e-mail ÷ custo mensal do RD",curto:"ROAS E-mail",rec:"Receita gerada pelo e-mail",cus:"Custo do RD Station no mês"},
+             {k:"roas_pago",emp:"roas",rede:"ROAS",n:"ROAS Pago (Meta + Google)",mt:"ROAS",un:"x",dec:1,h:"Receita atribuída às campanhas ÷ investimento",curto:"ROAS Pago",rec:"Receita atribuída às campanhas",cus:"Investimento em mídia (Meta + Google)"}];
   const fmtG=(g,v)=>g.dec?(+v||0).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})+"x":num(Math.round(+v||0));
   const EMP=[{k:"lopes",n:"Distribuidora Lopes",c:"--lopes",b:"--lopes-bg",sub:"Meta · LinkedIn"},{k:"roas",n:"ROAS",c:"--accent",b:"--accent-soft",sub:"E-mail · Pago"}];
   const now=new Date(); let Y=now.getFullYear(), M=now.getMonth(), tab="ecom";
@@ -228,7 +228,9 @@ table.cc{min-width:760px}
   const sumN=(a,b)=>a==null&&b==null?null:(+a||0)+(+b||0);
   const dayDoc=s=>{if(site!=="total")return dias[dayKey(s)]||{};const a=dias[dayKey(s,"lopes")]||{},b=dias[dayKey(s,"opta")]||{};return{vendido:sumN(a.vendido,b.vendido),positivacoes:sumN(a.positivacoes,b.positivacoes)};};
   const metaE=()=>{if(site!=="total")return mensais[metaKey()]||{};const a=mensais[metaKey("lopes")]||{},b=mensais[metaKey("opta")]||{};return{metaVendas:(+a.metaVendas||0)+(+b.metaVendas||0),metaPositivacoes:(+a.metaPositivacoes||0)+(+b.metaPositivacoes||0)};};
-  const metaA=()=>mensais["alcance-"+mk()]||{};
+  // ROAS Pago vem sempre dos conectores (Meta Ads + Google Ads), a mesma conta do Meu painel (Central.roasPago)
+  const metaA=()=>{const a=mensais["alcance-"+mk()]||{},r=Central.roasPago(mensais,mk());if(!r||!r.custo)return a;
+    return Object.assign({},a,{roas_pago:Object.assign({},a.roas_pago,{receita:r.receita,custo:r.custo,realizado:Math.round(r.roas*100)/100,conector:r})});};
 
   async function saveDoc(col,id,patch){try{await col.doc(id).update(patch);}catch(e){toast("Não foi possível salvar.");}}
 
@@ -403,13 +405,14 @@ table.cc{min-width:760px}
       const au=box.querySelector(".auto"); if(au)au.textContent=v.pagoMeta!=null&&v.autoPago&&v.autoPago.em?`Anúncios ${num(v.pagoMeta)} (Instagram, Facebook e WhatsApp · Meta Ads, ${quando(v.autoPago.em)}) + orgânico do Instagram ≈ ${v.organico!=null?num(v.organico):"sem leitura"} (mLabs ${v.mlabs!=null?num(v.mlabs):"—"} − ${num(v.pagoInstagram)} de anúncios no Instagram${v.auto&&v.auto.em?`, ${quando(v.auto.em)}`:""}). Soma aproximada: quem viu anúncio e post pode entrar duas vezes.`
         // LinkedIn Lopes: realizado = impressões orgânicas (mLabs) + patrocinadas (exportação do LinkedIn), somado pelo backend
         :g.k==="in_lopes"&&(v.mlabs!=null||v.pago!=null)?`Orgânicas ${v.mlabs!=null?num(v.mlabs):v.organicoArq!=null?num(v.organicoArq)+" (arquivo)":"—"}${v.auto&&v.auto.em?` (mLabs, ${quando(v.auto.em)})`:""} + anúncios ${v.pago!=null?num(v.pago):"ainda sem exportação"}${v.autoPago&&v.autoPago.em?` (LinkedIn, ${quando(v.autoPago.em)}${v.autoPago.ate?`, dados até ${v.autoPago.ate.slice(8,10)}/${v.autoPago.ate.slice(5,7)}`:""})`:""}.`
+        :g.k==="roas_pago"&&v.conector?`Calculado pelos conectores: ${v.conector.temGoogle?`Google Ads ${brl(v.conector.gRec)} em conversões com ${brl(v.conector.gCusto)} investidos`:"sem Google Ads"}${v.conector.temMeta?` + Meta Ads ${v.conector.metaFora?`${brl(v.conector.mGasto)} investidos (o valor de compras do pixel, ${brl(v.conector.mRec)}, está fora do normal e ficou fora da conta)`:`${brl(v.conector.mRec)} em compras com ${brl(v.conector.mGasto)} investidos`}`:""} = ${fmtG(g,v.receita/v.custo)}.`
         :g.dec&&v.receita!=null&&+v.custo>0?`${brl(v.receita)} gerados ÷ ${brl(v.custo)} de custo = ${fmtG(g,v.receita/v.custo)}. Cada R$ 1,00 investido trouxe ${brl(v.receita/v.custo)}.`
         :g.dec&&v.realizado?"ROAS lançado antes dos campos de receita e custo. Preencha os dois para o site calcular.":g.dec?"Preencha a receita e o custo do mês: o ROAS é calculado sozinho.":
         v.auto&&v.auto.em?`Realizado atualizado automaticamente pelo ${v.auto.fonte||"mLabs"} em ${quando(v.auto.em)}`:"";
       const bar=box.querySelector(".meter i"); bar.className=p>=100?"ok":""; bar.style.width=Math.min(100,p)+"%";
       box.querySelector(".rest").textContent=meta?(real>=meta?`Meta batida · ${fmtG(g,real-meta)} acima`:(g.dec?`Faltam ${fmtG(g,meta-real)} de ROAS (meta ${fmtG(g,meta)})`:`Faltam ${fmtG(g,meta-real)} ${g.un} (${pct(100-p)})`)):"Defina a meta do mês";
       const im=$(g.k+"m"), ir=$(g.k+"r"); if(document.activeElement!==im)im.value=meta?mostra(meta,g.dec||0):""; if(document.activeElement!==ir)ir.value=real?mostra(real,g.dec||0):"";
-      if(g.dec){const r=$(g.k+"rec"),c=$(g.k+"cus");if(document.activeElement!==r)r.value=v.receita!=null?mostra(v.receita,2):"";if(document.activeElement!==c)c.value=v.custo!=null?mostra(v.custo,2):"";}});
+      if(g.dec){const r=$(g.k+"rec"),c=$(g.k+"cus");[r,c].forEach(x=>{x.readOnly=!!v.conector;x.title=v.conector?"Vem dos conectores do Meta Ads e do Google Ads":"";});if(document.activeElement!==r)r.value=v.receita!=null?mostra(v.receita,2):"";if(document.activeElement!==c)c.value=v.custo!=null?mostra(v.custo,2):"";}});
     // cada métrica tem unidade diferente: mostra o % atingido de cada uma (não soma alcance com seguidores)
     const t=$("alcTot"); t.textContent="";
     ALC.forEach(g=>{const v=val(g.k),m=+v.meta||0,r=+v.realizado||0;t.append(el("div",null,el("b",null,m?pct(r/m*100):"—"),el("span",null,`${g.curto} · ${fmtG(g,r)} de ${fmtG(g,m)}`)));});
@@ -438,7 +441,7 @@ table.cc{min-width:760px}
   const $=id=>document.getElementById(id);
   const pad=n=>String(n).padStart(2,"0");
   const brl=Custos.brl,num=Custos.num,parseBR=Custos.parseBR,fd=Custos.fd;
-  const pct=v=>(isFinite(v)?v:0).toLocaleString("pt-BR",{maximumFractionDigits:1})+"%";
+  const pct=v=>Central.pct1(v)+"%";
   const MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
   const fdt=s=>{if(!s)return"";const d=new Date(s);return d.toLocaleDateString("pt-BR")+" "+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});};
   function el(tag,attrs,...kids){const e=document.createElement(tag);if(attrs)for(const[k,v]of Object.entries(attrs)){if(k==="class")e.className=v;else if(k==="style")e.setAttribute("style",v);else if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else if(k==="value")e.value=v;else if(v!=null&&v!==false)e.setAttribute(k,v===true?"":v);}kids.flat().forEach(c=>{if(c!=null&&c!==false)e.append(c.nodeType?c:document.createTextNode(String(c)));});return e;}
@@ -466,6 +469,8 @@ table.cc{min-width:760px}
 
   function draw(){const B=box();B.textContent="";
     const cc=porCentro(),P=cc.reduce((s,x)=>s+x.proj,0),Rr=cc.reduce((s,x)=>s+x.real,0),Pe=cc.reduce((s,x)=>s+x.pend,0),S=P-Rr,p=P?Rr/P*100:0;
+    // o cartão "Aguardando aprovação" soma todas as pendências (de qualquer mês), igual à lista logo abaixo
+    const PL=state.itens.filter(i=>i.status==="pendente"),PeT=PL.reduce((s,i)=>s+i.valor,0),nPe=PL.length;
     // topo
     B.append(el("div",{class:"box"},el("div",{style:"display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"},el("h2",null,`Custos do setor · ${MESES[M]} de ${Y}`),
         el("div",{style:"display:flex;gap:8px;flex-wrap:wrap"},el("button",{class:"btn",type:"button",onclick:pdf},"Exportar relatório PDF"))),
@@ -473,7 +478,7 @@ table.cc{min-width:760px}
       el("div",{class:"ck"},
         el("div",null,el("small",null,"Projetado no mês"),el("b",null,brl(P,2))),
         el("div",{class:"ok"},el("small",null,"Realizado (aprovado)"),el("b",null,brl(Rr,2)),el("span",null,P?pct(p)+" do projetado":"defina o projetado abaixo")),
-        el("div",{class:"warn"},el("small",null,"Aguardando aprovação"),el("b",null,brl(Pe,2))),
+        el("div",{class:"warn"},el("small",null,"Aguardando aprovação"),el("b",null,brl(PeT,2)),el("span",null,nPe?`${nPe} lançamento${nPe===1?"":"s"}`+(PeT-Pe>0.004?` · ${brl(Pe,2)} deste mês`:" · todos deste mês"):"nada pendente")),
         el("div",{class:S<0?"bad":""},el("small",null,S<0?"Acima do projetado":"Saldo do mês"),el("b",null,brl(Math.abs(S),2)),el("span",null,Pe&&S>=0?`${brl(Math.max(0,S-Pe),2)} se os pendentes forem aprovados`:""))),
       el("div",{class:"cmeter"},el("i",{class:"pe",style:`width:${Math.min(100,P?(Rr+Pe)/P*100:0)}%`}),el("i",{style:`width:${Math.min(100,p)}%;background:var(${p>100?"--bad":p>85?"--warn":"--ok"})`}))));
     // aprovações

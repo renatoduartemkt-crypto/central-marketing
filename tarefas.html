@@ -9,7 +9,7 @@
 <title>Tarefas da equipe · Central de Marketing</title>
 <link rel="preconnect" href="https://use.typekit.net" crossorigin>
 <link rel="stylesheet" href="https://use.typekit.net/qnr0hwt.css">
-<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/base.css?v=20261202b">
 <style>
 /* Layout: cabeçalho + barra de filtros/visões; área alterna kanban por fase, lista agrupada e calendário de entregas; card da tarefa abre em painel lateral */
 :root{
@@ -30,7 +30,8 @@
 .seg{display:inline-flex;background:var(--surface-2);border-radius:8px;padding:3px;gap:2px}
 .seg button{border:0;background:transparent;border-radius:6px;padding:6px 12px;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.08)}
-.stats{display:flex;flex-wrap:wrap;gap:8px}
+.stats{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.st-lb{font-size:12.5px;color:var(--muted);font-weight:600}
 .st{display:inline-flex;align-items:center;gap:7px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600}
 .st b{font-family:var(--mono);font-weight:500}
 .st.late{border-color:var(--bad);color:var(--bad)}
@@ -328,7 +329,7 @@ td.tt{font-weight:600;max-width:340px}
 <script src="assets/js/marca.js" charset="utf-8"></script>
 <script src="assets/js/store.js" charset="utf-8"></script>
 <script src="assets/js/auth.js" charset="utf-8"></script>
-<script src="assets/js/layout.js" charset="utf-8"></script>
+<script src="assets/js/layout.js?v=20261202b" charset="utf-8"></script>
 <script src="assets/js/anexos.js" charset="utf-8"></script>
 <script>
 (function(){
@@ -389,10 +390,11 @@ td.tt{font-weight:600;max-width:340px}
   $("fResp").addEventListener("change",e=>{F.resp=e.target.value;render();});
   $("fPri").addEventListener("change",e=>{F.pri=e.target.value;render();});
 
+  // os chips contam todas as datas; as colunas do quadro contam só o mês escolhido (está escrito nos dois lugares)
   function renderStats(){const L=filtered(), s=$("stats");s.textContent="";
-    s.append(el("span",{class:"st"},"Tarefas ",el("b",null,L.length)));
+    s.append(el("span",{class:"st-lb"},"Total, todas as datas:"),el("span",{class:"st"},"Tarefas ",el("b",null,L.length)));
     FASES.forEach(f=>s.append(el("span",{class:"st"},el("i",{class:"dot",style:`--c:var(${f.c})`}),f.n,el("b",null,L.filter(t=>faseOf(t).k===f.k).length))));
-    const late=L.filter(isLate).length; if(late)s.append(el("span",{class:"st late"},"⚠ Atrasadas ",el("b",null,late)));
+    const late=L.filter(isLate).length; if(late)s.append(el("span",{class:"st late",title:"Entrega antes de hoje e ainda não realizada"},"⚠ Atrasadas ",el("b",null,late)));
     const mine=tasks.filter(t=>(t.responsaveis||[]).includes(me.email)&&t.fase!=="realizado").length;
     s.append(el("span",{class:"st"},"Minhas em aberto ",el("b",null,mine)));}
 
@@ -442,7 +444,7 @@ td.tt{font-weight:600;max-width:340px}
       const lista=el("div",{class:"kcards"},...items.slice(0,max).map(card));
       if(!items.length)lista.append(el("p",{class:"kvazio"},kModo==="mes"?"Nada neste mês.":"Nenhuma tarefa."));
       if(items.length>max)lista.append(el("button",{type:"button",class:"kmore",onclick:()=>{kMais[f.k]=true;renderKanban();}},`Mostrar mais ${items.length-max}`));
-      const c=el("div",{class:"colk",style:`--c:var(${f.c})`},el("header",null,el("i"),el("b",null,f.n),el("span",null,items.length)),lista,
+      const c=el("div",{class:"colk",style:`--c:var(${f.c})`},el("header",null,el("i"),el("b",null,f.n),el("span",{title:kModo==="mes"?"Tarefas desta fase no mês":"Tarefas desta fase"},kModo==="mes"?`${items.length} no mês`:items.length)),lista,
         el("button",{type:"button",class:"addk",onclick:()=>openTask(null,{fase:f.k})},"+ Adicionar tarefa"));
       drop(c,id=>changeFase(id,f.k));k.append(c);});}
   $("kPrev").onclick=()=>{KM--;if(KM<0){KM=11;KY--;}kMais={};renderKanban();};

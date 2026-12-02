@@ -9,7 +9,7 @@
 <title>Painel · Central de Marketing</title>
 <link rel="preconnect" href="https://use.typekit.net" crossorigin>
 <link rel="stylesheet" href="https://use.typekit.net/qnr0hwt.css">
-<link rel="stylesheet" href="assets/css/base.css?v=20261202a">
+<link rel="stylesheet" href="assets/css/base.css?v=20261202b">
 <style>
 .top{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between}
 .monthbar{display:flex;align-items:center;gap:8px}
@@ -127,10 +127,10 @@
 <script src="assets/js/marca.js?v=20261202a" charset="utf-8"></script>
 <script src="assets/js/store.js?v=20261202a" charset="utf-8"></script>
 <script src="assets/js/auth.js?v=20261202a" charset="utf-8"></script>
-<script src="assets/js/layout.js?v=20261202a" charset="utf-8"></script>
-<script src="assets/js/resultados.js?v=20261202a" charset="utf-8"></script>
+<script src="assets/js/layout.js?v=20261202b" charset="utf-8"></script>
+<script src="assets/js/resultados.js?v=20261202b" charset="utf-8"></script>
 <script src="assets/js/custos.js?v=20261202a" charset="utf-8"></script>
-<script src="assets/js/whats.js?v=20261202a" charset="utf-8"></script>
+<script src="assets/js/whats.js?v=20261202b" charset="utf-8"></script>
 <script>
 (function(){
   const $=id=>document.getElementById(id);
@@ -163,12 +163,13 @@
 
   function renderEmail(){const m=$("mEmail"),fica=rdEdit?$("rdBox"):null;m.textContent="";
     const L=D.emails.filter(e=>(e.data||"").slice(0,7)===mk()); const n=L.length;
-    const c=k=>L.filter(e=>execOf(e)===k).length, env=c("enviado"), pro=c("producao"), nao=c("nao_enviado");
-    const hoje=iso(new Date()), atr=L.filter(e=>e.data<hoje&&execOf(e)!=="enviado").length;
+    // grupos que somam o total (igual à página E-mail marketing): enviado · em produção · a enviar · atrasado
+    const hoje=iso(new Date()), atrasado=e=>e.data<hoje&&execOf(e)!=="enviado", c=k=>L.filter(e=>!atrasado(e)&&execOf(e)===k).length;
+    const env=c("enviado"), pro=c("producao"), nao=c("nao_enviado"), atr=L.filter(atrasado).length;
     m.append(head("E-mail marketing","emails.html",perMes()),
-      el("div",{class:"kpi"},el("b",null,`${env}/${n}`),el("span",null,`realizado × planejado · ${n?Math.round(env/n*100):0}%`)),
-      meter([[env,"var(--ok)"],[pro,"var(--warn)"],[nao,"var(--bad)"]]),
-      el("div",{class:"rows"},row("Enviados",env,"var(--ok)"),row("Em produção",pro,"var(--warn)"),row("Não enviados",nao,"var(--bad)"),row("Atrasados (data já passou)",atr)),
+      el("div",{class:"kpi"},el("b",null,`${env}/${n}`),el("span",null,`realizado × planejado · ${n?Central.pct1(env/n*100):0}%`)),
+      meter([[env,"var(--ok)"],[pro,"var(--warn)"],[nao,"var(--muted)"],[atr,"var(--bad)"]]),
+      el("div",{class:"rows"},row("Enviados",env,"var(--ok)"),row("Em produção",pro,"var(--warn)"),row("A enviar",nao,"var(--muted)"),row("Atrasados (data já passou)",atr,"var(--bad)")),
       fica||el("div",{class:"rdbox",id:"rdBox","aria-label":"Situação da base do RD Station"}));
     if(!fica)renderRD();}
   function renderTraf(){const m=$("mTraf");m.textContent="";
@@ -180,12 +181,12 @@
     const G=D.mensais["gads-"+mk()], gt=G&&G.totais, gBox=el("div",{class:"sec"},el("div",{class:"sub"},`Google Ads · mês${G&&G.ate?" até "+dm(G.ate):""}`),
       gt?el("div",{class:"tiles q3"},tile(brl0(gt.custo),"investidos",gt.cpc!=null?`CPC ${brl(gt.cpc)}`:null),
         tile(num(Math.round(+gt.conversoes||0)),"conversões",gt.custoConversao!=null?`${brl0(gt.custoConversao)} cada`:null),
-        tile(gt.roas!=null?(+gt.roas).toLocaleString("pt-BR",{maximumFractionDigits:1})+"x":"—","ROAS",gt.valorConversoes?`R$ ${curto(gt.valorConversoes)} em conversões`:null))
+        tile(gt.roas!=null?Central.pct1(gt.roas)+"x":"—","ROAS",gt.valorConversoes?`R$ ${curto(gt.valorConversoes)} em conversões`:null))
       :el("p",{class:"foot"},"Os números do Google Ads deste mês ainda não chegaram (rotina diária pelo mLabs)."));
     if(!A){ // sem números do Meta neste mês: usa o investido lançado nas campanhas
       const vi=L.reduce((s,c)=>s+(+c.verbaInvestida||0),0), k=s=>L.filter(c=>stc(c)===s).length;
       m.append(head("Tráfego pago","trafego.html",perMes()),
-        el("div",{class:"kpi"},el("b",null,brl(vi)),el("span",null,`investidos no mês de ${brl(vp)} projetados · ${vp?Math.round(vi/vp*100):0}%`)),
+        el("div",{class:"kpi"},el("b",null,brl(vi)),el("span",null,`investidos no mês de ${brl(vp)} projetados · ${vp?Central.pct1(vi/vp*100):0}%`)),
         meter([[vi,"var(--ok)"],[Math.max(0,vp-vi),"var(--surface-2)"]]),
         el("div",{class:"rows"},row("Ativas",k("ativa"),"var(--ok)"),row("Em planejamento",k("planejamento"),"var(--warn)"),row("Inativas",k("inativa"),"var(--muted)")),
         el("p",{class:"foot"},"Sem números do Meta Ads neste mês: valor lançado nas campanhas."),gBox);
@@ -196,7 +197,7 @@
     const ig=(A.plataformas||{}).instagram; // alcance pago só no Instagram (entra na meta de alcance do Instagram Lopes)
     const ativas=(A.campanhas||[]).filter(c=>c.status==="ACTIVE").length, cpl=(g,l)=>l?brl0(g/l):"—", ant=v=>w0?`sem. ant. ${v}`:null;
     put(m,head("Tráfego pago","trafego.html",perMes(ate)),
-      el("div",{class:"kpi"},el("b",null,brl(gasto)),el("span",null,vp?`investidos de ${brl(vp)} projetados · ${Math.round(gasto/vp*100)}%`:"investidos no mês (Meta Ads)")),
+      el("div",{class:"kpi"},el("b",null,brl(gasto)),el("span",null,vp?`investidos de ${brl(vp)} projetados · ${Central.pct1(gasto/vp*100)}%`:"investidos no mês (Meta Ads)")),
       meter(vp?[[Math.min(gasto,vp),"var(--ok)"],[Math.max(0,vp-gasto),"var(--surface-2)"]]:[[1,"var(--ok)"]]),
       el("div",{class:"rows"},row("Leads no mês (formulário + WhatsApp)",num(leads),"var(--ok)"),row("Custo por lead",leads?brl(gasto/leads):"—","var(--info)"),
         row("Pessoas alcançadas pelos anúncios"+(ig?` (${curto(ig.alcance)} no Instagram)`:""),curto(t.alcance),"var(--accent)"),row("Campanhas ativas no Meta",num(ativas))),
@@ -209,7 +210,7 @@
     const R=D.mensais["social-"+mk()], ig=R&&R.redes&&R.redes.instagram, li=R&&R.redes&&R.redes.linkedin;
     const O=["postado","programado","producao","ideia","derrubado"].map(k=>S.find(s=>s[0]===k)), vis=O.filter(s=>s[0]!=="derrubado"||c("derrubado"));
     m.append(head("Redes sociais","redes.html",perMes(R&&R.ate)),
-      el("div",{class:"kpi"},el("b",null,`${c("postado")}/${L.length}`),el("span",null,`posts publicados no mês · ${L.length?Math.round(c("postado")/L.length*100):0}%`)),
+      el("div",{class:"kpi"},el("b",null,`${c("postado")}/${L.length}`),el("span",null,`posts publicados no mês · ${Central.pct1(L.length?c("postado")/L.length*100:0)}%`)),
       meter(O.map(s=>[c(s[0]),s[2]])),
       el("div",{class:"rows"},...vis.map(s=>row(s[1],c(s[0]),s[2]))));
     if(ig){const mais=v=>(+v>0?"+":"")+num(v);
@@ -229,7 +230,7 @@
   const rdJanela=fim=>{const ini=addD(fim,-27),L=((D.mensais.rdsaude||{}).d||[]).filter(x=>x[0]>=ini&&x[0]<=fim);
     const t=L.reduce((o,x)=>{o.n++;o.c+=x[1];o.e+=x[2];o.a+=x[3];o.k+=x[4];o.b+=x[5];o.x+=x[6];o.u+=x[7];o.s+=x[8];return o;},{n:0,c:0,e:0,a:0,k:0,b:0,x:0,u:0,s:0});
     t.ini=ini;t.fim=fim;t.ab=t.e?t.a/t.e:0;t.cl=t.e?t.k/t.e:0;t.suj=t.c?(t.b+t.x)/t.c:0;return t;};
-  const pp=v=>`${(v*100).toLocaleString("pt-BR",{maximumFractionDigits:1})}%`;
+  const pp=v=>`${Central.pct1(v*100)}%`;
   const fotoAte=lim=>Object.keys(D.mensais).filter(k=>k.indexOf("rdbase-")===0&&k.slice(7)<=lim).sort().pop();
   function renderRD(){const m=$("rdBox");if(!m||rdEdit)return;m.textContent="";
     const kR=fotoAte(mk()), R=kR?D.mensais[kR]:null, kP=R?fotoAte(mkAnt.call(null,kR.slice(7))):null, P=kP&&kP!==kR?D.mensais[kP]:null;
@@ -238,7 +239,7 @@
     const bt=adm?el("button",{type:"button",class:"btn-s",onclick:()=>formRD(R)},doMes?"Atualizar foto do RD":`Lançar foto de ${MESES[M]}`):null;
     const RS=D.mensais.rdsaude, fimV=RS&&RS.ate?(RS.ate<fimMes()?RS.ate:fimMes()):null, J=fimV?rdJanela(fimV):null, J0=fimV?rdJanela(addD(fimV,-28)):null;
     m.append(el("div",{class:"sub"},"Base do RD Station"));
-    if(R){const T=+R.total||C.reduce((s,k)=>s+(+R[k[0]]||0),0)||1, pc=v=>Math.round(v/T*100);
+    if(R){const T=+R.total||C.reduce((s,k)=>s+(+R[k[0]]||0),0)||1, pc=v=>Central.pct1(v/T*100);
       const dif=k=>{if(!P||P[k]==null)return null;const d=(+R[k]||0)-(+P[k]||0);if(!d)return null;
         const bom=k==="desengajados"?d<0:d>0;return el("span",{class:"dl"+(k==="indeterminados"?"":bom?" up":" dn"),title:"desde a foto anterior"},`${d>0?"+":""}${num(d)}`);};
       m.append(el("div",{class:"hd"},el("b",null,`${pc(+R.ativos||0)}% ativos`),el("span",null,`${num(T)} contatos · foto real de ${dm(R.ate)||MESES[+kR.slice(12)-1]}`)),
@@ -273,10 +274,12 @@
       catch(e){alert("Não salvou: "+(e&&e.message?e.message:e));b.disabled=false;b.textContent="Salvar";}};
     m.append(el("div",{class:"sub"},`Base do RD Station · ${MESES[M]}`),f);f.elements.ativos.focus();}
   function renderMetas(){
-    const eL=D.mensais["ecom-"+mk()]||{}, mA=D.mensais["alcance-"+mk()]||{};
+    const eL=D.mensais["ecom-"+mk()]||{}, mA0=D.mensais["alcance-"+mk()]||{}, rp=Central.roasPago(D.mensais,mk());
+    // ROAS Pago: a mesma conta da página Metas (conectores do Meta Ads e do Google Ads)
+    const mA=rp&&rp.custo?Object.assign({},mA0,{roas_pago:Object.assign({},mA0.roas_pago,{realizado:Math.round(rp.roas*100)/100})}):mA0;
     const mE={metaVendas:+eL.metaVendas||0,metaPositivacoes:+eL.metaPositivacoes||0};
     let v=0,p=0; Object.entries(D.dias).forEach(([id,x])=>{if((x.data||"").slice(0,7)===mk()){if(id.indexOf("opta-")===0||x.site==="opta")return;v+=+x.vendido||0;p+=+x.positivacoes||0;}});
-    const pc=(r,m)=>m?Math.round(r/m*100):0;
+    const pc=(r,m)=>Central.pct1(m?r/m*100:0);
     const a=$("mMetaE"); a.textContent="";
     const mv=+mE.metaVendas||0, mp=+mE.metaPositivacoes||0;
     a.append(head("Metas do e-commerce · Site Lopes","metas.html"),

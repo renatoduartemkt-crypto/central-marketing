@@ -9,7 +9,7 @@
 <title>Minha agenda diária · Central de Marketing</title>
 <link rel="preconnect" href="https://use.typekit.net" crossorigin>
 <link rel="stylesheet" href="https://use.typekit.net/qnr0hwt.css">
-<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/base.css?v=20261202b">
 <style>
 /* Layout: saudação + progresso do dia → lista no estilo Todoist (Atrasadas, Hoje, Concluídas hoje) → conversa da tarefa no estilo Slack (ao lado; no celular abre por cima) */
 :root{
@@ -227,7 +227,7 @@
 <script src="assets/js/marca.js" charset="utf-8"></script>
 <script src="assets/js/store.js" charset="utf-8"></script>
 <script src="assets/js/auth.js" charset="utf-8"></script>
-<script src="assets/js/layout.js" charset="utf-8"></script>
+<script src="assets/js/layout.js?v=20261202b" charset="utf-8"></script>
 <script>
 (function(){
   const FASES=[{k:"ideia",n:"Ideia",c:"--f-ideia"},{k:"planejado",n:"Planejado",c:"--f-plan"},{k:"a_fazer",n:"A fazer",c:"--f-fazer"},{k:"em_andamento",n:"Em andamento",c:"--f-and"},{k:"aguardando",n:"Aguardando alinhamento",c:"--f-agu"},{k:"realizado",n:"Realizado",c:"--f-ok"}];
@@ -306,19 +306,25 @@
   let verFeitos=false;
   function render(){if(!me)return;const L=itens(),F=feitosHoje(),h=hoje();
     const late=L.filter(x=>x.data<h),today=L.filter(x=>x.data===h);
+    // tarefas rápidas com data (não as de todo dia útil) entram na mesma conta de atrasadas e de hoje
+    const RQ=rot?rotLista().agora.filter(x=>!x.feito&&!ehDiaria(x.i)):[],rLate=RQ.filter(x=>x.atrasada).length,rHoje=RQ.length-rLate;
+    const nLate=late.length+rLate,nHoje=today.length+rHoje;
     // saudação e progresso
     const hr=Number(new Date().toLocaleTimeString("en-GB",{hour:"2-digit",hour12:false,timeZone:TZ}).slice(0,2));
     const ola=$("ola");ola.textContent="";
     ola.append(`${hr<12?"Bom dia":hr<18?"Boa tarde":"Boa noite"}, ${(me.nome||me.email).split(" ")[0]}. `,
-      ...(L.length?["Você tem ",late.length?el("b",{style:"color:var(--bad)"},`${late.length} atrasada${late.length===1?"":"s"}`):"",late.length&&today.length?" e ":"",today.length?el("b",null,`${today.length} para hoje`):"","."]:["Nada pendente por aqui."]));
+      ...(nLate+nHoje?["Você tem ",nLate?el("b",{style:"color:var(--bad)"},`${nLate} atrasada${nLate===1?"":"s"}`):"",nLate&&nHoje?" e ":"",nHoje?el("b",null,`${nHoje} para hoje`):"",
+        ".",RQ.length?` (${RQ.length===1?"1 é tarefa rápida":RQ.length+" são tarefas rápidas"})`:""]:["Nada pendente por aqui."]));
     const tot=L.length+F.length;$("prog").hidden=!tot;
     if(tot){$("progTx").textContent="";$("progTx").append("Concluídas hoje: ",el("b",null,`${F.length} de ${tot}`));$("progBar").style.setProperty("--w",Math.round(F.length/tot*100)+"%");}
     // filtro
     const fl=$("filtro");fl.textContent="";
     [["tudo","Tudo",L.length],["atrasadas","Atrasadas",late.length],["hoje","Hoje",today.length]].forEach(([k,n,c])=>fl.append(el("button",{type:"button","aria-pressed":String(filtro===k),onclick:()=>{filtro=k;render();}},n,el("span",{class:"n"},c))));
     const box=$("lista");box.textContent="";
-    if(!L.length&&!F.length)box.append(el("div",{class:"vazio"},el("span",{class:"big","aria-hidden":"true"},"☀️"),el("strong",null,"Tudo em dia!"),"Você não tem tarefas atrasadas nem com entrega hoje. Veja o quadro completo em ",el("a",{href:"tarefas.html"},"Tarefas"),"."));
-    else if(!L.length)box.append(el("div",{class:"vazio"},el("span",{class:"big","aria-hidden":"true"},"🎉"),el("strong",null,"Você zerou o dia!"),`${F.length} item${F.length===1?"":"s"} concluído${F.length===1?"":"s"} hoje.`));
+    if(!L.length&&!F.length&&RQ.length)box.append(el("div",{class:"vazio"},el("span",{class:"big","aria-hidden":"true"},"📝"),el("strong",null,"Quadro de tarefas em dia"),
+      `Falta${RQ.length===1?"":"m"} ${RQ.length} tarefa${RQ.length===1?"":"s"} rápida${RQ.length===1?"":"s"}${rLate?`, ${rLate} atrasada${rLate===1?"":"s"}`:""}. Veja em “Minhas tarefas rápidas”.`));
+    else if(!L.length&&!F.length)box.append(el("div",{class:"vazio"},el("span",{class:"big","aria-hidden":"true"},"☀️"),el("strong",null,"Tudo em dia!"),"Você não tem tarefas atrasadas nem com entrega hoje. Veja o quadro completo em ",el("a",{href:"tarefas.html"},"Tarefas"),"."));
+    else if(!L.length&&!RQ.length)box.append(el("div",{class:"vazio"},el("span",{class:"big","aria-hidden":"true"},"🎉"),el("strong",null,"Você zerou o dia!"),`${F.length} item${F.length===1?"":"s"} concluído${F.length===1?"":"s"} hoje.`));
     if(filtro!=="hoje")box.append(secao("late","Atrasadas",late)||(filtro==="atrasadas"&&L.length?el("p",{class:"hint"},"Nenhuma tarefa atrasada. 👏"):""));
     if(filtro!=="atrasadas")box.append(secao("today",`Hoje · ${new Date().toLocaleDateString("pt-BR",{day:"2-digit",month:"short",timeZone:TZ}).replace(".","")}`,today)||(filtro==="hoje"&&L.length?el("p",{class:"hint"},"Nada com entrega hoje."):""));
     if(F.length)box.append(el("section",{class:"sec"},el("header",null,el("h2",{style:"color:var(--muted)"},"Concluídas hoje"),el("span",{class:"c"},F.length),
@@ -439,7 +445,7 @@
   function salvarRot(r){const h=hoje(),lim=isoTz(new Date(Date.now()-14*864e5)),feitos={};
     Object.entries(r.feitos||{}).forEach(([d,ids])=>{if(d>=lim&&ids.length)feitos[d]=ids;});
     r=Object.assign({},r,{dono:me.email,feitos,itens:(r.itens||[]).filter(i=>ehDiaria(i)||!i.feito||i.feito>=h)});
-    rot=r;renderRot();
+    rot=r;renderRot();render();
     colR.doc(meuId()).set(r).catch(()=>toast("Não foi possível salvar a tarefa rápida."));}
   const copiaRot=()=>JSON.parse(JSON.stringify(rot||rotVazia()));
   function marcarRot(x){const r=copiaRot(),h=hoje(),it=r.itens.find(i=>i.id===x.i.id);if(!it)return;
@@ -524,7 +530,7 @@
     $("hojeTx").textContent=new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long",timeZone:TZ});
     Store.collection("usuarios").onSnapshot(sn=>{users=sn.docs.map(d=>Object.assign({email:d.id},d.data())).filter(u=>u.email);render();});
     col.onSnapshot(sn=>{tasks=Central.filtraOpta(sn.docs.map(d=>Object.assign({id:d.id},d.data())));render();},()=>{$("lista").textContent="";$("lista").append(el("p",{class:"hint"},"Não foi possível carregar as tarefas. Atualize a página."));});
-    colR.onSnapshot(sn=>{const d=sn.docs.find(x=>x.id===meuId());rot=d?d.data():null;renderRot();
+    colR.onSnapshot(sn=>{const d=sn.docs.find(x=>x.id===meuId());rot=d?d.data():null;renderRot();render();
       const g=sn.docs.find(x=>x.id===meuId()+"__google");gg=g?g.data():null;renderGoogle();},()=>{});
     render();renderRot();});
 })();

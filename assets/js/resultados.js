@@ -12,7 +12,7 @@
     if (a >= 1e6) return (n / 1e6).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " mi";
     if (a >= 1e4) return (n / 1e3).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " mil";
     return nf(n); };
-  const pctTx = v => (Math.round((+v || 0) * 10) / 10).toLocaleString("pt-BR") + "%";
+  const pctTx = v => Central.pct1(+v || 0) + "%";
   const dataHora = s => { const d = new Date(s); return isNaN(d) ? "" : d.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }); };
   function h(tag, attrs, ...kids){ const e = document.createElement(tag);
     if (attrs) Object.entries(attrs).forEach(([k, v]) => { if (v == null || v === false) return; if (k === "class") e.className = v; else e.setAttribute(k, v); });
@@ -91,10 +91,13 @@
     const pre = `${ano}-${pad(mes)}`, L = (lista || []).filter(e => e && e.resultados && (e.data || "").slice(0, 7) === pre).sort((a, b) => (a.data || "").localeCompare(b.data || ""));
     const tot = L.reduce((t, e) => { const r = e.resultados; t.ent += +(r.entregues || r.enviados) || 0; t.ab += +r.aberturas || 0; t.cl += +r.cliques || 0; return t; }, { ent: 0, ab: 0, cl: 0 });
     const box = h("div", { class: "rs rs-mail" + (compacto ? " rs-c" : "") });
-    const planejados = (lista || []).filter(e => (e.data || "").slice(0, 7) === pre).length;
+    const doMes = (lista || []).filter(e => (e.data || "").slice(0, 7) === pre), planejados = doMes.length;
+    // enviados que o RD ainda não devolveu: "aguardando dados do RD" (em vez de mostrar 0 entregues)
+    const semDados = doMes.filter(e => !e.resultados && (e.execucao === "enviado" || (!e.execucao && e.status === "enviado"))).length;
     box.append(h("div", { class: "rs-kpis" },
       h("div", null, h("small", null, "Disparos com resultado"), h("b", null, `${L.length}`), h("span", null, `de ${planejados} planejados`)),
-      h("div", null, h("small", null, "Entregues"), h("b", null, curto(tot.ent)), h("span", null, "no mês")),
+      h("div", null, h("small", null, "Entregues"), h("b", null, L.length ? curto(tot.ent) : "—"),
+        h("span", null, semDados ? `${semDados} enviado${semDados === 1 ? "" : "s"} aguardando dados do RD` : "no mês")),
       h("div", null, h("small", null, "Abertura média"), h("b", null, tot.ent ? pctTx(tot.ab / tot.ent * 100) : "—"), h("span", null, `${curto(tot.ab)} aberturas`)),
       h("div", null, h("small", null, "Clique médio"), h("b", null, tot.ent ? pctTx(tot.cl / tot.ent * 100) : "—"), h("span", null, `${curto(tot.cl)} cliques`))));
     if (L.length) {

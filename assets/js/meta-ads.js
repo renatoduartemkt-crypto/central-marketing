@@ -19,7 +19,8 @@
   const div = (a, b) => b ? a / b : NaN;
   const leadsDe = x => (+x.leads || 0) + (+x.conversas || 0);
   const ROAS_MAX = 100;   // acima disso o valor de compra do pixel está fora do normal
-  const roasTxt = x => { const r = div(+x.valorCompras || 0, +x.gasto || 0); if (!isFinite(r) || !r) return "—"; if (r > ROAS_MAX) return "fora do normal"; return r.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "x"; };
+  const roasTxt = x => { const r = div(+x.valorCompras || 0, +x.gasto || 0); if (!isFinite(r) || !r) return "—"; const t = r.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "x"; return r > ROAS_MAX ? t + " ⚠" : t; };
+  const roasFora = x => div(+x.valorCompras || 0, +x.gasto || 0) > ROAS_MAX;
   const IND = { "actions:onsite_conversion.messaging_conversation_started_7d": "conversas no WhatsApp", "actions:omni_landing_page_view": "visitas à página",
     "actions:offsite_conversion.fb_pixel_purchase": "compras no site", "reach": "pessoas alcançadas", "actions:link_click": "cliques no link", "lead": "leads",
     "actions:post_engagement": "engajamentos", "video_thruplay_watched_actions": "visualizações de vídeo", "estimated_ad_recallers": "lembrança do anúncio" };
@@ -72,7 +73,7 @@
         kpi("Leads", L ? int(L) : "—", `${int(T.conversas)} conversas · ${int(T.leads)} cadastros`),
         kpi("Custo por lead", L ? brl(T.gasto / L) : "—", "gasto ÷ leads"),
         kpi("Custo por clique", T.cliquesLink ? brl(T.gasto / T.cliquesLink) : "—", `${int(T.cliquesLink)} cliques no link`),
-        kpi("ROAS", roasTxt(T), T.valorCompras ? `${brl0(T.valorCompras)} em compras atribuídas` : "sem compras atribuídas", roasTxt(T) === "fora do normal" ? "warn" : "")));
+        kpi("ROAS", roasTxt(T), roasFora(T) ? `${brl0(T.valorCompras)} em compras pelo pixel: valor fora do normal, confira o pixel do site` : T.valorCompras ? `${brl0(T.valorCompras)} em compras atribuídas` : "sem compras atribuídas", roasFora(T) ? "warn" : "")));
 
       // gasto semana a semana
       const W = semanas(D.mes, D.diario || []), max = Math.max(1, ...W.map(w => w.gasto));
@@ -100,7 +101,7 @@
           el("td", { class: "r" }, ld ? int(ld) : "—"),
           el("td", { class: "r" }, ld ? brl(c.gasto / ld) : "—"),
           el("td", { class: "r" }, c.cliquesLink ? brl(c.gasto / c.cliquesLink) : "—"),
-          el("td", { class: "r", title: roasTxt(c) === "fora do normal" ? "O valor de compra informado pelo pixel está fora do normal; confira o pixel do site." : null }, roasTxt(c)),
+          el("td", { class: "r", title: roasFora(c) ? "O valor de compra informado pelo pixel está fora do normal; confira o pixel do site." : null }, roasTxt(c)),
           el("td", { class: "r" }, c.resultados ? int(c.resultados) : "—", c.indicador ? el("div", { class: "ma-sub" }, (IND[c.indicador] || c.indicador) + (c.custoResultado ? " · " + brl(c.custoResultado) + " cada" : "")) : null)));
       });
       const tab = C.length ? el("div", { class: "ma-tw" }, el("table", { class: "ma-t" },
@@ -126,7 +127,7 @@
       el("p", { class: "cx-hint" }, G ? `Atualizado sozinho todo dia útil pelo mLabs${G.atualizadoEm ? " · última atualização " + fdt(G.atualizadoEm) : ""}${G.ate ? " · dados até " + fd(G.ate) : ""}.` : ""))));
     if (!G || !G.totais) { card.append(el("p", { class: "ma-vazio" }, "Os números do Google Ads deste mês ainda não chegaram. A rotina automática grava os dados todo dia útil de manhã.")); return card; }
     const T = G.totais, V = G.variacao || {};
-    const pc = v => (+v || 0).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "%";
+    const pc = v => (+v || 0).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "%";
     const vr = (k, menor) => { const p = V[k]; if (p == null) return null; const bom = menor ? p < 0 : p > 0;
       return el("em", { class: "ma-var " + (Math.abs(p) < 0.05 ? "" : bom ? "up" : "dn"), title: "Comparado com o período anterior de mesmo tamanho" }, (p > 0 ? "+" : "") + pc(p)); };
     const kpi = (rot, val, sub, key, menor, cls) => el("div", { class: "ma-k " + (cls || "") }, el("small", null, rot), el("b", { "data-caber": "" }, val), el("span", null, sub || "", " ", key ? vr(key, menor) : null));
@@ -136,7 +137,7 @@
       kpi("Custo por clique", brl(T.cpc), "CPC médio", "cpc", true),
       kpi("Conversões", int(T.conversoes), `taxa de ${pc(T.taxaConversao)}`, "conversoes"),
       kpi("Custo por conversão", brl(T.custoConversao), "investimento ÷ conversões", "custoConversao", true),
-      kpi("ROAS", T.roas != null ? T.roas.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "x" : "—", T.valorConversoes ? `${brl0(T.valorConversoes)} em conversões` : "sem valor de conversão", "roas")));
+      kpi("ROAS", T.roas != null ? Central.pct1(T.roas) + "x" : "—", T.valorConversoes ? `${brl0(T.valorConversoes)} em conversões` : "sem valor de conversão", "roas")));
     card.append(el("p", { class: "cx-hint" }, "Conversões e valor das conversões como o Google Ads atribui. As porcentagens comparam com o período anterior de mesmo tamanho (verde melhorou, vermelho piorou; em custos, cair é bom)."));
     return card;
   }

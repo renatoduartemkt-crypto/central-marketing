@@ -138,7 +138,7 @@
     const base = ((document.querySelector('script[src*="layout.js"]') || {}).getAttribute ? document.querySelector('script[src*="layout.js"]').getAttribute("src") : "assets/js/layout.js").replace(/layout\.js.*$/, "");
     try {
       if (!window.Custos) await carregaScript(base + "custos.js");
-      if (!window.Notificacoes) await carregaScript(base + "notificacoes.js");
+      if (!window.Notificacoes) await carregaScript(base + "notificacoes.js?v=20261202b");
       if (window.Notificacoes) Notificacoes.iniciar(user, b);
     } catch (e) { console.warn("Notificações indisponíveis", e); }
   }
@@ -194,5 +194,20 @@
   new MutationObserver(ms => { if (ms.some(m => !(m.target.nodeType === 1 && m.target.matches && m.target.matches(CABER)))) caberTudo(); })
     .observe(document.documentElement, { childList: true, subtree: true, characterData: true });
 
-  window.Central = { boot, mount, PAGES, ehDono, lerDinheiro, mostraDinheiro, semOpta, filtraOpta, avatar, aplicarTema, caberTudo };
+  // porcentagem com 1 casa decimal em todo o site (ex.: 3,6 e 4,0), sem o sinal de %
+  const pct1 = v => (isFinite(v) ? +v : 0).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  /* ROAS Pago do mês (Meta + Google), uma só conta para o site inteiro, pelos conectores:
+     (valor das conversões do Google Ads + valor das compras do Meta Ads) ÷ (custo do Google Ads + gasto do Meta Ads).
+     Se o pixel do Meta trouxer um valor fora do normal (ROAS do Meta acima de 100x), o valor de compras do Meta fica fora
+     da receita e só o gasto entra (conta conservadora). M = documentos de metas_mensais por id; mes = "AAAA-MM". */
+  const ROAS_MAX = 100;
+  function roasPago(M, mes){
+    const A = M && M["metaads-" + mes], G = M && M["gads-" + mes]; if (!A && !G) return null;
+    const at = (A && A.totais) || {}, gt = (G && G.totais) || {};
+    const mGasto = +at.gasto || 0, mRec = +at.valorCompras || 0, gCusto = +gt.custo || 0, gRec = +gt.valorConversoes || 0;
+    const metaFora = mGasto > 0 && mRec / mGasto > ROAS_MAX;
+    const receita = gRec + (metaFora ? 0 : mRec), custo = gCusto + mGasto;
+    return { roas: custo ? receita / custo : null, receita, custo, mGasto, mRec, gCusto, gRec, metaFora, temMeta: !!A, temGoogle: !!G };
+  }
+  window.Central = { pct1, roasPago, ROAS_MAX, boot, mount, PAGES, ehDono, lerDinheiro, mostraDinheiro, semOpta, filtraOpta, avatar, aplicarTema, caberTudo };
 })();

@@ -9,7 +9,7 @@
 <title>Tráfego pago · Central de Marketing</title>
 <link rel="preconnect" href="https://use.typekit.net" crossorigin>
 <link rel="stylesheet" href="https://use.typekit.net/qnr0hwt.css">
-<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/base.css?v=20261202b">
 <style>
 /* Layout: barra de campanhas no topo; área principal alterna mapa mental (radial), organograma (árvore) e visão geral; painel lateral de preenchimento */
 :root{
@@ -307,10 +307,10 @@ textarea{min-height:64px;resize:vertical}
 <script src="assets/js/marca.js" charset="utf-8"></script>
 <script src="assets/js/store.js" charset="utf-8"></script>
 <script src="assets/js/auth.js" charset="utf-8"></script>
-<script src="assets/js/layout.js" charset="utf-8"></script>
+<script src="assets/js/layout.js?v=20261202b" charset="utf-8"></script>
 <script src="assets/js/custos.js" charset="utf-8"></script>
-<script src="assets/js/contas-meta.js" charset="utf-8"></script>
-<script src="assets/js/meta-ads.js" charset="utf-8"></script>
+<script src="assets/js/contas-meta.js?v=20261202b" charset="utf-8"></script>
+<script src="assets/js/meta-ads.js?v=20261202b" charset="utf-8"></script>
 <script>
 (function(){
   const EMP=[{k:"lopes",n:"Lopes"}];
@@ -357,7 +357,7 @@ textarea{min-height:64px;resize:vertical}
       case "pub": if(!(c.publicos||[]).length)return null; return {v:c.publicos.map(k=>(by(PUB,k)||{n:k}).n.replace(/ \(.*\)/,"")).join(" + "),s:[(c.regioes||[]).length?(c.regioes.length===4?"Todos os estados":c.regioes.join(", ")):"",c.publicoDet||""].filter(Boolean).join(" · ")};
       case "per": if(!(c.inicio&&c.fim))return null; return {v:`${fd(c.inicio)} a ${fd(c.fim)}`,s:`${days(c)} dias`};
       case "verba": {if(!(+c.verba>0))return null; const d=days(c), inv=+c.verbaInvestida||0;
-        return {v:brl(+c.verba),s:[d?`${brl(+c.verba/d)} por dia`:"",`investido ${brl(inv)} (${Math.round(inv/ +c.verba*100)}%)`].filter(Boolean).join(" · ")};}
+        return {v:brl(+c.verba),s:[d?`${brl(+c.verba/d)} por dia`:"",`investido ${brl(inv)} (${Central.pct1(inv/ +c.verba*100)}%)`].filter(Boolean).join(" · ")};}
       case "conj": {const g=conjsOf(c).filter(x=>(x.nome||"").trim()); if(!g.length)return null;
         return {v:`${g.length} conjunto${g.length>1?"s":""}`,s:short(g.map(x=>x.nome).join(" · "),90)};}
       case "cri": {const t=criTot(c); if(!t)return null; const k={}; TYPES.forEach(([x])=>k[x]=typeTot(c,x));
@@ -442,7 +442,7 @@ textarea{min-height:64px;resize:vertical}
         el("td",null,el("div",{class:"ub",title:`${Math.round(pct)}% investido`},el("i",{class:pct>100?"over":"",style:`width:${Math.min(100,pct)}%`})),el("span",{class:"hint"},`${Math.round(pct)}%`))));});
     box.append(el("table",{class:"vt"},
       el("thead",null,el("tr",null,...["Campanha","Status","Período","Projetada (R$)","Investida (R$)","Saldo","Uso da verba"].map(h=>el("th",null,h)))),tb,
-      el("tfoot",null,el("tr",null,el("td",null,"Total"),el("td"),el("td"),el("td",{class:"num"},brl(tp)),el("td",{class:"num"},brl(ti)),el("td",{class:"num"},brl(tp-ti)),el("td",{class:"hint"},tp?`${Math.round(ti/tp*100)}% investido`:"")))));
+      el("tfoot",null,el("tr",null,el("td",null,"Total"),el("td"),el("td"),el("td",{class:"num"},brl(tp)),el("td",{class:"num"},brl(ti)),el("td",{class:"num"},brl(tp-ti)),el("td",{class:"hint"},tp?`${Central.pct1(ti/tp*100)}% investido`:"")))));
     return box;
   }
   const sortCamps=()=>camps.slice().sort((a,b)=>(a.inicio||"9").localeCompare(b.inicio||"9")||(a.criadoEm||"").localeCompare(b.criadoEm||""));
@@ -452,7 +452,7 @@ textarea{min-height:64px;resize:vertical}
     const tot=(key)=>camps.reduce((s,c)=>s+typeTot(c,key),0); const nc=camps.reduce((s,c)=>s+conjsOf(c).length,0);
     const comp=camps.filter(c=>filled(c)===FIELDS.length).length;
     const inv=camps.reduce((s,c)=>s+(+c.verbaInvestida||0),0), ativa=camps.filter(c=>stcOf(c).k==="ativa").length, plan=camps.filter(c=>stcOf(c).k==="planejamento").length, inat=camps.filter(c=>stcOf(c).k==="inativa").length;
-    [[camps.length,`campanhas · ${ativa} ativa(s), ${plan} em planejamento, ${inat} inativa(s)`],[brl(verba),"verba projetada total"],[brl(inv),`verba investida · ${verba?Math.round(inv/verba*100):0}% do projetado`],[nc,"conjuntos de anúncios"],[t,`criativos · ${tot("estatico")} estático, ${tot("video")} vídeo, ${tot("carrossel")} carrossel`],[`${comp}/${camps.length}`,"campanhas com tudo preenchido"]]
+    [[camps.length,`campanhas · ${ativa} ativa(s), ${plan} em planejamento, ${inat} inativa(s)`],[brl(verba),"verba projetada total"],[brl(inv),`verba investida · ${Central.pct1(verba?inv/verba*100:0)}% do projetado`],[nc,"conjuntos de anúncios"],[t,`criativos · ${tot("estatico")} estático, ${tot("video")} vídeo, ${tot("carrossel")} carrossel`],[`${comp}/${camps.length}`,"campanhas com tudo preenchido"]]
       .forEach(([b,s])=>k.append(el("div",{class:"kpi"},el("b",null,b),el("span",null,s))));}
 
   function render(){
@@ -504,7 +504,7 @@ textarea{min-height:64px;resize:vertical}
     const o=by(OBJ,radio("obj")); $("objHint").textContent=o?o.h:"Objetivos disponíveis no Gerenciador de Anúncios da Meta.";
     const d=draft(); const n=days(d);
     $("perHint").textContent=d.inicio&&d.fim?(d.fim<d.inicio?"A data final precisa ser depois do início.":`${n} dias de veiculação`):"";
-    $("verbaHint").textContent=d.verba>0?[(n?`${brl(d.verba/n)} por dia em ${n} dias`:"Defina o período para ver a verba por dia."),`investido ${brl(d.verbaInvestida)} (${Math.round(d.verbaInvestida/d.verba*100)}%) · saldo ${brl(d.verba-d.verbaInvestida)}`].join(" · "):"";
+    $("verbaHint").textContent=d.verba>0?[(n?`${brl(d.verba/n)} por dia em ${n} dias`:"Defina o período para ver a verba por dia."),`investido ${brl(d.verbaInvestida)} (${Central.pct1(d.verbaInvestida/d.verba*100)}%) · saldo ${brl(d.verba-d.verbaInvestida)}`].join(" · "):"";
     const t=criTot(d); $("criHint").textContent=d.conjuntos.length?`${d.conjuntos.length} conjunto(s) · ${t} criativo(s) no total`:"";
     const L=$("fLink").value.trim(); $("linkHint").textContent=L&&!/^https?:\/\/\S+\.\S+/.test(L)?"Confira o link: ele deve começar com https://":"";
   }

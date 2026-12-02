@@ -17,7 +17,7 @@
   const brl = v => (+v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const int = v => Math.round(+v || 0).toLocaleString("pt-BR");
   const dec = (v, d) => (+v || 0).toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
-  const pct = v => isFinite(v) ? dec(v, 2) + "%" : "—";
+  const pct = v => isFinite(v) ? Central.pct1(v) + "%" : "—";
   const fd = s => s ? `${s.slice(8, 10)}/${s.slice(5, 7)}/${s.slice(0, 4)}` : "—";
   const fdc = s => s ? `${s.slice(8, 10)}/${s.slice(5, 7)}` : "—";
   const lerR = s => Central.lerDinheiro(s);
@@ -393,9 +393,18 @@
 
     estilo();
     colR.onSnapshot(sn => { rec = Central.filtraOpta(sn.docs.filter(d => d.exists).map(d => Object.assign({ id: d.id }, d.data()))); render(); });
-    colI.onSnapshot(sn => { const L = Central.filtraOpta(sn.docs.filter(d => d.exists).map(d => Object.assign({ id: d.id }, d.data())));
-      const autoMes = new Set(L.filter(r => r.auto).map(r => (r.inicio || "").slice(0, 7)));
-      rels = L.filter(r => r.auto || !autoMes.has((r.inicio || "").slice(0, 7))); relsFora = L.filter(r => !rels.includes(r)); render(); ligarAuto(); });
+    // relatório automático: o servidor gravava "cliques" com todos os cliques; o custo por clique do site usa os cliques no link.
+    // Os cliques no link de cada campanha vêm da leitura do Meta Ads do mês (metas_mensais/metaads-AAAA-MM).
+    let relsBrutos = [], metaAds = {};
+    const cliqueLink = r => { const D = metaAds[(r.inicio || "").slice(0, 7)]; if (!r.auto || !D || !D.campanhas) return r;
+      const pn = {}; D.campanhas.forEach(c => { if (c.nome && c.cliquesLink != null) pn[c.nome] = +c.cliquesLink || 0; });
+      return Object.assign({}, r, { linhas: (r.linhas || []).map(l => l.nome in pn ? Object.assign({}, l, { cliques: pn[l.nome] }) : l) }); };
+    const montaRels = () => { const L = relsBrutos.map(cliqueLink), autoMes = new Set(L.filter(r => r.auto).map(r => (r.inicio || "").slice(0, 7)));
+      rels = L.filter(r => r.auto || !autoMes.has((r.inicio || "").slice(0, 7))); relsFora = L.filter(r => !rels.includes(r)); };
+    colI.onSnapshot(sn => { relsBrutos = Central.filtraOpta(sn.docs.filter(d => d.exists).map(d => Object.assign({ id: d.id }, d.data())));
+      montaRels(); render(); ligarAuto(); });
+    Store.collection("metas_mensais").onSnapshot(sn => { metaAds = {}; sn.docs.forEach(d => { if (d.exists && d.id.indexOf("metaads-") === 0) metaAds[d.id.slice(8)] = d.data(); });
+      if (relsBrutos.length) { montaRels(); render(); } }, () => {});
     colC.onSnapshot(sn => { camps = Central.filtraOpta(sn.docs.filter(d => d.exists).map(d => Object.assign({ id: d.id }, d.data()))); render(); ligarAuto(); });
     // quando o relatório automático muda, um administrador (ao abrir a página) atualiza a "Verba investida" das campanhas ligadas
     const PROC = "central-mkt:cm-auto-proc";
