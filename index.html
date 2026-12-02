@@ -278,7 +278,7 @@
       meter([[Math.min(v,mv||v),"var(--ok)"],[Math.max(0,mv-v),"var(--surface-2)"]]),
       el("div",{class:"rows"},row("Faltam vender",mv?brl(Math.max(0,mv-v)):"—"),row("Positivações",mp?`${p} de ${mp} (${pc(p,mp)}%)`:String(p)),row("Ticket médio do mês",p?brl(v/p):"—")));
     const b=$("mMetaA"); b.textContent="";
-    const G=[["ig_lopes","Meta Lopes · alcance"],["in_lopes","LinkedIn Lopes · interações"],["roas_email","ROAS E-mail"],["roas_pago","ROAS Pago"]];
+    const G=[["ig_lopes","Meta Lopes · alcance"],["in_lopes","LinkedIn Lopes · impressões"],["roas_email","ROAS E-mail"],["roas_pago","ROAS Pago"]];
     const def=G.filter(g=>+(mA[g[0]]||{}).meta), bat=def.filter(g=>(+(mA[g[0]]||{}).realizado||0)>=+(mA[g[0]]||{}).meta).length;
     b.append(head("Metas de redes sociais e ROAS","metas.html"),
       el("div",{class:"kpi"},el("b",null,def.length?`${bat}/${def.length}`:"—"),el("span",null,def.length?"metas batidas no mês":"defina as metas do mês")),

@@ -205,7 +205,8 @@ table.cc{min-width:760px}
   // métricas conforme a planilha "planejamento KPIs de Marketing 2026": Instagram = alcance; LinkedIn Lopes = interações; LinkedIn Opta = seguidores
   // ig_lopes = alcance do Meta como um todo (anúncios no Instagram, Facebook e WhatsApp + orgânico do Instagram), decisão de 30/11/2026
   const ALC=[{k:"ig_lopes",emp:"lopes",rede:"Instagram",n:"Meta Lopes · Alcance (anúncios + orgânico)",mt:"alcance",un:"pessoas",curto:"Meta Lopes"},
-             {k:"in_lopes",emp:"lopes",rede:"LinkedIn",n:"LinkedIn Lopes · Interações",mt:"interações",un:"interações",curto:"LinkedIn Lopes"},
+             // in_lopes = impressões orgânicas (mLabs) + pagas (exportação da página do LinkedIn), decisão de 02/12/2026
+             {k:"in_lopes",emp:"lopes",rede:"LinkedIn",n:"LinkedIn Lopes · Impressões (orgânicas + anúncios)",mt:"impressões",un:"impressões",curto:"LinkedIn Lopes"},
              {k:"roas_email",emp:"roas",rede:"ROAS",n:"ROAS E-mail (RD Station)",mt:"ROAS",un:"x",dec:2,h:"Receita via e-mail ÷ custo mensal do RD",curto:"ROAS E-mail"},
              {k:"roas_pago",emp:"roas",rede:"ROAS",n:"ROAS Pago (Meta + Google)",mt:"ROAS",un:"x",dec:2,h:"Receita atribuída às campanhas ÷ investimento",curto:"ROAS Pago"}];
   const fmtG=(g,v)=>g.dec?(+v||0).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})+"x":num(Math.round(+v||0));
@@ -346,6 +347,27 @@ table.cc{min-width:760px}
   $("siteSeg").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;site=b.dataset.s;try{localStorage.setItem("metas-site",site)}catch(_){}renderEcom();});
 
   /* ---------- alcance ---------- */
+  /* Exportação de conteúdo da página do LinkedIn (aba "Métricas": uma linha por dia, data MM/DD/AAAA, colunas
+     "Impressões (orgânicas)" e "Impressões (patrocinadas)"). Soma os dias do mês selecionado e grava em alcance-AAAA-MM.in_lopes:
+     pago = patrocinadas, organicoArq = orgânicas (só vale se o mLabs não trouxer o orgânico). O arquivo é lido no navegador. */
+  let xlsxP=null;
+  const xlsxLib=()=>xlsxP||(xlsxP=new Promise((ok,no)=>{if(window.XLSX)return ok(window.XLSX);const t=document.createElement("script");
+    t.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";t.onload=()=>ok(window.XLSX);t.onerror=()=>{xlsxP=null;no(new Error("não carregou o leitor de planilhas"));};document.head.append(t);}));
+  async function subirLinkedIn(f){
+    try{const X=await xlsxLib(),wb=X.read(await f.arrayBuffer(),{type:"array"});
+      let L=null;for(const n of wb.SheetNames){const R=X.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:""});
+        const h=R.findIndex(r=>r.includes("Impressões (orgânicas)")&&r.includes("Impressões (patrocinadas)"));if(h>=0){L={R,h};break;}}
+      if(!L)return toast("Não achei as colunas de impressões. Use a exportação de Conteúdo da página do LinkedIn.");
+      const H=L.R[L.h],iD=H.indexOf("Data"),iO=H.indexOf("Impressões (orgânicas)"),iP=H.indexOf("Impressões (patrocinadas)");
+      const dt=v=>{const s=String(v).trim(),m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);return m?`${m[3]}-${pad(+m[1])}-${pad(+m[2])}`:/^\d{4}-\d{2}-\d{2}/.test(s)?s.slice(0,10):"";};
+      const D=L.R.slice(L.h+1).map(r=>({d:dt(r[iD]),o:+String(r[iO]).replace(",",".")||0,p:+String(r[iP]).replace(",",".")||0})).filter(x=>x.d.slice(0,7)===mk());
+      if(!D.length)return toast(`A planilha não tem dias de ${MESES[M]} ${Y}. Exporte o mês certo no LinkedIn.`);
+      const org=Math.round(D.reduce((s,x)=>s+x.o,0)),pago=Math.round(D.reduce((s,x)=>s+x.p,0)),ate=D.map(x=>x.d).sort().pop();
+      const id="alcance-"+mk(),ant=metaA().in_lopes||{},base=ant.mlabs!=null?+ant.mlabs:org;
+      const patch={tipo:"alcance",mes:mk(),in_lopes:Object.assign({},ant,{organicoArq:org,pago,realizado:Math.round(base+pago),autoPago:{fonte:"LinkedIn (exportação)",em:new Date().toISOString(),ate,arq:String(f.name).slice(0,90)}})};
+      mensais[id]=Object.assign({},mensais[id],patch);renderAlc();await saveDoc(colM,id,patch);
+      toast(`LinkedIn ${MESES[M]}: ${num(pago)} impressões pagas (${D.length} dias, até ${ate.slice(8,10)}/${ate.slice(5,7)}).`);
+    }catch(e){toast("Não consegui ler a planilha: "+((e&&e.message)||"erro"));}}
   function renderAlc(){
     const a=metaA(); const mx=$("alcMx"); const val=k=>a[k]||{};
     if(mx.dataset.month!==mk()){mx.textContent="";mx.dataset.month=mk();
@@ -360,13 +382,17 @@ table.cc{min-width:760px}
             el("div",{class:"gh"},el("b",null,g.n),el("span",{class:"pct"})),g.h?el("span",{class:"hint"},g.h):null,
             el("div",{class:"meter"},el("i")),
             el("div",{class:"row2"},el("div",{class:"field"},el("label",{for:g.k+"m"},g.dec?"Meta de ROAS":"Meta de "+g.mt),im),el("div",{class:"field"},el("label",{for:g.k+"r"},g.dec?"ROAS realizado":"Realizado ("+g.mt+")"),ir)),
-            el("div",{class:"rest"}),el("span",{class:"hint auto"})));});
+            el("div",{class:"rest"}),el("span",{class:"hint auto"}),
+            g.k==="in_lopes"?el("label",{class:"btn sm li-up",title:"LinkedIn › página › Análises › Conteúdo › Exportar (o mês inteiro)"},"Subir exportação do LinkedIn (impressões pagas)",
+              el("input",{type:"file",accept:".xls,.xlsx,.csv",hidden:"",onchange:ev=>{const f=ev.target.files[0];ev.target.value="";if(f)subirLinkedIn(f);}})):null));});
         mx.append(el("div",{class:"emp",style:`--ec:var(${e.c});--eb:var(${e.b})`},el("header",null,el("b",null,e.n),el("span",{class:"eyebrow",style:"color:inherit"},e.sub)),body));});}
     ALC.forEach(g=>{const box=mx.querySelector(`[data-g="${g.k}"]`); const v=val(g.k), meta=+v.meta||0, real=+v.realizado||0, p=meta?real/meta*100:0;
       box.querySelector(".pct").textContent=meta?pct(p):"—";
       const quando=s=>new Date(s).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"});
       // Meta Lopes: realizado = anúncios no Meta todo (Meta Ads) + orgânico do Instagram (mLabs − anúncios no Instagram), somado pelo backend
       const au=box.querySelector(".auto"); if(au)au.textContent=v.pagoMeta!=null&&v.autoPago&&v.autoPago.em?`Anúncios ${num(v.pagoMeta)} (Instagram, Facebook e WhatsApp · Meta Ads, ${quando(v.autoPago.em)}) + orgânico do Instagram ≈ ${v.organico!=null?num(v.organico):"sem leitura"} (mLabs ${v.mlabs!=null?num(v.mlabs):"—"} − ${num(v.pagoInstagram)} de anúncios no Instagram${v.auto&&v.auto.em?`, ${quando(v.auto.em)}`:""}). Soma aproximada: quem viu anúncio e post pode entrar duas vezes.`
+        // LinkedIn Lopes: realizado = impressões orgânicas (mLabs) + patrocinadas (exportação do LinkedIn), somado pelo backend
+        :g.k==="in_lopes"&&(v.mlabs!=null||v.pago!=null)?`Orgânicas ${v.mlabs!=null?num(v.mlabs):v.organicoArq!=null?num(v.organicoArq)+" (arquivo)":"—"}${v.auto&&v.auto.em?` (mLabs, ${quando(v.auto.em)})`:""} + anúncios ${v.pago!=null?num(v.pago):"ainda sem exportação"}${v.autoPago&&v.autoPago.em?` (LinkedIn, ${quando(v.autoPago.em)}${v.autoPago.ate?`, dados até ${v.autoPago.ate.slice(8,10)}/${v.autoPago.ate.slice(5,7)}`:""})`:""}.`
         :v.auto&&v.auto.em?`Realizado atualizado automaticamente pelo ${v.auto.fonte||"mLabs"} em ${quando(v.auto.em)}`:"";
       const bar=box.querySelector(".meter i"); bar.className=p>=100?"ok":""; bar.style.width=Math.min(100,p)+"%";
       box.querySelector(".rest").textContent=meta?(real>=meta?`Meta batida · ${fmtG(g,real-meta)} acima`:(g.dec?`Faltam ${fmtG(g,meta-real)} de ROAS (meta ${fmtG(g,meta)})`:`Faltam ${fmtG(g,meta-real)} ${g.un} (${pct(100-p)})`)):"Defina a meta do mês";

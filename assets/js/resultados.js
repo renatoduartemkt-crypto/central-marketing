@@ -53,7 +53,7 @@
     return svg;
   }
 
-  const REDES = [["ig_lopes", "Meta Lopes", "alcance", "var(--accent)"], ["in_lopes", "LinkedIn Lopes", "interações", "var(--info)"]];
+  const REDES = [["ig_lopes", "Meta Lopes", "alcance", "var(--accent)"], ["in_lopes", "LinkedIn Lopes", "impressões", "var(--info)"]];
   function redes(doc, { ano, mes, compacto } = {}){
     doc = doc || {};
     const dias = new Date(ano, mes, 0).getDate(), serie = Array.isArray(doc.serie) ? doc.serie : [];
@@ -74,6 +74,9 @@
         // Meta Lopes: total = pago no Meta todo (Meta Ads) + orgânico do Instagram (mLabs − pago no Instagram)
         x.pagoMeta != null ? h("div", { class: "rs-sub", title: "Soma aproximada: quem viu um anúncio e também um post pode entrar nas duas parcelas" },
           `anúncios ${curto(x.pagoMeta)} (Instagram, Facebook e WhatsApp) + orgânico do Instagram ≈ ${x.organico != null ? curto(x.organico) : "sem leitura"}`) : null,
+        // LinkedIn Lopes: impressões orgânicas (mLabs) + patrocinadas (exportação da página do LinkedIn)
+        k === "in_lopes" && (x.mlabs != null || x.pago != null) ? h("div", { class: "rs-sub" },
+          `orgânicas ${curto(x.mlabs != null ? x.mlabs : x.organicoArq)} + anúncios ${x.pago != null ? curto(x.pago) : "ainda sem exportação do LinkedIn"}`) : null,
         meta ? h("div", { class: "rs-bar-m", "aria-hidden": "true" }, h("i", { style: `width:${Math.min(100, pc)}%;background:${cor}` })) : null,
         compacto ? null : h("div", { class: "rs-sub" }, ate ? `até ${pad(ate)}/${pad(mes)}` : "ainda sem leitura neste mês", ritmo ? ` · no ritmo atual, fecha o mês com ${curto(ritmo)}` : ""),
         pts.length ? grafLinha(pts, { dias, meta, cor, rotulo: `Evolução de ${nome} (${metrica}) no mês`, alto: compacto ? 90 : 150 }) : h("p", { class: "rs-vz" }, "O gráfico aparece a partir da primeira leitura do mês.")));

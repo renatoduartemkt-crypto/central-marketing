@@ -74,7 +74,7 @@ const ABA_MOV = 'Movimentações de brindes';
 
 /* ======================= entrada da API (site no GitHub) ======================= */
 
-const VERSAO_API = '2026-11-30c';
+const VERSAO_API = '2026-12-02a';
 
 /** Abrir o link /exec no navegador mostra só o status do backend (as telas ficam no GitHub). */
 function doGet() {
@@ -961,7 +961,7 @@ function cofreRegistro_(eu, r) {
 // Este backend confere a pasta de hora em hora (gatilho criado por instalarGatilhos), valida e importa. Nada é apagado:
 // o arquivo vai para a subpasta "processados" (ou "com erro", com o motivo na descrição do arquivo).
 const ROTINA_ = 'rotina automática';
-const ENTRADA_REDES_ = ['ig_lopes', 'in_lopes'];   // mesmas chaves da página Metas (Instagram Lopes · alcance, LinkedIn Lopes · interações)
+const ENTRADA_REDES_ = ['ig_lopes', 'in_lopes'];   // mesmas chaves da página Metas (Instagram Lopes · alcance, LinkedIn Lopes · impressões orgânicas + pagas, ver liTotal_)
 function pastaEntrada_() {
   const id = prop_('PASTA_ENTRADA');
   if (id) return DriveApp.getFolderById(id);
@@ -985,9 +985,11 @@ function entradaRedes_(j) {
     chaves.forEach(function (k) {
       const n = numOk_(v[k]), auto = { fonte: String(j.fonte || 'mLabs').slice(0, 40), em: em, ate: String(j.ate || '').slice(0, 10) };
       // ig_lopes: o mLabs traz o alcance do perfil do Instagram (orgânico + anúncios no Instagram); o total da meta sai de igTotal_
-      d[k] = Object.assign({}, d[k] || {}, k === 'ig_lopes' ? { mlabs: n, auto: auto } : { realizado: n, auto: auto });
+      // in_lopes: o mLabs traz as impressões ORGÂNICAS da página do LinkedIn; as pagas entram pela exportação do LinkedIn (liTotal_)
+      d[k] = Object.assign({}, d[k] || {}, { mlabs: n, auto: auto });
     });
     if (chaves.indexOf('ig_lopes') >= 0) igTotal_(d);
+    if (chaves.indexOf('in_lopes') >= 0) liTotal_(d);
     // histórico do mês: uma leitura por dia (a mais recente do dia substitui a anterior), para o gráfico de evolução
     const ate = /^\d{4}-\d{2}-\d{2}$/.test(j.ate || '') ? j.ate : em.slice(0, 10);
     pontoSerie_(d, ate, chaves);
@@ -1019,6 +1021,18 @@ function igTotal_(d) {
   else if (x.mlabs != null) delete x.organico;
   if (x.pagoMeta != null) x.realizado = Math.round(x.pagoMeta + (+x.organico || 0));
   else if (x.mlabs != null) x.realizado = Math.round(x.mlabs);
+}
+/* Meta do LinkedIn Lopes (chave in_lopes) = IMPRESSÕES orgânicas + pagas (decisão do gestor em 02/12/2026; antes o site chamava
+   de "interações", mas o número da rotina sempre foi impressões — nov/2026: mLabs 10.874 × LinkedIn 10.881 orgânicas).
+     mlabs    = impressões orgânicas da página (rotina diária do mLabs)
+     organicoArq / pago = impressões orgânicas e patrocinadas da exportação da página do LinkedIn (subida na página Metas)
+     realizado = (mlabs, ou o orgânico do arquivo se não houver mLabs) + pago. Sem arquivo, vale só o orgânico. */
+function liTotal_(d) {
+  const x = d.in_lopes = Object.assign({}, d.in_lopes || {});
+  if (x.mlabs == null && x.auto && /mlabs/i.test(x.auto.fonte || '')) x.mlabs = +x.realizado || 0;
+  const org = x.mlabs != null ? +x.mlabs : x.organicoArq != null ? +x.organicoArq : null;
+  if (org == null) return;
+  x.realizado = Math.round(org + (+x.pago || 0));
 }
 // resultados dos disparos (RD Station): encontra o e-mail planejado do mesmo dia e grava os números nele
 // palavras que não ajudam a reconhecer o e-mail (marca, estados, cópias)
