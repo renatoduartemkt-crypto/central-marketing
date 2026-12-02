@@ -29,8 +29,10 @@
   }
 
   const ME = "central-mkt:c:__me";
-  const lerMe = () => { try { const s = sessionStorage.getItem(ME); return s ? JSON.parse(s) : null; } catch (_) { return null; } };
-  const guardarMe = () => { try { if (me) sessionStorage.setItem(ME, JSON.stringify(me)); else sessionStorage.removeItem(ME); } catch (_) {} };
+  // o perfil fica guardado neste navegador (como o token), para o menu e o sino aparecerem na hora em qualquer aba nova;
+  // sai no logout (GAS.limparCache apaga as chaves "central-mkt:c:"). O servidor confere a sessão em todo pedido.
+  const lerMe = () => { try { const s = localStorage.getItem(ME) || sessionStorage.getItem(ME); return s ? JSON.parse(s) : null; } catch (_) { return null; } };
+  const guardarMe = () => { try { if (me) localStorage.setItem(ME, JSON.stringify(me)); else { localStorage.removeItem(ME); sessionStorage.removeItem(ME); } } catch (_) {} };
 
   const Auth = {
     current(){ return me; },

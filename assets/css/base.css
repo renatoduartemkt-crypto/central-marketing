@@ -36,6 +36,8 @@ body.has-side>*:not(#app-nav){grid-column:2;min-width:0;width:100%}
 .appbar{grid-column:1;grid-row:1 / span 40;position:sticky;top:0;height:100vh;height:100dvh;overflow-y:auto;background:var(--bar-bg);color:var(--bar-fg);z-index:15;scrollbar-width:thin}
 .side-in{display:flex;flex-direction:column;gap:22px;min-height:100%;box-sizing:border-box;padding:22px 14px calc(18px + env(safe-area-inset-bottom,0px))}
 .side-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+/* no computador o logo e o sino ficam fixos no alto do menu, mesmo com o menu rolado até a página atual */
+@media (min-width:901px){.side-top{position:sticky;top:0;z-index:2;background:var(--bar-bg);margin:-22px -14px 0;padding:22px 14px 10px}.side-top .nt-bell{position:absolute;right:14px;top:18px}.side-top .brand{flex:1}}
 .brand{display:flex;flex-direction:column;align-items:flex-start;gap:10px;color:inherit;text-decoration:none;padding:0 10px}
 .brand .logo{height:34px;width:auto;display:block}
 .brand .mark{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#F04F2C 0 50%,#F16524 50% 100%)}
@@ -273,6 +275,10 @@ h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text
 /* ---------- notificações (sininho no topo do menu) ---------- */
 .nt-bell{position:relative;flex:none;display:inline-grid;place-items:center;width:40px;height:40px;margin-left:auto;border:1px solid rgba(255,255,255,.22);border-radius:10px;background:transparent;color:var(--bar-fg);cursor:pointer}
 .nt-bell:hover{background:rgba(255,255,255,.08)}
+.nt-lb{display:none}
+@media (min-width:901px){.nt-bell{width:auto;padding:0 10px;grid-auto-flow:column;gap:6px}.nt-lb{display:inline;font-size:13px;font-weight:700}}
+.skip{position:fixed;left:12px;top:-60px;z-index:100;background:var(--accent);color:#fff;font-weight:700;padding:10px 14px;border-radius:10px;text-decoration:none}
+.skip:focus{top:12px}
 .nt-bell:focus-visible{outline:2px solid #F04F2C;outline-offset:2px}
 .nt-bell.urg svg{animation:nt-balanca 2.4s ease-in-out 1}
 .nt-n{position:absolute;top:-6px;right:-6px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#F04F2C;color:#fff;font-size:11px;font-weight:800;line-height:19px;text-align:center;box-shadow:0 0 0 2px var(--bar-bg)}

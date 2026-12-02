@@ -9,7 +9,7 @@
 <title>Campanhas e projetos · Central de Marketing</title>
 <link rel="preconnect" href="https://use.typekit.net" crossorigin>
 <link rel="stylesheet" href="https://use.typekit.net/qnr0hwt.css">
-<link rel="stylesheet" href="assets/css/base.css?v=20261202b">
+<link rel="stylesheet" href="assets/css/base.css?v=20261202d">
 <style>
 /* Campanhas e projetos: lista no estilo do gerenciador de anúncios e editor no estilo do Meta
    (escolhe o tipo primeiro; árvore à esquerda, formulário do item no centro, resumo e pendências à direita). */
@@ -74,6 +74,8 @@ h1 span{color:var(--accent)}
 .ed-top{display:flex;align-items:center;gap:10px;padding:10px 18px;border-bottom:1px solid var(--line);background:var(--surface);flex-wrap:wrap}
 .ed-top .tt{font-weight:800;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;max-width:50vw}
 .ed-top .sv{margin-left:auto;font-size:12.5px;color:var(--muted)}
+.ed-top .volta{background:none;border:0;padding:4px 6px 4px 0;color:var(--accent);font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;white-space:nowrap}
+.ed-top .volta:hover{text-decoration:underline}
 .pill{border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
 .pill.rascunho{background:var(--warn-bg);color:var(--warn)}
 .pill.publicado{background:var(--ok-bg);color:var(--ok)}
@@ -202,7 +204,7 @@ h1 span{color:var(--accent)}
 <div class="wrap">
   <header class="top">
     <div><div class="eyebrow">Planejamento</div><h1>Campanhas e <span>projetos</span></h1></div>
-    <button class="btn primary" type="button" id="newBtn" hidden>+ Criar</button>
+    <button class="btn primary" type="button" id="newBtn" hidden>+ Nova campanha ou projeto</button>
   </header>
   <div class="notice" id="notice" hidden></div>
   <div class="bar">
@@ -225,8 +227,8 @@ h1 span{color:var(--accent)}
 <script src="assets/js/config.js" charset="utf-8"></script>
 <script src="assets/js/marca.js" charset="utf-8"></script>
 <script src="assets/js/store.js?v=20261130a" charset="utf-8"></script>
-<script src="assets/js/auth.js" charset="utf-8"></script>
-<script src="assets/js/layout.js?v=20261202c" charset="utf-8"></script>
+<script src="assets/js/auth.js?v=20261202d" charset="utf-8"></script>
+<script src="assets/js/layout.js?v=20261202d" charset="utf-8"></script>
 <script src="assets/js/exportar.js?v=20261125a" charset="utf-8"></script>
 <script>
 (function(){
@@ -254,7 +256,7 @@ h1 span{color:var(--accent)}
   let tt;const toast=m=>{const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2800);};
 
   let me=null,dono=false,colP=null,colT=null,itens=[],users=[],antigos=[],tdocs={},pronto=false,fTipo="",fSt="ativos";
-  try{fTipo=localStorage.getItem("cp-tipo")||"";fSt=localStorage.getItem("cp-st")||"ativos";}catch(_){}
+  try{fTipo=localStorage.getItem("cp-tipo")||"";fSt=sessionStorage.getItem("cp-st")||"ativos";}catch(_){}
   const equipe=()=>users.filter(u=>u.ativo!==false).sort((a,b)=>(a.nome||a.email).localeCompare(b.nome||b.email,"pt-BR"));
   const uNome=e=>{const u=users.find(x=>x.email===e);return u?(u.nome||u.email):(e||"");};
 
@@ -413,7 +415,7 @@ h1 span{color:var(--accent)}
     const box=$("lista");box.textContent="";const L=filtrados();
     if(!L.length){box.append(el("div",{class:"empty"},el("strong",null,itens.length?"Nada nesta seleção":"Nenhuma campanha ou projeto ainda"),
       el("span",null,dono?"Crie um projeto (trabalho longo, com etapas) ou uma campanha (período curto, por canais). Ele fica como rascunho até você publicar.":"Quando o responsável pela Central publicar uma campanha ou projeto, ele aparece aqui."),
-      dono?el("button",{class:"btn primary",type:"button",onclick:escolherTipo},"+ Criar"):null));return;}
+      dono?el("button",{class:"btn primary",type:"button",onclick:escolherTipo},"+ Nova campanha ou projeto"):null));return;}
     const tb=el("tbody");
     L.forEach(p=>{const g=progresso(comTarefas(p)),pc=g.n?Math.round(g.ok/g.n*100):0,s=ST[p.status]||ST.rascunho;
       tb.append(el("tr",{tabindex:"0",onclick:()=>abrir(p.id),onkeydown:ev=>{if(ev.key==="Enter")abrir(p.id);}},
@@ -424,7 +426,7 @@ h1 span{color:var(--accent)}
         el("td",{class:"hide-m"},g.atr?el("span",{class:"atr"},`${g.atr} atrasada${g.atr>1?"s":""}`):g.prox?`${fdc(g.prox.entrega)} · ${g.prox.t.titulo||g.prox.t.nome||""}`:"—")));});
     box.append(el("table",null,el("thead",null,el("tr",null,el("th",null,"Nome"),el("th",null,"Situação"),el("th",{class:"hide-m"},"Período"),el("th",null,"Tarefas feitas"),el("th",{class:"hide-m"},"Próximo prazo"))),tb));}
   ["fTipo","fSt"].forEach(id=>$(id).addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;
-    if(id==="fTipo")fTipo=b.dataset.v;else fSt=b.dataset.v;try{localStorage.setItem("cp-tipo",fTipo);localStorage.setItem("cp-st",fSt);}catch(_){}renderLista();}));
+    if(id==="fTipo")fTipo=b.dataset.v;else fSt=b.dataset.v;try{localStorage.setItem("cp-tipo",fTipo);sessionStorage.setItem("cp-st",fSt);}catch(_){}renderLista();}));
 
   /* ---------- criar: escolher o tipo primeiro ---------- */
   function fecharLayer(){$("layer").textContent="";}
@@ -489,9 +491,10 @@ h1 span{color:var(--accent)}
       el("div",{class:"ed-foot",id:"edFoot"})));
     topo();arvore();centro();lado();rodape();}
   function topo(){const p=E.p,b=$("edTop");if(!b)return;b.textContent="";const s=p.status||"rascunho";
-    b.append(el("span",{class:"pill "+s},(ST[s]||ST.rascunho).n),el("span",{class:"tt"},p.nome||(p.tipo==="projeto"?"Novo projeto":"Nova campanha")),
+    b.append(el("button",{type:"button",class:"volta",onclick:()=>fecharEd(E.ro)},"← Campanhas e projetos"),el("span",{class:"pill "+s},(ST[s]||ST.rascunho).n),el("span",{class:"tt"},p.nome||(p.tipo==="projeto"?"Novo projeto":"Nova campanha")),
       el("span",{class:"tag "+p.tipo},p.tipo==="projeto"?"Projeto":"Campanha"),
-      el("span",{class:"sv"},E.ro?"Somente leitura":sujo()?"Alterações não salvas":E.novo?"Ainda não salvo":"Tudo salvo"));}
+      el("span",{class:"sv"},E.ro?"Somente leitura":sujo()?"Alterações não salvas":E.novo?"Ainda não salvo":"Tudo salvo"));
+    const sb=$("edSalvar");if(sb)sb.hidden=!sujo();}
   function arvore(){const p=E.p,t=$("edTree");if(!t)return;t.textContent="";const P=pendencias(p);
     const ic=n=>{const tem=P.some(x=>x.n===n&&!x.av);return el("span",{class:"ic "+(tem?"pe":"ok"),"aria-hidden":"true"},tem?"!":"✓");};
     const no=(n,lb,cls)=>el("button",{type:"button",class:"tn "+(cls||""),"aria-current":String(E.no===n),onclick:()=>{E.no=n;arvore();centro();}},ic(n),el("span",{class:"lb"},lb));
@@ -624,12 +627,14 @@ h1 span{color:var(--accent)}
 
   function rodape(){const f=$("edFoot");if(!f)return;f.textContent="";const p=E.p;
     if(E.ro){f.append(el("span",{class:"hint"},"Só o responsável pela Central altera. Para atualizar a situação ou mudar uma data sua (com o motivo), use a página Tarefas."),el("span",{class:"sp"}),el("button",{class:"btn",type:"button",onclick:()=>fecharEd(true)},"Fechar"));return;}
-    if(!E.novo)f.append(el("button",{class:"btn danger",type:"button",onclick:excluir},"Excluir"),el("button",{class:"btn",type:"button",onclick:duplicar},"Duplicar"));
-    f.append(el("span",{class:"sp"}),el("button",{class:"btn",type:"button",onclick:()=>fecharEd()},"Fechar"));
+    if(!E.novo)f.append(el("button",{class:"btn danger",type:"button",onclick:excluir},"Excluir"));
+    f.append(el("span",{class:"sp"}));
+    if(!E.novo)f.append(el("button",{class:"btn",type:"button",onclick:duplicar},"Duplicar"));
+    f.append(el("button",{class:"btn",type:"button",onclick:()=>fecharEd()},"Fechar"));
     if(p.status==="rascunho")f.append(el("button",{class:"btn",type:"button",onclick:()=>salvar()},"Salvar rascunho"),el("button",{class:"btn primary",type:"button",onclick:publicar},"Revisar e publicar"));
     else{if(p.status==="publicado")f.append(el("button",{class:"btn",type:"button",onclick:()=>{if(!confirm("Marcar como concluído? Sai da lista de abertos."))return;salvar("concluido","Concluído");}},"Concluir"));
       else f.append(el("button",{class:"btn",type:"button",onclick:()=>salvar("publicado","Reaberto")},"Reabrir"));
-      f.append(el("button",{class:"btn primary",type:"button",onclick:()=>salvar()},"Salvar alterações"));}}
+      f.append(el("button",{class:"btn primary",type:"button",id:"edSalvar",hidden:!sujo(),onclick:()=>salvar()},"Salvar alterações"));}}
 
   // registra no histórico as datas que mudaram (base do "motivo do atraso" das próximas etapas)
   function mudancasDeData(antes,depois){if(!antes)return [];const out=[],cmp=(rot,a,b,campos)=>campos.forEach(([k,n])=>{if((a&&a[k]||"")!==(b&&b[k]||""))out.push(`${rot}: ${n} ${fd(a&&a[k])} → ${fd(b&&b[k])}`);});

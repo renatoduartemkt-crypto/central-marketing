@@ -124,7 +124,8 @@
     const secao = (tit, arr, mais) => { if (!arr.length) return;
       painel.append(el("div", { class: "nt-sec" }, el("h4", null, tit, el("span", null, arr.length)), ...arr.slice(0, MAX).map(item),
         arr.length > MAX && mais ? el("a", { class: "nt-mais", href: url(mais), target: Store.modo() === "gas" ? "_top" : null }, `Ver todas (${arr.length})`) : null)); };
-    secao("Atrasadas", L.vencidas, "tarefas.html");
+    secao("Atrasadas", L.vencidas, null);
+    if (L.vencidas.length) painel.append(el("a", { class: "nt-mais", href: url("agenda.html?f=atrasadas"), target: Store.modo() === "gas" ? "_top" : null }, "Ver todas as minhas atrasadas ›"));
     secao(`A vencer (próximos ${DIAS_AVISO} dias)`, L.avencer, "tarefas.html");
     secao("Comentários", L.coments, "tarefas.html");
     secao("Aprovações", L.aprov, admin() ? "aprovacoes.html" : null);

@@ -61,6 +61,7 @@
     // topo: marca + botão do menu (só aparece no celular)
     const top = mk("div", "side-top");
     const brand = mk("a", "brand"); brand.href = window.Nav ? Nav.url("index.html") : "index.html"; if (Store.modo() === "gas") brand.target = "_top";
+    brand.setAttribute("aria-label", (CFG.nomeSite || "Central de Marketing") + ": ir para o Painel");
     if (M.grupoNeg) { const img = mk("img", "logo"); img.src = M.grupoNeg; img.alt = "Grupo Lopes"; brand.append(img); }
     else brand.append(mk("span", "mark"));
     brand.append(mk("small", null, CFG.nomeSite || "Central de Marketing"));
@@ -69,7 +70,7 @@
     tog.onclick = () => { const open = !host.classList.contains("open"); host.classList.toggle("open", open); tog.setAttribute("aria-expanded", String(open)); };
     // sininho de notificações: no topo, à direita (no celular, ao lado do botão Menu)
     const sino = mk("button", "nt-bell"); sino.type = "button"; sino.title = "Notificações";
-    sino.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="nt-n" hidden></span>';
+    sino.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="nt-lb" aria-hidden="true">Avisos</span><span class="nt-n" hidden></span>';
     if (!user) sino.hidden = true;
     top.append(brand, sino, tog);
 
@@ -114,6 +115,16 @@
     }
     body.append(mk("small", "side-foot", (CFG.empresa || "Grupo Lopes") + " · uso interno"));
     inner.append(top, body); host.append(inner);
+    // atalho de teclado: "Pular para o conteúdo" (primeiro item da página; aparece ao apertar Tab)
+    if (!document.querySelector(".skip")) {
+      const alvo = document.querySelector("main, .wrap") || host.nextElementSibling;
+      if (alvo) { if (!alvo.id) alvo.id = "conteudo"; if (!alvo.hasAttribute("tabindex")) alvo.setAttribute("tabindex", "-1");
+        const sk = mk("a", "skip", "Pular para o conteúdo"); sk.href = "#" + alvo.id; document.body.prepend(sk); }
+    }
+    // o menu lateral rola até a página atual (em telas baixas ela ficava escondida lá embaixo)
+    const cur = nav.querySelector('[aria-current="page"]');
+    if (cur) requestAnimationFrame(() => { if (host.scrollHeight <= host.clientHeight) return;
+      const d = cur.getBoundingClientRect().top - host.getBoundingClientRect().top - host.clientHeight / 2 + cur.offsetHeight / 2; if (d > 0) host.scrollTop += d; });
     if (Store.modo() === "local") {
       const b = mk("div", "modo-local");
       b.textContent = "Modo de teste: os dados ficam salvos só neste navegador. Para uso da equipe, a TI precisa ativar o modo servidor (docs/LEIA-ME-TI.md).";
@@ -138,7 +149,7 @@
     const base = ((document.querySelector('script[src*="layout.js"]') || {}).getAttribute ? document.querySelector('script[src*="layout.js"]').getAttribute("src") : "assets/js/layout.js").replace(/layout\.js.*$/, "");
     try {
       if (!window.Custos) await carregaScript(base + "custos.js");
-      if (!window.Notificacoes) await carregaScript(base + "notificacoes.js?v=20261202c");
+      if (!window.Notificacoes) await carregaScript(base + "notificacoes.js?v=20261202d");
       if (window.Notificacoes) Notificacoes.iniciar(user, b);
     } catch (e) { console.warn("Notificações indisponíveis", e); }
   }

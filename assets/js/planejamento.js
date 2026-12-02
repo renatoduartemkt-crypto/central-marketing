@@ -99,7 +99,9 @@
   const D = { cfg: null, fases: [], cotas: [], eventos: [], acoes: [], brindes: [], orc: [] };
   const C = {}; let me = null, admin = false, tab = "geral";
   const F = { acMes: null, acSit: "", acCanal: "", acVer: "mes", gCal: "tudo", evMes: null, evSit: "", evUf: "", evVer: "mes", brMes: null, brSit: "", brFin: "", brConta: "", brVer: "mes", fiMes: null, fiModo: "previsto", fiCentro: "", fiAba: "painel", fiOrig: "", fiCat: "", fiSit: "", lfMes: null, lfCen: "", lfCat: "" };
-  try { tab = sessionStorage.getItem("pl-tab") || "geral"; } catch (_) {}
+  // a aba aberta fica no endereço (ex.: planejamento.html#financeiro), para dar para mandar o link direto ou voltar a ela
+  const abaUrl = () => decodeURIComponent((location.hash || "").slice(1));
+  try { tab = abaUrl() || sessionStorage.getItem("pl-tab") || "geral"; } catch (_) {}
   const cfg = () => { const c = Object.assign({}, CFG0, D.cfg || {}); c.cotas = Object.assign({}, CFG0.cotas, (D.cfg || {}).cotas || {}); return c; };
   const ok = x => x.status === "aprovado";
   const vivo = x => x.status !== "recusado";
@@ -156,14 +158,19 @@
     if (document.activeElement && $("plBody").contains(document.activeElement) && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { render.pend = true; return; }
     render.pend = false;
     if (!VIEWS[tab]) tab = "geral";
+    marcaUrl();
     const p = pendentes().length; $("plPend").textContent = p ? p : "";
     [...$("plTabs").children].forEach(b => b.setAttribute("aria-selected", String(b.dataset.t === tab)));
+    { const T = $("plTabs"), at = T.querySelector('[aria-selected="true"]'); // no celular, a faixa de abas rola até a aba aberta
+      if (at && T.scrollWidth > T.clientWidth) { const d = at.getBoundingClientRect().left - T.getBoundingClientRect().left; if (d < 0 || d + at.offsetWidth > T.clientWidth) T.scrollLeft += d - (T.clientWidth - at.offsetWidth) / 2; } }
     const ct = cotasTot(); $("plRegra").textContent = `Venda das cotas até ${fd(cfg().prazoVenda)}: ${pct(ct.pct)} vendido → ${ct.regra.txt}.`;
     const B = $("plBody"); B.textContent = "";
     VIEWS[tab](B);
   }
   $("plBody").addEventListener("focusout", () => setTimeout(() => { if (render.pend) render(); }, 0));
-  const irPara = t => { tab = t; try { sessionStorage.setItem("pl-tab", tab); } catch (_) {} render(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  const marcaUrl = () => { try { if (abaUrl() !== tab) history.replaceState(null, "", "#" + tab); } catch (_) {} };
+  const irPara = t => { tab = t; try { sessionStorage.setItem("pl-tab", tab); } catch (_) {} marcaUrl(); render(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+  window.addEventListener("hashchange", () => { const t = abaUrl(); if (t && t !== tab && VIEWS[t]) irPara(t); });
   $("plTabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) irPara(b.dataset.t); });
   const nomeAba = () => { const b = [...$("plTabs").children].find(x => x.dataset.t === tab); return b ? b.firstChild.textContent.trim() : ""; };
   if (window.Exportar) Exportar.menu($("plExp"), { alvo: () => $("plBody"), titulo: () => `Planejamento ${ANO}`, secao: nomeAba,
