@@ -15,14 +15,30 @@
 .monthbar{display:flex;align-items:center;gap:8px}
 .monthbar b{font-size:18px;min-width:160px;text-align:center;text-transform:capitalize}
 .icon{border:1px solid var(--line);background:var(--surface);border-radius:8px;width:34px;height:34px;font-size:18px;cursor:pointer}
-.apv{display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--warn);border-left:6px solid var(--accent);border-radius:12px;padding:14px 18px;text-decoration:none;color:var(--fg)}
-.apv:hover{box-shadow:0 2px 10px -4px rgba(0,0,0,.2)}
-.apv .ic{width:34px;height:34px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px;flex:none}
-.apv .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.apv .tx b{font-size:16px}
-.apv .tx small{font-size:12.5px;color:var(--muted)}
-.apv .go{font-weight:700;color:var(--accent);white-space:nowrap;font-size:14px}
-.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.selo{margin:-4px 0 0;font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 12px}
+.selo b{color:var(--fg);font-weight:700}.selo .atr{color:var(--bad);font-weight:700}
+.vz-proj{border-radius:10px;padding:10px 12px;background:var(--bg);font-size:14px;line-height:1.35}
+.vz-proj.bad{background:var(--bad-bg);color:var(--bad)}.vz-proj.ok{background:var(--ok-bg);color:var(--ok)}
+.vz-proj b{font-weight:800}
+.meter.alvo{position:relative;overflow:visible}.meter.alvo .mk{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--fg);border-radius:1px}
+.pd-n{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
+.pd-n a{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--fg);background:var(--bg);border-radius:10px;padding:10px 12px;border:1px solid transparent}
+.pd-n a:hover{border-color:var(--line)}
+.pd-n b{font-size:26px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.pd-n span{font-size:12.5px;color:var(--muted);font-weight:600}
+.pd-n a.bad b{color:var(--bad)}.pd-n a.warn b{color:var(--warn)}
+.pd-l{display:flex;flex-direction:column;gap:6px}
+.pd-l a{display:flex;gap:8px;align-items:baseline;text-decoration:none;color:var(--fg);font-size:13.5px;border-left:3px solid var(--bad);padding:2px 0 2px 8px}
+.pd-l a.hj{border-left-color:var(--warn)}
+.pd-l a span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.pd-l a small{color:var(--muted);font-size:12px;white-space:nowrap}
+.pd-ok{font-size:14px;color:var(--ok);font-weight:700}
+.vazios{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:10px 14px;font-size:13px;color:var(--muted)}
+.vazios a{color:var(--fg);font-weight:600;text-decoration:none;background:var(--bg);border-radius:999px;padding:3px 10px}
+.vazios a:hover{color:var(--accent)}
+.vazios a small{color:var(--muted);font-weight:500}
 .cols2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .mod{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:14px;min-width:0}
 .mod header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
@@ -46,7 +62,7 @@
 .dcol.today{outline:2px solid var(--accent);outline-offset:-2px}
 .it{display:block;text-decoration:none;color:var(--fg);background:var(--surface);border-left:3px solid var(--c);border-radius:5px;padding:4px 6px;font-size:12px;line-height:1.25}
 .it small{display:block;color:var(--muted);font-size:10.5px;font-weight:600}
-.it span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.it span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;font-weight:600}
 .none{color:var(--muted);font-size:12px}
 .mod header .ttl{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;min-width:0}
 .per{font-size:11.5px;font-weight:700;background:var(--surface-2);color:var(--muted);border-radius:999px;padding:2px 9px;white-space:nowrap}
@@ -84,7 +100,7 @@
 .rdf label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);font-weight:600}
 .rdf input{border:1px solid var(--line);border-radius:7px;padding:7px 8px;font:inherit;font-size:14px;background:var(--surface);color:var(--fg);width:100%;min-width:0}
 .rdf .acts{grid-column:1/-1;display:flex;gap:8px;align-items:center}
-@media (max-width:980px){.cols,.cols2{grid-template-columns:1fr}.tiles.q4{grid-template-columns:repeat(2,minmax(0,1fr))}.days{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:980px){.cols,.cols2,.hero{grid-template-columns:1fr}.tiles.q4{grid-template-columns:repeat(2,minmax(0,1fr))}.days{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -95,7 +111,17 @@
     <div class="monthbar"><button class="icon" type="button" id="prevM" aria-label="Mês anterior">‹</button><b id="mTitle"></b><button class="icon" type="button" id="nextM" aria-label="Próximo mês">›</button></div>
   </div>
 
-  <a class="apv" id="apvAlert" href="aprovacoes.html" hidden></a>
+  <p class="selo" id="selo" aria-label="Até quando vão os dados de cada fonte"></p>
+
+  <div class="hero">
+    <section class="mod" id="mMetaE" aria-label="Vendas do mês e meta"></section>
+    <section class="mod" id="mPend" aria-label="Minhas pendências"></section>
+  </div>
+
+  <section class="agenda">
+    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline"><h2>Próximos 7 dias</h2><span class="hint">E-mails, posts e início/fim de campanhas</span></div>
+    <div class="days" id="days"></div>
+  </section>
 
   <div class="cols">
     <section class="mod" id="mEmail"></section>
@@ -103,31 +129,21 @@
     <section class="mod" id="mRedes"></section>
   </div>
 
-  <div class="cols cols2">
+  <div class="cols cols2" id="mais">
+    <section class="mod" id="mMetaA"></section>
+    <section class="mod" id="mResR" aria-label="Desempenho das redes no mês"></section>
+    <section class="mod" id="mResE" aria-label="Resultados dos e-mails no mês"></section>
     <section class="mod" id="mWa" aria-label="WhatsApp: campanhas de disparo"></section>
     <section class="mod" id="mFun" aria-label="Jornada do site: orçamentos"></section>
   </div>
-
-  <div class="cols cols2">
-    <section class="mod" id="mMetaE"></section>
-    <section class="mod" id="mMetaA"></section>
-  </div>
-  <div class="cols cols2">
-    <section class="mod" id="mResR" aria-label="Desempenho das redes no mês"></section>
-    <section class="mod" id="mResE" aria-label="Resultados dos e-mails no mês"></section>
-  </div>
-
-  <section class="agenda">
-    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline"><h2>Próximos 7 dias</h2><span class="hint">E-mails, posts e início/fim de campanhas</span></div>
-    <div class="days" id="days"></div>
-  </section>
+  <div class="vazios" id="vazios" hidden></div>
 </div>
 
 <script src="assets/js/config.js?v=20261202a" charset="utf-8"></script>
 <script src="assets/js/marca.js?v=20261202a" charset="utf-8"></script>
 <script src="assets/js/store.js?v=20261202a" charset="utf-8"></script>
 <script src="assets/js/auth.js?v=20261202a" charset="utf-8"></script>
-<script src="assets/js/layout.js?v=20261202b" charset="utf-8"></script>
+<script src="assets/js/layout.js?v=20261202c" charset="utf-8"></script>
 <script src="assets/js/resultados.js?v=20261202b" charset="utf-8"></script>
 <script src="assets/js/custos.js?v=20261202a" charset="utf-8"></script>
 <script src="assets/js/whats.js?v=20261202b" charset="utf-8"></script>
@@ -140,7 +156,7 @@
   const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
   const brl=v=>(+v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL",minimumFractionDigits:2,maximumFractionDigits:2});
   const now=new Date(); let Y=now.getFullYear(), M=now.getMonth();
-  const D={emails:[],camps:[],posts:[],dias:{},mensais:{}};
+  const D={emails:[],camps:[],posts:[],dias:{},mensais:{},vazio:{},ateVendas:""};
   function el(tag,attrs,...kids){const e=document.createElement(tag);if(attrs)for(const[k,v]of Object.entries(attrs)){if(k==="class")e.className=v;else if(typeof v==="function")e.addEventListener(k.replace(/^on/,""),v);else if(k==="style")e.setAttribute("style",v);else if(v!=null)e.setAttribute(k,v);}kids.forEach(c=>{if(c!=null&&c!==false)e.append(c.nodeType?c:document.createTextNode(String(c)));});return e;}
   const mk=()=>`${Y}-${pad(M+1)}`;
   const execOf=e=>e.execucao||(e.status==="enviado"?"enviado":(e.status==="producao"||e.status==="agendado")?"producao":"nao_enviado");
@@ -278,21 +294,71 @@
     // ROAS Pago: a mesma conta da página Metas (conectores do Meta Ads e do Google Ads)
     const mA=rp&&rp.custo?Object.assign({},mA0,{roas_pago:Object.assign({},mA0.roas_pago,{realizado:Math.round(rp.roas*100)/100})}):mA0;
     const mE={metaVendas:+eL.metaVendas||0,metaPositivacoes:+eL.metaPositivacoes||0};
-    let v=0,p=0; Object.entries(D.dias).forEach(([id,x])=>{if((x.data||"").slice(0,7)===mk()){if(id.indexOf("opta-")===0||x.site==="opta")return;v+=+x.vendido||0;p+=+x.positivacoes||0;}});
+    let v=0,p=0,ateV=""; Object.entries(D.dias).forEach(([id,x])=>{if((x.data||"").slice(0,7)===mk()){if(id.indexOf("opta-")===0||x.site==="opta")return;v+=+x.vendido||0;p+=+x.positivacoes||0;if(x.vendido!=null&&x.data>ateV)ateV=x.data;}});
+    D.ateVendas=ateV;
     const pc=(r,m)=>Central.pct1(m?r/m*100:0);
     const a=$("mMetaE"); a.textContent="";
     const mv=+mE.metaVendas||0, mp=+mE.metaPositivacoes||0;
-    a.append(head("Metas do e-commerce · Site Lopes","metas.html"),
-      el("div",{class:"kpi"},el("b",null,mv?pc(v,mv)+"%":"—"),el("span",null,mv?`da meta de vendas · ${brl(v)} de ${brl(mv)}`:"defina a meta de vendas do mês")),
-      meter([[Math.min(v,mv||v),"var(--ok)"],[Math.max(0,mv-v),"var(--surface-2)"]]),
-      el("div",{class:"rows"},row("Faltam vender",mv?brl(Math.max(0,mv-v)):"—"),row("Positivações",mp?`${p} de ${mp} (${pc(p,mp)}%)`:String(p)),row("Ticket médio do mês",p?brl(v/p):"—")));
+    /* projeção pelos dias úteis (seg a sex, a mesma regra da página Metas): vendido até o último dia lançado ÷ dias úteis
+       até ali × dias úteis do mês. "Ritmo esperado" = a meta proporcional aos dias úteis já passados. */
+    const nDias=new Date(Y,M+1,0).getDate(), util=d=>{const w=new Date(Y,M,d).getDay();return w>0&&w<6;}, DS=[...Array(nDias)].map((_,i)=>i+1);
+    const NU=DS.filter(util).length, hj=iso(new Date()), mesAtual=mk()===hj.slice(0,7), futuro=mk()>hj.slice(0,7);
+    const ref=ateV||(mesAtual?addD(hj,-1):fimMes()), passados=DS.filter(d=>util(d)&&`${mk()}-${pad(d)}`<=ref).length;
+    const proj=passados?v/passados*NU:0, esperado=NU?mv*passados/NU:0, abaixo=!!(mv&&mesAtual&&ateV&&passados&&v<esperado);
+    const restantes=Math.max(0,NU-passados), porDia=restantes?Math.max(0,mv-v)/restantes:0;
+    const barra=mv?el("div",{class:"meter alvo",title:mesAtual&&passados?`Linha = ritmo esperado até ${dm(ref)}: ${brl(esperado)}`:null},
+      el("i",{style:`width:${Math.min(100,v/mv*100)}%;background:var(${abaixo?"--bad":"--ok"})`}),
+      mesAtual&&passados?el("span",{class:"mk",style:`left:${Math.min(100,esperado/mv*100)}%`}):null):null;
+    const projEl=!mv?null:futuro?el("div",{class:"vz-proj"},"O mês ainda não começou."):!mesAtual?el("div",{class:"vz-proj "+(v>=mv?"ok":"bad")},"Mês fechado em ",el("b",null,pc(v,mv)+"%")," da meta."):
+      ateV&&passados?el("div",{class:"vz-proj "+(abaixo?"bad":"ok")},"No ritmo atual, o mês fecha em ",el("b",null,brl(proj))," (",el("b",null,pc(proj,mv)+"%")," da meta). ",
+        abaixo?`Abaixo do ritmo: o esperado até ${dm(ref)} era ${brl(esperado)}.`:`Acima do ritmo esperado até ${dm(ref)} (${brl(esperado)}).`):el("div",{class:"vz-proj"},"Ainda não há vendas lançadas neste mês.");
+    a.append(head("Vendas do mês × meta · Site Lopes","metas.html",ateV?`vendas lançadas até ${dm(ateV)}`:null),
+      el("div",{class:"kpi"},el("b",null,brl(v)),el("span",null,mv?`de ${brl(mv)} · ${pc(v,mv)}% da meta`:"defina a meta de vendas do mês em Metas")),
+      barra,projEl,
+      el("div",{class:"rows"},row("Faltam vender",mv?brl(Math.max(0,mv-v)):"—"),mesAtual&&mv&&restantes?row(`Por dia útil nos ${restantes} restantes`,brl(porDia)):null,
+        row("Positivações",mp?`${p} de ${mp} (${pc(p,mp)}%)`:String(p)),row("Ticket médio do mês",p?brl(v/p):"—")));
     const b=$("mMetaA"); b.textContent="";
     const G=[["ig_lopes","Meta Lopes · alcance"],["in_lopes","LinkedIn Lopes · impressões"],["roas_email","ROAS E-mail"],["roas_pago","ROAS Pago"]];
     const def=G.filter(g=>+(mA[g[0]]||{}).meta), bat=def.filter(g=>(+(mA[g[0]]||{}).realizado||0)>=+(mA[g[0]]||{}).meta).length;
     b.append(head("Metas de redes sociais e ROAS","metas.html"),
       el("div",{class:"kpi"},el("b",null,def.length?`${bat}/${def.length}`:"—"),el("span",null,def.length?"metas batidas no mês":"defina as metas do mês")),
       el("div",{class:"rows"},...G.map(g=>{const x=mA[g[0]]||{};return row(g[1],+x.meta?`${pc(+x.realizado||0,+x.meta)}%`:"—");})));
+    D.vazio.mMetaA=!def.length;
   }
+  /* Minhas pendências: a mesma lista do sininho (notificacoes.js), então os números batem com ele e com a Agenda */
+  let PEND=null;
+  document.addEventListener("notificacoes:lista",e=>{PEND=e.detail;renderPend();});
+  function renderPend(){const m=$("mPend");if(!m)return;m.textContent="";
+    m.append(head("Minhas pendências","agenda.html"));
+    if(!PEND||!PEND.pronto){m.append(el("p",{class:"foot"},"Carregando…"));return;}
+    const h=PEND.hoje, venc=PEND.vencidas, hojeL=PEND.avencer.filter(x=>x.data===h), prox=PEND.avencer.filter(x=>x.data>h), ap=PEND.aprov.filter(x=>x.tipo==="pendente");
+    const vAp=ap.reduce((t,x)=>t+(+x.valor||0),0), adm=window.Custos&&Custos.isAdmin();
+    const n=(href,k,cls,lab)=>el("a",{href,class:k?cls:""},el("b",null,String(k)),el("span",null,lab));
+    m.append(el("div",{class:"pd-n"},
+      n("agenda.html?f=atrasadas",venc.length,"bad",venc.length===1?"atrasada":"atrasadas"),
+      n("agenda.html?f=hoje",hojeL.length,"warn",hojeL.length===1?"vence hoje":"vencem hoje"),
+      n("tarefas.html?f=minhas&r=eu",prox.length,"","nos próximos 3 dias"),
+      adm?n("aprovacoes.html",ap.length,"warn",ap.length?`aprovaç${ap.length===1?"ão":"ões"} · ${brl0(vAp)}`:"aprovações"):null,
+      PEND.coments.length?n("tarefas.html",PEND.coments.length,"",PEND.coments.length===1?"comentário novo":"comentários novos"):null));
+    const L=venc.concat(hojeL).slice(0,4);
+    if(L.length)m.append(el("div",{class:"pd-l"},...L.map(x=>el("a",{href:x.href,class:x.data<h?"":"hj"},el("span",null,x.titulo),el("small",null,x.data<h?x.sub.split(" · ").pop():"hoje")))));
+    else m.append(el("p",{class:"pd-ok"},"Nada atrasado nem vencendo hoje."));
+    if(adm&&PEND.equipe.length)m.append(el("p",{class:"foot"},el("a",{href:"tarefas.html?f=atrasadas",style:"color:var(--bad);font-weight:700"},`${PEND.equipe.length} atrasada${PEND.equipe.length===1?"":"s"} com a equipe ›`)));
+  }
+  /* Selo "dados até": até quando vai cada fonte. Com o mês atual aberto, a fonte fica em vermelho se não trouxe
+     o último dia útil antes de hoje (as rotinas rodam de manhã com os dados até a véspera). */
+  function renderSelo(){const e=$("selo");e.textContent="";const hj=iso(new Date()),atual=mk()===hj.slice(0,7);
+    let lim=addD(hj,-1);while([0,6].includes(new Date(lim+"T12:00:00").getDay()))lim=addD(lim,-1);
+    const Mn=D.mensais, F=[["Vendas",D.ateVendas],["Meta Ads",(Mn["metaads-"+mk()]||{}).ate],["Google Ads",(Mn["gads-"+mk()]||{}).ate],["Redes (mLabs)",(Mn["social-"+mk()]||{}).ate],["RD Station",(Mn.rdsaude||{}).ate]];
+    const so=F.filter(f=>f[1]);if(!so.length){e.hidden=true;return;}e.hidden=false;
+    e.append(el("span",null,"Dados até:"),...so.map(([n,d])=>{const atr=atual&&d<lim;
+      return el("span",{class:atr?"atr":"",title:atr?`Esperado: dados até ${dm(lim)}. Confira a rotina dessa fonte.`:null},`${n} `,el("b",null,dm(d)),atr?" ⚠ atrasado":"");}));}
+  /* cartões sem dados no mês viram uma faixa de 1 linha no fim, com link para onde se envia o dado */
+  function renderVazios(){const Z=[["mMetaA","Metas de redes e ROAS","sem metas definidas","metas.html"],["mResR","Desempenho das redes","aguardando o mLabs","redes.html"],
+      ["mResE","Resultados dos e-mails","aguardando dados do RD","emails.html"],["mWa","WhatsApp · disparos","planilha não enviada",`whatsapp.html?mes=${mk()}`],["mFun","Jornada do site","planilha não enviada",`whatsapp.html?mes=${mk()}#funil`]];
+    const box=$("vazios");box.textContent="";let k=0;
+    Z.forEach(([id,n,why,href])=>{const vz=!!D.vazio[id];$(id).hidden=vz;if(vz){k++;box.append(el("a",{href},n+" ",el("small",null,"· "+why)));}});
+    if(k)box.prepend(el("span",null,"Ainda sem dados neste mês:"));box.hidden=!k;}
   function renderAgenda(){const h=$("days");h.textContent=""; const t0=new Date(); t0.setHours(12,0,0,0);
     for(let i=0;i<7;i++){const d=new Date(t0);d.setDate(t0.getDate()+i);const s=iso(d);
       const col=el("div",{class:"dcol"+(i===0?" today":"")},el("div",{class:"dh"},`${DOW[d.getDay()]} ${pad(d.getDate())}/${pad(d.getMonth()+1)}`));
@@ -305,14 +371,16 @@
       if(!items.length)col.append(el("span",{class:"none"},"Nada programado"));
       h.append(col);}}
   function renderRes(){if(!window.Resultados)return;
+    const al=D.mensais["alcance-"+mk()]||{};D.vazio.mResR=!(al.ig_lopes||al.in_lopes);D.vazio.mResE=!D.emails.some(e=>e.resultados&&(e.data||"").slice(0,7)===mk());
     const r=$("mResR");r.textContent="";r.append(head("Desempenho das redes","redes.html"),Resultados.redes(D.mensais["alcance-"+mk()],{ano:Y,mes:M+1,compacto:true}));
     const e=$("mResE");e.textContent="";e.append(head("Resultados dos e-mails","emails.html"),Resultados.emails(D.emails,{ano:Y,mes:M+1,compacto:true}));}
   /* WhatsApp: dois cartões curtos (assets/js/whats.js). Detalhes, listas e envio das planilhas ficam em whatsapp.html */
   function renderWhats(){const W=D.mensais["whats-"+mk()], adm=window.Custos&&Custos.isAdmin(), per=`Mês · ${MESES[M]}`;
+    D.vazio.mWa=!(W&&W.disparos);D.vazio.mFun=!(W&&W.vendas);
     const vz="Suba as planilhas em Ver detalhes.";
     const a=$("mWa");a.textContent="";a.append(...Whats.cardDisparos(W,{link:`whatsapp.html?mes=${mk()}`,lab:"Ver detalhes ›",per,vazio:vz&&"Os disparos deste mês ainda não foram enviados. "+vz}));
     const b=$("mFun");b.textContent="";b.append(...Whats.cardFunil(W,{link:`whatsapp.html?mes=${mk()}#funil`,lab:"Ver detalhes ›",per,vazio:vz&&"O relatório de vendas por canal ainda não foi enviado. "+vz}));}
-  function render(){$("mTitle").textContent=`${MESES[M]} ${Y}`;renderEmail();renderTraf();renderRedes();renderWhats();renderMetas();renderRes();renderAgenda();}
+  function render(){$("mTitle").textContent=`${MESES[M]} ${Y}`;D.vazio={};renderEmail();renderTraf();renderRedes();renderWhats();renderMetas();renderRes();renderAgenda();renderSelo();renderVazios();renderPend();}
   $("prevM").onclick=()=>{rdEdit=false;M--;if(M<0){M=11;Y--;}render();};
   $("nextM").onclick=()=>{rdEdit=false;M++;if(M>11){M=0;Y++;}render();};
   Central.boot("painel",user=>{
@@ -321,12 +389,8 @@
     sub("emails","emails"); sub("trafego_campanhas","camps"); sub("posts","posts");
     const subMap=(name,key)=>Store.collection(name).onSnapshot(sn=>{D[key]={};sn.docs.forEach(d=>D[key][d.id]=d.data());render();});
     subMap("metas_ecommerce","dias"); subMap("metas_mensais","mensais"); render();
-    // alerta de aprovações pendentes (só para o administrador)
-    if(Custos.isAdmin())Custos.watch(s=>{const P=Custos.pendencias(s.raw).filter(i=>i.status==="pendente"),a=$("apvAlert");a.hidden=!P.length;if(!P.length)return;
-      const tot=P.reduce((t,i)=>t+i.valor,0),old=P.filter(i=>{const d=(i.raw&&(i.raw.criadoEm||i.raw.em))||i.data;return d&&Date.now()-new Date(d.length<=10?d+"T12:00:00":d)>=3*864e5;}).length;
-      const org={};P.forEach(i=>{const n=Custos.ORIGENS[i.origem]||i.origem;org[n]=(org[n]||0)+1;});
-      a.textContent="";a.append(el("span",{class:"ic","aria-hidden":"true"},"!"),el("span",{class:"tx"},el("b",null,`${P.length} aprovaç${P.length===1?"ão pendente":"ões pendentes"} · ${brl(tot)}`),
-        el("small",null,Object.entries(org).map(([n,c])=>`${n} (${c})`).join(" · ")+(old?` · ${old} esperando há 3 dias ou mais`:""))),el("span",{class:"go"},"Ver aprovações ›"));});
+    // "Minhas pendências" chega pelo sininho; se ele já carregou antes desta página montar, pega a lista atual
+    const pe=window.Notificacoes&&Notificacoes.atual&&Notificacoes.atual();if(pe){PEND=pe;renderPend();}
   });
 })();
 </script>

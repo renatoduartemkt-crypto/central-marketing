@@ -28,7 +28,7 @@
     return e;
   }
 
-  let me = null, btn = null, painel = null, users = [];
+  let me = null, btn = null, painel = null, users = [], dadosOk = false;
   const D = { tarefas: [], agenda_rotinas: [], aprov: [] };
   const KV = () => "central-mkt:notif-visto:" + (me && me.email || "");
   const visto = () => { try { return localStorage.getItem(KV()) || ""; } catch (_) { return ""; } };
@@ -85,7 +85,7 @@
     D.aprov.forEach(i => {
       const desc = curto([i.descricao, i.fornecedor, i.refNome].filter(Boolean).join(" · ") || "Lançamento", 80);
       const valor = (+i.valor || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-      if (i.status === "pendente" && admin()) aprov.push({ tipo: "pendente", em: i.raw && (i.raw.criadoEm || i.raw.atualizadoEm) || "", novo: true, titulo: "Aguardando sua aprovação: " + valor, sub: desc, href: url("aprovacoes.html") });
+      if (i.status === "pendente" && admin()) aprov.push({ tipo: "pendente", valor: +i.valor || 0, em: i.raw && (i.raw.criadoEm || i.raw.atualizadoEm) || "", novo: true, titulo: "Aguardando sua aprovação: " + valor, sub: desc, href: url("aprovacoes.html") });
       else if ((i.status === "aprovado" || i.status === "recusado") && i.solicitadoPor === eu && i.aprovadoPor !== eu && i.aprovadoEm && i.aprovadoEm >= desde)
         aprov.push({ tipo: i.status, em: i.aprovadoEm, novo: !v || i.aprovadoEm > v, titulo: `${i.status === "aprovado" ? "Aprovado" : "Recusado"} por ${nome(i.aprovadoPor)}: ${valor}`, sub: desc + (i.status === "recusado" && i.motivoRecusa ? ` · motivo: ${curto(i.motivoRecusa, 60)}` : ""),
           href: url(i.src === "producao" ? "producao.html" : i.src === "eventos" || i.src === "aditivo" ? "eventos.html" : "metas.html") });
@@ -105,6 +105,8 @@
   /* ---------- desenho ---------- */
   function atualizaBotao(){
     if (!btn) return; const L = lista(), n = conta(L);
+    // o Painel ("Minhas pendências") usa a mesma lista do sininho: os números são sempre iguais
+    try { document.dispatchEvent(new CustomEvent("notificacoes:lista", { detail: Object.assign({ hoje: hoje(), total: n, pronto: dadosOk }, L) })); } catch (_) {}
     const b = btn.querySelector(".nt-n"); b.textContent = n > 99 ? "99+" : String(n); b.hidden = !n;
     btn.classList.toggle("tem", n > 0); btn.classList.toggle("urg", L.vencidas.length > 0);
     btn.setAttribute("aria-label", n ? `Notificações: ${n} pendente${n === 1 ? "" : "s"}` : "Notificações: nada pendente");
@@ -235,7 +237,7 @@
     setTimeout(() => {
       assinar("usuarios", L => users = L.map(u => Object.assign({ email: u.email || u.id }, u)));
       let jt = null;
-      assinar("tarefas", L => { D.tarefas = L; if (!jt) jt = setTimeout(janelaAtraso, 2500); });
+      assinar("tarefas", L => { D.tarefas = L; dadosOk = true; if (!jt) jt = setTimeout(janelaAtraso, 2500); });
       assinar("agenda_rotinas", L => D.agenda_rotinas = L);
       if (window.Custos && Custos.watch) Custos.watch(st => { D.aprov = Custos.pendencias(st.raw); atualizaBotao(); }, ["custos", "eventos", "producao"]);
     }, 1200);
@@ -243,5 +245,7 @@
     setInterval(atualizaBotao, 5 * 60 * 1000);
     atualizaBotao();
   }
-  window.Notificacoes = { iniciar };
+  // lista atual (para quem chega depois do primeiro aviso)
+  const atual = () => me && btn ? Object.assign({ hoje: hoje(), total: conta(lista()), pronto: dadosOk }, lista()) : null;
+  window.Notificacoes = { iniciar, atual };
 })();

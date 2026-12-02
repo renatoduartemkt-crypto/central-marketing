@@ -227,7 +227,7 @@
 <script src="assets/js/marca.js" charset="utf-8"></script>
 <script src="assets/js/store.js" charset="utf-8"></script>
 <script src="assets/js/auth.js" charset="utf-8"></script>
-<script src="assets/js/layout.js?v=20261202b" charset="utf-8"></script>
+<script src="assets/js/layout.js?v=20261202c" charset="utf-8"></script>
 <script>
 (function(){
   const FASES=[{k:"ideia",n:"Ideia",c:"--f-ideia"},{k:"planejado",n:"Planejado",c:"--f-plan"},{k:"a_fazer",n:"A fazer",c:"--f-fazer"},{k:"em_andamento",n:"Em andamento",c:"--f-and"},{k:"aguardando",n:"Aguardando alinhamento",c:"--f-agu"},{k:"realizado",n:"Realizado",c:"--f-ok"}];
@@ -249,6 +249,8 @@
     t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,desfazer?6000:2600);}
 
   let me=null, users=[], tasks=[], filtro="tudo", selKey=null, enviando=false, ultMarca="", thTopo=0;
+  // link do Painel: agenda.html?f=atrasadas ou ?f=hoje já abre filtrado
+  try{const f=new URLSearchParams(location.search).get("f");if(f==="atrasadas"||f==="hoje")filtro=f;}catch(_){}
   const col=Store.collection("tarefas");
   const userName=e=>{const u=users.find(x=>x.email===e);return u?(u.nome||u.email):(e||"").split("@")[0];};
   const userDe=e=>users.find(x=>x.email===e)||{email:e,nome:userName(e)};

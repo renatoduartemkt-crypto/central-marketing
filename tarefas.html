@@ -33,6 +33,10 @@
 .stats{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .st-lb{font-size:12.5px;color:var(--muted);font-weight:600}
 .st{display:inline-flex;align-items:center;gap:7px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600}
+.st[aria-pressed]{cursor:pointer;font:inherit;font-size:13px;font-weight:600;color:var(--fg)}
+.st[aria-pressed]:hover{border-color:var(--muted)}
+.st[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.st.late[aria-pressed]{color:var(--bad)}.st.late[aria-pressed="true"]{background:var(--bad);border-color:var(--bad);color:#fff}
 .st b{font-family:var(--mono);font-weight:500}
 .st.late{border-color:var(--bad);color:var(--bad)}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--c);display:inline-block;flex:none}
@@ -329,7 +333,7 @@ td.tt{font-weight:600;max-width:340px}
 <script src="assets/js/marca.js" charset="utf-8"></script>
 <script src="assets/js/store.js" charset="utf-8"></script>
 <script src="assets/js/auth.js" charset="utf-8"></script>
-<script src="assets/js/layout.js?v=20261202b" charset="utf-8"></script>
+<script src="assets/js/layout.js?v=20261202c" charset="utf-8"></script>
 <script src="assets/js/anexos.js" charset="utf-8"></script>
 <script>
 (function(){
@@ -349,7 +353,7 @@ td.tt{font-weight:600;max-width:340px}
   let tt;const toast=m=>{const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2400);};
 
   let me=null, tasks=[], users=[], view="kanban", col=null, editingId=null, Y=new Date().getFullYear(), M=new Date().getMonth();
-  const F={q:"",resp:"",pri:""};
+  const F={q:"",resp:"",pri:"",chip:""}; // chip: "" | "atrasadas" | "minhas" | "fase:<k>" (os chips do topo filtram)
   const userName=e=>{const u=users.find(x=>x.email===e);return u?(u.nome||u.email):(e||"");};
   const avatar=e=>el("span",{class:"av",title:userName(e)},ini(userName(e)));
   const faseOf=t=>by(FASES,t.fase)||FASES[0];
@@ -370,10 +374,14 @@ td.tt{font-weight:600;max-width:340px}
   function savePref(){try{localStorage.setItem(prefKey(),view);}catch(_){}
     if(me&&Store.modo()!=="gas")Store.collection("usuarios").doc(Auth.docId(me.email)).update({preferencias:Object.assign({},me.preferencias,{tarefasVisao:view})}).catch(()=>{});}
 
-  function filtered(){const q=F.q.trim().toLowerCase();
+  // base = busca + responsável + prioridade (os chips contam sobre ela); filtered = base + chip escolhido
+  function base(){const q=F.q.trim().toLowerCase();
     const tem=(t,e)=>(t.responsaveis||[]).includes(e)||(t.subtarefas||[]).some(x=>!x.feito&&x.resp===e);
     return tasks.filter(t=>(!F.resp||(F.resp==="__eu"?tem(t,me.email):F.resp==="__sem"?!(t.responsaveis||[]).length:tem(t,F.resp)))
       &&(!F.pri||priOf(t).k===F.pri)&&(!q||[t.titulo,t.descricao,t.briefing].join(" ").toLowerCase().includes(q)));}
+  const minha=t=>(t.responsaveis||[]).includes(me.email)&&t.fase!=="realizado";
+  const chipOk=t=>!F.chip||(F.chip==="atrasadas"?isLate(t):F.chip==="minhas"?minha(t):F.chip.indexOf("fase:")===0?faseOf(t).k===F.chip.slice(5):true);
+  function filtered(){return base().filter(chipOk);}
   // tarefas de projeto/campanha sempre na frente da fila; depois por entrega e prioridade
   const sortT=a=>a.slice().sort((x,y)=>{const pr=k=>PRI.findIndex(p=>p.k===priOf(k).k);return (!!y.projeto-!!x.projeto)||(x.entrega||"9999").localeCompare(y.entrega||"9999")||pr(x)-pr(y);});
   // etiqueta do projeto/campanha: só o nome (sem repetir "Projeto:") + a etapa ("Etapa 2 de 4") ou o canal
@@ -391,12 +399,13 @@ td.tt{font-weight:600;max-width:340px}
   $("fPri").addEventListener("change",e=>{F.pri=e.target.value;render();});
 
   // os chips contam todas as datas; as colunas do quadro contam só o mês escolhido (está escrito nos dois lugares)
-  function renderStats(){const L=filtered(), s=$("stats");s.textContent="";
-    s.append(el("span",{class:"st-lb"},"Total, todas as datas:"),el("span",{class:"st"},"Tarefas ",el("b",null,L.length)));
-    FASES.forEach(f=>s.append(el("span",{class:"st"},el("i",{class:"dot",style:`--c:var(${f.c})`}),f.n,el("b",null,L.filter(t=>faseOf(t).k===f.k).length))));
-    const late=L.filter(isLate).length; if(late)s.append(el("span",{class:"st late",title:"Entrega antes de hoje e ainda não realizada"},"⚠ Atrasadas ",el("b",null,late)));
-    const mine=tasks.filter(t=>(t.responsaveis||[]).includes(me.email)&&t.fase!=="realizado").length;
-    s.append(el("span",{class:"st"},"Minhas em aberto ",el("b",null,mine)));}
+  // chips = filtros: um clique mostra só aquele grupo; clicar de novo (ou em "Tarefas") tira o filtro
+  function renderStats(){const L=base(), s=$("stats");s.textContent="";
+    const chip=(k,cls,title,...kids)=>el("button",{type:"button",class:"st"+(cls?" "+cls:""),"aria-pressed":String(F.chip===k),title,onclick:()=>{F.chip=F.chip===k?"":k;kMais={};render();}},...kids);
+    s.append(el("span",{class:"st-lb"},"Total, todas as datas:"),chip("",null,"Mostrar todas","Tarefas ",el("b",null,L.length)));
+    FASES.forEach(f=>s.append(chip("fase:"+f.k,null,"Mostrar só "+f.n,el("i",{class:"dot",style:`--c:var(${f.c})`}),f.n,el("b",null,L.filter(t=>faseOf(t).k===f.k).length))));
+    const late=L.filter(isLate).length; if(late||F.chip==="atrasadas")s.append(chip("atrasadas","late","Entrega antes de hoje e ainda não realizada","⚠ Atrasadas ",el("b",null,late)));
+    s.append(chip("minhas",null,"Tarefas em que você é responsável e que não foram realizadas","Minhas em aberto ",el("b",null,tasks.filter(minha).length)));}
 
   function drop(node,fn){node.addEventListener("dragover",e=>{e.preventDefault();node.classList.add("drop");});node.addEventListener("dragleave",()=>node.classList.remove("drop"));
     node.addEventListener("drop",e=>{e.preventDefault();node.classList.remove("drop");const id=e.dataTransfer.getData("text/plain");if(id)fn(id);});}
@@ -664,7 +673,9 @@ td.tt{font-weight:600;max-width:340px}
     col=Store.collection("tarefas");
     Store.collection("usuarios").onSnapshot(sn=>{users=sn.docs.map(d=>d.data()).filter(u=>u.email);stFillResp();render();});
     // link do sininho: tarefas.html?t=ID abre a tarefa assim que ela carregar
-    let abrirId=null;try{abrirId=new URLSearchParams(location.search).get("t");}catch(_){}
+    let abrirId=null;try{const U=new URLSearchParams(location.search);abrirId=U.get("t");
+      // link do Painel: tarefas.html?f=atrasadas&r=eu já abre filtrado
+      const f=U.get("f");if(f==="atrasadas"||f==="minhas"||/^fase:[a-z_]+$/.test(f||""))F.chip=f;if(U.get("r")==="eu")F.resp="__eu";}catch(_){}
     col.onSnapshot(sn=>{tasks=sn.docs.map(d=>Object.assign({id:d.id},d.data()));render();
       if(abrirId){const t=tasks.find(x=>x.id===abrirId);if(t){abrirId=null;openTask(t);try{history.replaceState(null,"",location.pathname);}catch(_){}}}});
     render();});

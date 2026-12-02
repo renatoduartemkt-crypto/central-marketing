@@ -138,7 +138,7 @@
     const base = ((document.querySelector('script[src*="layout.js"]') || {}).getAttribute ? document.querySelector('script[src*="layout.js"]').getAttribute("src") : "assets/js/layout.js").replace(/layout\.js.*$/, "");
     try {
       if (!window.Custos) await carregaScript(base + "custos.js");
-      if (!window.Notificacoes) await carregaScript(base + "notificacoes.js?v=20261202b");
+      if (!window.Notificacoes) await carregaScript(base + "notificacoes.js?v=20261202c");
       if (window.Notificacoes) Notificacoes.iniciar(user, b);
     } catch (e) { console.warn("Notificações indisponíveis", e); }
   }
