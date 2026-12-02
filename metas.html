@@ -207,8 +207,8 @@ table.cc{min-width:760px}
   const ALC=[{k:"ig_lopes",emp:"lopes",rede:"Instagram",n:"Meta Lopes · Alcance (anúncios + orgânico)",mt:"alcance",un:"pessoas",curto:"Meta Lopes"},
              // in_lopes = impressões orgânicas (mLabs) + pagas (exportação da página do LinkedIn), decisão de 02/12/2026
              {k:"in_lopes",emp:"lopes",rede:"LinkedIn",n:"LinkedIn Lopes · Impressões (orgânicas + anúncios)",mt:"impressões",un:"impressões",curto:"LinkedIn Lopes"},
-             {k:"roas_email",emp:"roas",rede:"ROAS",n:"ROAS E-mail (RD Station)",mt:"ROAS",un:"x",dec:2,h:"Receita via e-mail ÷ custo mensal do RD",curto:"ROAS E-mail"},
-             {k:"roas_pago",emp:"roas",rede:"ROAS",n:"ROAS Pago (Meta + Google)",mt:"ROAS",un:"x",dec:2,h:"Receita atribuída às campanhas ÷ investimento",curto:"ROAS Pago"}];
+             {k:"roas_email",emp:"roas",rede:"ROAS",n:"ROAS E-mail (RD Station)",mt:"ROAS",un:"x",dec:2,h:"Receita via e-mail ÷ custo mensal do RD",curto:"ROAS E-mail",rec:"Receita gerada pelo e-mail",cus:"Custo do RD Station no mês"},
+             {k:"roas_pago",emp:"roas",rede:"ROAS",n:"ROAS Pago (Meta + Google)",mt:"ROAS",un:"x",dec:2,h:"Receita atribuída às campanhas ÷ investimento",curto:"ROAS Pago",rec:"Receita atribuída às campanhas",cus:"Investimento em mídia (Meta + Google)"}];
   const fmtG=(g,v)=>g.dec?(+v||0).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})+"x":num(Math.round(+v||0));
   const EMP=[{k:"lopes",n:"Distribuidora Lopes",c:"--lopes",b:"--lopes-bg",sub:"Meta · LinkedIn"},{k:"roas",n:"ROAS",c:"--accent",b:"--accent-soft",sub:"E-mail · Pago"}];
   const now=new Date(); let Y=now.getFullYear(), M=now.getMonth(), tab="ecom";
@@ -375,12 +375,22 @@ table.cc{min-width:760px}
         ALC.filter(g=>g.emp===e.k).forEach(g=>{
           const st=g.dec?"0.01":"1";
           const im=el("input",{class:"inp",type:"text",inputmode:"decimal",autocomplete:"off",id:g.k+"m",readonly:Auth.isAdmin()?null:"readonly",title:Auth.isAdmin()?null:"Meta definida pelo gerente do setor"});
-          const ir=el("input",{class:"inp",type:"text",inputmode:"decimal",autocomplete:"off",id:g.k+"r"});
-          const save=()=>{const id="alcance-"+mk(); const patch={tipo:"alcance",mes:mk()}; patch[g.k]=Object.assign({},metaA()[g.k],{meta:Auth.isAdmin()?lerN(im.value):(+(metaA()[g.k]||{}).meta||0),realizado:lerN(ir.value)}); mensais[id]=Object.assign({},mensais[id],patch); renderAlc(); saveDoc(colM,id,patch);};
+          // ROAS: o realizado é calculado (receita ÷ custo) a partir dos dois campos em R$; não se digita o ROAS direto
+          const ir=el("input",{class:"inp",type:"text",inputmode:"decimal",autocomplete:"off",id:g.k+"r",readonly:g.dec?"readonly":null,title:g.dec?"Calculado: receita ÷ custo":null});
+          const money=(id,lab)=>el("input",{class:"inp",type:"text",inputmode:"decimal",autocomplete:"off",id,placeholder:"R$ 0,00","aria-label":lab});
+          const iRec=g.dec?money(g.k+"rec",g.rec):null, iCus=g.dec?money(g.k+"cus",g.cus):null;
+          const save=()=>{const id="alcance-"+mk(); const patch={tipo:"alcance",mes:mk()}, ant=metaA()[g.k]||{};
+            const meta=Auth.isAdmin()?lerN(im.value):(+ant.meta||0);
+            if(g.dec){const receita=iRec.value.trim()===""?null:lerN(iRec.value), custo=iCus.value.trim()===""?null:lerN(iCus.value);
+              patch[g.k]=Object.assign({},ant,{meta,receita,custo,realizado:receita!=null&&custo>0?Math.round(receita/custo*100)/100:(+ant.realizado||0)});}
+            else patch[g.k]=Object.assign({},ant,{meta,realizado:lerN(ir.value)});
+            mensais[id]=Object.assign({},mensais[id],patch); renderAlc(); saveDoc(colM,id,patch);};
           im.addEventListener("change",save); ir.addEventListener("change",save);
+          if(g.dec){iRec.addEventListener("change",save);iCus.addEventListener("change",save);}
           body.append(el("div",{class:"goal","data-g":g.k,style:`--nc:var(${g.rede==="Instagram"?"--ig":g.rede==="LinkedIn"?"--in":"--accent"})`},
             el("div",{class:"gh"},el("b",null,g.n),el("span",{class:"pct"})),g.h?el("span",{class:"hint"},g.h):null,
             el("div",{class:"meter"},el("i")),
+            g.dec?el("div",{class:"row2"},el("div",{class:"field"},el("label",{for:g.k+"rec"},g.rec+" (R$)"),iRec),el("div",{class:"field"},el("label",{for:g.k+"cus"},g.cus+" (R$)"),iCus)):null,
             el("div",{class:"row2"},el("div",{class:"field"},el("label",{for:g.k+"m"},g.dec?"Meta de ROAS":"Meta de "+g.mt),im),el("div",{class:"field"},el("label",{for:g.k+"r"},g.dec?"ROAS realizado":"Realizado ("+g.mt+")"),ir)),
             el("div",{class:"rest"}),el("span",{class:"hint auto"}),
             g.k==="in_lopes"?el("label",{class:"btn sm li-up",title:"LinkedIn › página › Análises › Conteúdo › Exportar (o mês inteiro)"},"Subir exportação do LinkedIn (impressões pagas)",
@@ -393,10 +403,13 @@ table.cc{min-width:760px}
       const au=box.querySelector(".auto"); if(au)au.textContent=v.pagoMeta!=null&&v.autoPago&&v.autoPago.em?`Anúncios ${num(v.pagoMeta)} (Instagram, Facebook e WhatsApp · Meta Ads, ${quando(v.autoPago.em)}) + orgânico do Instagram ≈ ${v.organico!=null?num(v.organico):"sem leitura"} (mLabs ${v.mlabs!=null?num(v.mlabs):"—"} − ${num(v.pagoInstagram)} de anúncios no Instagram${v.auto&&v.auto.em?`, ${quando(v.auto.em)}`:""}). Soma aproximada: quem viu anúncio e post pode entrar duas vezes.`
         // LinkedIn Lopes: realizado = impressões orgânicas (mLabs) + patrocinadas (exportação do LinkedIn), somado pelo backend
         :g.k==="in_lopes"&&(v.mlabs!=null||v.pago!=null)?`Orgânicas ${v.mlabs!=null?num(v.mlabs):v.organicoArq!=null?num(v.organicoArq)+" (arquivo)":"—"}${v.auto&&v.auto.em?` (mLabs, ${quando(v.auto.em)})`:""} + anúncios ${v.pago!=null?num(v.pago):"ainda sem exportação"}${v.autoPago&&v.autoPago.em?` (LinkedIn, ${quando(v.autoPago.em)}${v.autoPago.ate?`, dados até ${v.autoPago.ate.slice(8,10)}/${v.autoPago.ate.slice(5,7)}`:""})`:""}.`
-        :v.auto&&v.auto.em?`Realizado atualizado automaticamente pelo ${v.auto.fonte||"mLabs"} em ${quando(v.auto.em)}`:"";
+        :g.dec&&v.receita!=null&&+v.custo>0?`${brl(v.receita)} gerados ÷ ${brl(v.custo)} de custo = ${fmtG(g,v.receita/v.custo)}. Cada R$ 1,00 investido trouxe ${brl(v.receita/v.custo)}.`
+        :g.dec&&v.realizado?"ROAS lançado antes dos campos de receita e custo. Preencha os dois para o site calcular.":g.dec?"Preencha a receita e o custo do mês: o ROAS é calculado sozinho.":
+        v.auto&&v.auto.em?`Realizado atualizado automaticamente pelo ${v.auto.fonte||"mLabs"} em ${quando(v.auto.em)}`:"";
       const bar=box.querySelector(".meter i"); bar.className=p>=100?"ok":""; bar.style.width=Math.min(100,p)+"%";
       box.querySelector(".rest").textContent=meta?(real>=meta?`Meta batida · ${fmtG(g,real-meta)} acima`:(g.dec?`Faltam ${fmtG(g,meta-real)} de ROAS (meta ${fmtG(g,meta)})`:`Faltam ${fmtG(g,meta-real)} ${g.un} (${pct(100-p)})`)):"Defina a meta do mês";
-      const im=$(g.k+"m"), ir=$(g.k+"r"); if(document.activeElement!==im)im.value=meta?mostra(meta,g.dec||0):""; if(document.activeElement!==ir)ir.value=real?mostra(real,g.dec||0):"";});
+      const im=$(g.k+"m"), ir=$(g.k+"r"); if(document.activeElement!==im)im.value=meta?mostra(meta,g.dec||0):""; if(document.activeElement!==ir)ir.value=real?mostra(real,g.dec||0):"";
+      if(g.dec){const r=$(g.k+"rec"),c=$(g.k+"cus");if(document.activeElement!==r)r.value=v.receita!=null?mostra(v.receita,2):"";if(document.activeElement!==c)c.value=v.custo!=null?mostra(v.custo,2):"";}});
     // cada métrica tem unidade diferente: mostra o % atingido de cada uma (não soma alcance com seguidores)
     const t=$("alcTot"); t.textContent="";
     ALC.forEach(g=>{const v=val(g.k),m=+v.meta||0,r=+v.realizado||0;t.append(el("div",null,el("b",null,m?pct(r/m*100):"—"),el("span",null,`${g.curto} · ${fmtG(g,r)} de ${fmtG(g,m)}`)));});
