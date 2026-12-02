@@ -5,6 +5,7 @@
  * Mostra: números do mês (gasto, alcance, leads, custo por lead, custo por clique, ROAS), o gasto semana a semana
  * e as campanhas (ativas ou todas com gasto no mês).
  * Leads = cadastros (formulário/site) + conversas iniciadas no WhatsApp/Direct.
+ * Logo abaixo, o cartão do Google Ads do mesmo mês (metas_mensais/gads-AAAA-MM, pelo mLabs).
  * Uso: MetaAds.painel(elemento)
  */
 (function(){
@@ -46,12 +47,12 @@
 
   function painel(host){
     estilo();
-    let docs = [], mesSel = "", so = "ativas";
+    let docs = [], gads = {}, mesSel = "", so = "ativas";
     try { so = localStorage.getItem("ma-so") || "ativas"; } catch (_) {}
     const hojeMes = (() => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; })();
     function draw(){
       host.textContent = "";
-      const meses = docs.map(d => d.mes).sort().reverse();
+      const meses = [...new Set(docs.map(d => d.mes).concat(Object.keys(gads)))].sort().reverse();
       if (!mesSel || !meses.includes(mesSel)) mesSel = meses.includes(hojeMes) ? hojeMes : meses[0] || "";
       const D = docs.find(d => d.mes === mesSel);
       const card = el("section", { class: "ma cx-card", "aria-label": "Meta Ads" });
@@ -61,7 +62,7 @@
         el("div", null, el("h2", null, "Meta Ads · resultados das campanhas"),
           el("p", { class: "cx-hint" }, D ? `Atualizado sozinho todo dia útil pelo conector do Meta${D.atualizadoEm ? " · última atualização " + fdt(D.atualizadoEm) : ""}${D.ate ? " · dados até " + fd(D.ate) : ""}${D.conta && D.conta.nome ? " · conta " + D.conta.nome : ""}.` : "")),
         meses.length > 1 ? sel : null));
-      if (!D) { card.append(el("p", { class: "ma-vazio" }, "Os números do Meta Ads ainda não chegaram. A rotina automática grava os dados todo dia útil de manhã.")); host.append(card); return; }
+      if (!D) { card.append(el("p", { class: "ma-vazio" }, "Os números do Meta Ads ainda não chegaram. A rotina automática grava os dados todo dia útil de manhã.")); host.append(card, cardGoogle(gads[mesSel])); return; }
 
       const T = D.totais || {}, L = leadsDe(T);
       const kpi = (rot, val, sub, cls) => el("div", { class: "ma-k " + (cls || "") }, el("small", null, rot), el("b", { "data-caber": "" }, val), sub ? el("span", null, sub) : null);
@@ -107,13 +108,37 @@
         : el("p", { class: "cx-hint" }, so === "ativas" ? "Nenhuma campanha ativa agora." : "Nenhuma campanha com gasto neste mês.");
       card.append(el("div", { class: "ma-camps" }, el("div", { class: "ma-ch" }, el("h3", null, so === "ativas" ? `Campanhas ativas (${C.length})` : `Campanhas do mês (${C.length})`), seg), tab,
         el("p", { class: "cx-hint" }, "Leads = cadastros + conversas iniciadas no WhatsApp/Direct. Custo por clique usa os cliques no link. ROAS = valor das compras atribuídas pelo pixel ÷ gasto. Alcance do mês é da conta inteira (sem contar a mesma pessoa duas vezes).")));
-      host.append(card);
+      host.append(card, cardGoogle(gads[mesSel]));
     }
     Store.collection("metas_mensais").onSnapshot(sn => {
       docs = sn.docs.filter(d => d.exists && /^metaads-\d{4}-\d{2}$/.test(d.id)).map(d => Object.assign({ id: d.id }, d.data())).filter(d => d.mes);
+      gads = {}; sn.docs.filter(d => d.exists && /^gads-\d{4}-\d{2}$/.test(d.id)).forEach(d => { const x = d.data(); if (x && x.mes) gads[x.mes] = x; });
       draw();
     }, () => { host.textContent = ""; });
     draw();
+  }
+
+  /* Google Ads do mês (metas_mensais/gads-AAAA-MM, rotina "Google Ads → Central de Marketing" pelo mLabs), logo abaixo do Meta Ads,
+     no mesmo mês escolhido. variacao = % sobre o período anterior de mesmo tamanho. */
+  function cardGoogle(G){
+    const card = el("section", { class: "ma cx-card", "aria-label": "Google Ads" });
+    card.append(el("div", { class: "ma-hd" }, el("div", null, el("h2", null, "Google Ads · resultados das campanhas"),
+      el("p", { class: "cx-hint" }, G ? `Atualizado sozinho todo dia útil pelo mLabs${G.atualizadoEm ? " · última atualização " + fdt(G.atualizadoEm) : ""}${G.ate ? " · dados até " + fd(G.ate) : ""}.` : ""))));
+    if (!G || !G.totais) { card.append(el("p", { class: "ma-vazio" }, "Os números do Google Ads deste mês ainda não chegaram. A rotina automática grava os dados todo dia útil de manhã.")); return card; }
+    const T = G.totais, V = G.variacao || {};
+    const pc = v => (+v || 0).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "%";
+    const vr = (k, menor) => { const p = V[k]; if (p == null) return null; const bom = menor ? p < 0 : p > 0;
+      return el("em", { class: "ma-var " + (Math.abs(p) < 0.05 ? "" : bom ? "up" : "dn"), title: "Comparado com o período anterior de mesmo tamanho" }, (p > 0 ? "+" : "") + pc(p)); };
+    const kpi = (rot, val, sub, key, menor, cls) => el("div", { class: "ma-k " + (cls || "") }, el("small", null, rot), el("b", { "data-caber": "" }, val), el("span", null, sub || "", " ", key ? vr(key, menor) : null));
+    card.append(el("div", { class: "ma-kpis" },
+      kpi("Investimento", brl(T.custo), `${int(T.impressoes)} impressões`, "custo", false, "dest"),
+      kpi("Cliques", int(T.cliques), `CTR ${pc(T.ctr)}`, "cliques"),
+      kpi("Custo por clique", brl(T.cpc), "CPC médio", "cpc", true),
+      kpi("Conversões", int(T.conversoes), `taxa de ${pc(T.taxaConversao)}`, "conversoes"),
+      kpi("Custo por conversão", brl(T.custoConversao), "investimento ÷ conversões", "custoConversao", true),
+      kpi("ROAS", T.roas != null ? T.roas.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "x" : "—", T.valorConversoes ? `${brl0(T.valorConversoes)} em conversões` : "sem valor de conversão", "roas")));
+    card.append(el("p", { class: "cx-hint" }, "Conversões e valor das conversões como o Google Ads atribui. As porcentagens comparam com o período anterior de mesmo tamanho (verde melhorou, vermelho piorou; em custos, cair é bom)."));
+    return card;
   }
 
   function estilo(){
@@ -131,9 +156,10 @@
 .ma-k small{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .ma-k b{font-size:24px;font-weight:800;line-height:1.15;white-space:nowrap}
 .ma-k span{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ma-k.dest{background:var(--navy);border-color:var(--navy);color:#fff}
+.ma-k.dest{background:var(--bar-bg);border-color:var(--bar-bg);color:#fff}
 .ma-k.dest small,.ma-k.dest span{color:rgba(255,255,255,.75)}
 .ma-k.warn b{font-size:16px;color:var(--warn)}
+.ma-var{font-style:normal;font-weight:700}.ma-var.up{color:var(--ok)}.ma-var.dn{color:var(--bad)}.ma-k.dest .ma-var{color:#fff}
 .ma h3{font-size:15px;margin:0 0 8px}
 .ma-sem{display:flex;flex-direction:column;gap:6px}
 .ma-w{display:grid;grid-template-columns:120px minmax(0,1fr) 110px minmax(0,1.2fr);gap:12px;align-items:center;font-size:13.5px}

@@ -176,13 +176,19 @@
     const L=D.camps.filter(c=>!c.inicio||!c.fim?true:(c.inicio<=fim&&c.fim>=ini));
     const vp=L.reduce((s,c)=>s+(+c.verba||0),0);
     const A=D.mensais["metaads-"+mk()];
+    // Google Ads do mês (metas_mensais/gads-AAAA-MM, rotina do mLabs): quadro curto no fim do cartão, abaixo de "Esta semana"
+    const G=D.mensais["gads-"+mk()], gt=G&&G.totais, gBox=el("div",{class:"sec"},el("div",{class:"sub"},`Google Ads · mês${G&&G.ate?" até "+dm(G.ate):""}`),
+      gt?el("div",{class:"tiles q3"},tile(brl0(gt.custo),"investidos",gt.cpc!=null?`CPC ${brl(gt.cpc)}`:null),
+        tile(num(Math.round(+gt.conversoes||0)),"conversões",gt.custoConversao!=null?`${brl0(gt.custoConversao)} cada`:null),
+        tile(gt.roas!=null?(+gt.roas).toLocaleString("pt-BR",{maximumFractionDigits:1})+"x":"—","ROAS",gt.valorConversoes?`R$ ${curto(gt.valorConversoes)} em conversões`:null))
+      :el("p",{class:"foot"},"Os números do Google Ads deste mês ainda não chegaram (rotina diária pelo mLabs)."));
     if(!A){ // sem números do Meta neste mês: usa o investido lançado nas campanhas
       const vi=L.reduce((s,c)=>s+(+c.verbaInvestida||0),0), k=s=>L.filter(c=>stc(c)===s).length;
       m.append(head("Tráfego pago","trafego.html",perMes()),
         el("div",{class:"kpi"},el("b",null,brl(vi)),el("span",null,`investidos no mês de ${brl(vp)} projetados · ${vp?Math.round(vi/vp*100):0}%`)),
         meter([[vi,"var(--ok)"],[Math.max(0,vp-vi),"var(--surface-2)"]]),
         el("div",{class:"rows"},row("Ativas",k("ativa"),"var(--ok)"),row("Em planejamento",k("planejamento"),"var(--warn)"),row("Inativas",k("inativa"),"var(--muted)")),
-        el("p",{class:"foot"},"Sem números do Meta Ads neste mês: valor lançado nas campanhas."));
+        el("p",{class:"foot"},"Sem números do Meta Ads neste mês: valor lançado nas campanhas."),gBox);
       return;}
     const t=A.totais||{}, gasto=+t.gasto||0, lead=x=>(+x.leads||0)+(+x.conversas||0), leads=lead(t), ate=A.ate||fim, dias=A.diario||[];
     const soma=(a,b)=>dias.filter(d=>d.data>=a&&d.data<=b).reduce((o,d)=>{o.g+=+d.gasto||0;o.l+=lead(d);return o;},{g:0,l:0});
@@ -195,7 +201,7 @@
       el("div",{class:"rows"},row("Leads no mês (formulário + WhatsApp)",num(leads),"var(--ok)"),row("Custo por lead",leads?brl(gasto/leads):"—","var(--info)"),
         row("Pessoas alcançadas pelos anúncios"+(ig?` (${curto(ig.alcance)} no Instagram)`:""),curto(t.alcance),"var(--accent)"),row("Campanhas ativas no Meta",num(ativas))),
       el("div",{class:"sec"},el("div",{class:"sub"},`Esta semana · ${dm(s1)} a ${dm(ate)}`),
-        el("div",{class:"tiles q3"},tile(brl0(w.g),"investidos",ant(w0&&brl0(w0.g))),tile(num(w.l),"leads",ant(w0&&num(w0.l))),tile(cpl(w.g,w.l),"custo por lead",ant(w0&&cpl(w0.g,w0.l))))));}
+        el("div",{class:"tiles q3"},tile(brl0(w.g),"investidos",ant(w0&&brl0(w0.g))),tile(num(w.l),"leads",ant(w0&&num(w0.l))),tile(cpl(w.g,w.l),"custo por lead",ant(w0&&cpl(w0.g,w0.l))))),gBox);}
   function renderRedes(){const m=$("mRedes");m.textContent="";
     const L=D.posts.filter(p=>(p.data||"").slice(0,7)===mk());
     const S=[["ideia","Ideia","var(--muted)"],["producao","Em produção","var(--warn)"],["programado","Programado","var(--info)"],["postado","Postado","var(--ok)"],["derrubado","Derrubado","var(--bad)"]];

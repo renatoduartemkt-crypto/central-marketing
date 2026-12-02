@@ -67,7 +67,7 @@
 .card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .card .lb{display:flex;gap:4px;flex-wrap:wrap}
 .card .lb span{font-size:10.5px;font-weight:800;letter-spacing:.02em;border-radius:4px;padding:1px 7px;color:var(--pc);background:var(--pb)}
-.card .t{font-weight:600;font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+.card .t{font-weight:600;font-size:14px;line-height:1.35;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 /* tarefas de projeto ou campanha (página Campanhas e projetos): borda e etiqueta, sempre no topo da coluna */
 .card.pj{box-shadow:inset 3px 0 0 var(--info),0 1px 1px rgba(9,30,66,.16),0 0 1px rgba(9,30,66,.2)}
 .pjt{display:inline-flex;align-items:center;gap:5px;max-width:100%;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;background:var(--info-bg);color:var(--info);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -375,8 +375,10 @@ td.tt{font-weight:600;max-width:340px}
       &&(!F.pri||priOf(t).k===F.pri)&&(!q||[t.titulo,t.descricao,t.briefing].join(" ").toLowerCase().includes(q)));}
   // tarefas de projeto/campanha sempre na frente da fila; depois por entrega e prioridade
   const sortT=a=>a.slice().sort((x,y)=>{const pr=k=>PRI.findIndex(p=>p.k===priOf(k).k);return (!!y.projeto-!!x.projeto)||(x.entrega||"9999").localeCompare(y.entrega||"9999")||pr(x)-pr(y);});
-  const pjTag=t=>t.projeto?el("span",{class:"pjt "+(t.projeto.tipo==="campanha"?"campanha":""),title:(t.projeto.tipo==="campanha"?"Campanha":"Projeto")+": "+(t.projeto.nome||"")+(t.projeto.onde?" · "+t.projeto.onde:"")},
-    (t.projeto.tipo==="campanha"?"Campanha · ":"Projeto · ")+(t.projeto.nome||"")):null;
+  // etiqueta do projeto/campanha: só o nome (sem repetir "Projeto:") + a etapa ("Etapa 2 de 4") ou o canal
+  const pjNome=t=>String((t.projeto&&t.projeto.nome)||"").replace(/^\s*(projeto|campanha)\s*[:·-]\s*/i,"");
+  const pjTag=t=>t.projeto?el("span",{class:"pjt "+(t.projeto.tipo==="campanha"?"campanha":""),title:(t.projeto.tipo==="campanha"?"Campanha":"Projeto")+": "+pjNome(t)+(t.projeto.onde?" · "+t.projeto.onde:"")},
+    pjNome(t)+(t.projeto.grupo&&t.projeto.onde?" · "+t.projeto.onde:"")):null;
   // tarefa de projeto: só o dono da Central muda título, responsável e exclui; os outros mudam datas com motivo
   const travada=t=>!!(t&&t.projeto)&&!Central.ehDono(me);
 

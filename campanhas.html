@@ -125,6 +125,8 @@ h1 span{color:var(--accent)}
 /* nome da tarefa: quebra a linha e cresce com o texto, para ler e revisar a descrição inteira */
 .ed .tk textarea.tt-in{min-height:38px;height:38px;resize:none;overflow:hidden;line-height:1.35;padding:8px 10px}
 .tk-h{font-size:11.5px;font-weight:700;color:var(--muted)}
+.tk-c{grid-column:1/-1;margin-top:-4px;font-size:11px;color:var(--muted);text-align:right}.tk-c.over{color:var(--bad);font-weight:700}
+.tk-d{grid-column:1/-1}.tk-d textarea{width:100%;min-height:52px;font-size:13px}
 .tk .x{border:0;background:transparent;color:var(--muted);font-size:18px;border-radius:6px;width:28px;height:28px}
 .tk .x:hover{background:var(--bad-bg);color:var(--bad)}
 /* resumo */
@@ -257,43 +259,71 @@ h1 span{color:var(--accent)}
   const uNome=e=>{const u=users.find(x=>x.email===e);return u?(u.nome||u.email):(e||"");};
 
   /* ---------- ligação com a página Tarefas ----------
-     Publicado, cada tarefa (projeto) ou ação (campanha) vira um registro na coleção "tarefas" com id fixo
-     pj_<projeto>_<tarefa> e o campo "projeto". Lá a equipe muda a situação e, com motivo, as datas.
-     Aqui a situação, as datas e o responsável vêm de lá (fonte da verdade depois de publicado). */
+     Publicado, cada ETAPA (projeto) ou CANAL (campanha) vira UM card na coleção "tarefas" (id pjg_<projeto>_<etapa|canal>),
+     com as tarefas/ações como subtarefas {id da tarefa, texto = título curto, resp, data = entrega, feito} (decisão de 02/12/2026).
+     Descrição do card = objetivo/mensagem + entregável da etapa + os detalhes de cada tarefa. Campo "projeto" = {id, nome, tipo,
+     onde ("Etapa 2 de 4" ou o canal), grupo, n}. Lá a equipe marca subtarefas e muda datas e responsáveis; aqui isso volta para o
+     projeto (fonte da verdade depois de publicado). Antes era um card por tarefa (pj_<projeto>_<tarefa>): esses ainda são lidos
+     para não perder o que estava feito, e somem no próximo salvamento do projeto. */
   const FASE_DE={afazer:"a_fazer",andamento:"em_andamento",feito:"realizado"};
   const ST_DE=f=>f==="realizado"?"feito":(f==="em_andamento"||f==="aguardando")?"andamento":"afazer";
   const tid=(p,t)=>("pj_"+p.id+"_"+t.id).replace(/[^A-Za-z0-9_.@+-]/g,"_").slice(0,100);
-  // tarefas do projeto num formato único: título, entrega, início e onde (etapa ou canal)
-  function itensT(p){
-    if(p.tipo==="projeto")return etapas(p).flatMap(e=>(e.tarefas||[]).map(t=>({t,onde:e.nome||"Etapa",tit:t.titulo,ini:t.inicio,ent:t.entrega,set:(i,f)=>{t.inicio=i;t.entrega=f;}})));
-    return canaisOn(p).flatMap(c=>(canal(p,c.k).acoes||[]).map(t=>({t,onde:c.n,tit:t.nome,ini:t.data,ent:t.data,set:(i,f)=>{t.data=f||i;}})));}
-  // aplica o que está em Tarefas (situação, datas, responsável) sobre uma cópia do projeto publicado
+  const gid=(p,k)=>("pjg_"+p.id+"_"+k).replace(/[^A-Za-z0-9_.@+-]/g,"_").slice(0,100);
+  // etapas (projeto) ou canais (campanha), cada um com as suas tarefas/ações num formato único
+  function grupos(p){
+    if(p.tipo==="projeto"){const E=etapas(p);return E.map((e,i)=>({k:e.id,tit:e.nome||`Etapa ${i+1}`,onde:`Etapa ${i+1} de ${E.length}`,ini:e.inicio||"",fim:e.fim||"",ent:e.entregavel||"",
+      itens:(e.tarefas||[]).map(t=>({t,tit:t.titulo,ini:t.inicio,ent:t.entrega,set:(i,f)=>{if(i!=null)t.inicio=i;t.entrega=f;}}))}));}
+    return canaisOn(p).map(c=>({k:c.k,tit:c.n,onde:c.n,ini:p.inicio||"",fim:p.fim||"",ent:"",
+      itens:(canal(p,c.k).acoes||[]).map(t=>({t,tit:t.nome,ini:t.data,ent:t.data,set:(i,f)=>{t.data=f||i||t.data;}}))}));}
+  const itensT=p=>grupos(p).flatMap(g=>g.itens.map(x=>Object.assign({onde:g.tit},x)));
+  // aplica o que está em Tarefas (subtarefa feita, data, responsável) sobre uma cópia do projeto publicado
   function comTarefas(p){const c=clone(p);if(c.status==="rascunho")return c;
-    itensT(c).forEach(x=>{const d=tdocs[tid(c,x.t)];if(!d)return;x.t.status=ST_DE(d.fase);if((d.responsaveis||[])[0])x.t.resp=d.responsaveis[0];x.set(d.inicio||"",d.entrega||"");});
+    grupos(c).forEach(g=>{const d=tdocs[gid(c,g.k)],S={};((d&&d.subtarefas)||[]).forEach(s=>S[s.id]=s);
+      g.itens.forEach(x=>{const s=S[x.t.id];
+        if(s){x.t.status=s.feito?"feito":(x.t.status==="feito"?"afazer":x.t.status);if(s.resp)x.t.resp=s.resp;if(s.data)x.set(null,s.data);return;}
+        const o=tdocs[tid(c,x.t)];if(!o)return;   // card antigo (um por tarefa)
+        x.t.status=ST_DE(o.fase);if((o.responsaveis||[])[0])x.t.resp=o.responsaveis[0];x.set(o.inicio||"",o.entrega||"");});});
     return c;}
+  const subDe=x=>({id:x.t.id,texto:String(x.tit||"").trim().slice(0,200),resp:x.t.resp||"",data:x.ent||"",feito:x.t.status==="feito"});
+  const faseDe=V=>V.length&&V.every(x=>x.t.status==="feito")?"realizado":V.some(x=>x.t.status==="feito"||x.t.status==="andamento")?"em_andamento":"a_fazer";
+  const descDe=(p,g,V)=>[p.tipo==="projeto"?(p.objetivo?"Objetivo do projeto: "+p.objetivo:""):(p.mensagem?"Mensagem da campanha: "+p.mensagem:""),
+    g.ent?"Entregável da etapa: "+g.ent:"",...V.filter(x=>String(x.t.detalhes||"").trim()).map(x=>`• ${x.tit}: ${String(x.t.detalhes).trim()}`)].filter(Boolean).join("\n\n").slice(0,4000);
   // mudanças de data feitas em Tarefas, com o motivo (aparecem no histórico do projeto)
   function motivos(p){return Object.entries(tdocs).filter(([,d])=>d.projeto&&d.projeto.id===p.id).flatMap(([,d])=>(d.historico||[]).filter(h=>h.motivo)
     .map(h=>({em:h.em,por:h.por,txt:`${curto(d.titulo)}: entrega ${fd(h.de)} → ${fd(h.para)} · motivo: ${h.motivo}`})));}
+  // grava um card por etapa/canal. Só envia o que mudou NESTA edição (comparado com "base"), para não desfazer
+  // o que a equipe marcou em Tarefas enquanto o projeto estava aberto. Subtarefas criadas direto em Tarefas ficam.
   async function sincronizar(p,base){if(!colT||p.status==="rascunho")return 0;
-    const bmap={};if(base)itensT(base).forEach(x=>bmap[x.t.id]=x);
+    const gb={};if(base)grupos(base).forEach(g=>gb[g.k]=g);
+    const ok=x=>vale(x.t)&&x.t.resp, igual=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
     const vivos=new Set(),agora=new Date().toISOString(),hi=o=>Object.assign({id:uid(),por:me.email,em:agora},o);let n=0;
-    for(const x of itensT(p)){if(!vale(x.t)||!x.t.resp)continue;const id=tid(p,x.t);vivos.add(id);
-      const projeto={id:p.id,nome:p.nome||"",tipo:p.tipo,onde:x.onde},d=tdocs[id];
-      if(!d){await colT.doc(id).set({titulo:x.tit||"",fase:FASE_DE[x.t.status]||"a_fazer",prioridade:"importante",inicio:x.ini||"",entrega:x.ent||"",responsaveis:[x.t.resp],
-        descricao:"",briefing:"",subtarefas:[],comentarios:[],projeto,criadoPor:me.email,historico:[hi({tipo:"criada"})]});n++;continue;}
-      const b=bmap[x.t.id],up={};
-      if(!b||b.tit!==x.tit)up.titulo=x.tit||"";
-      if(!b||b.t.resp!==x.t.resp)up.responsaveis=[x.t.resp];
-      if(!b||b.t.status!==x.t.status)up.fase=FASE_DE[x.t.status]||d.fase;
-      if(!b||(b.ini||"")!==(x.ini||""))up.inicio=x.ini||"";
-      if(!b||(b.ent||"")!==(x.ent||"")){up.entrega=x.ent||"";if((d.entrega||"")!==up.entrega)up.historico=(d.historico||[]).concat([hi({tipo:"entrega",de:d.entrega||"",para:up.entrega})]);}
-      if(JSON.stringify(d.projeto||{})!==JSON.stringify(projeto))up.projeto=projeto;
+    for(const g of grupos(p)){const V=g.itens.filter(ok);if(!V.length)continue;const id=gid(p,g.k);vivos.add(id);
+      const projeto={id:p.id,nome:p.nome||"",tipo:p.tipo,onde:g.onde,grupo:g.k,n:V.length},d=tdocs[id];
+      const resp=[...new Set(V.map(x=>x.t.resp))],subs=V.map(subDe),fase=faseDe(V),desc=descDe(p,g,V);
+      const ini=g.ini||V.map(x=>x.ini).filter(Boolean).sort()[0]||"",ent=g.fim||V.map(x=>x.ent).filter(Boolean).sort().pop()||"";
+      if(!d){await colT.doc(id).set({titulo:g.tit,fase,prioridade:"importante",inicio:ini,entrega:ent,responsaveis:resp,descricao:desc,briefing:"",
+        subtarefas:subs,comentarios:[],projeto,criadoPor:me.email,historico:[hi({tipo:"criada"})]});n++;continue;}
+      const b=gb[g.k],bV=b?b.itens.filter(ok):[],BS={},DS={},up={};bV.forEach(x=>BS[x.t.id]=subDe(x));(d.subtarefas||[]).forEach(s=>DS[s.id]=s);
+      const ids=new Set(subs.map(s=>s.id));
+      const subsM=subs.map(s=>{const o=DS[s.id],bs=BS[s.id];if(!o||!bs)return s;const r=Object.assign({},o);["texto","resp","data","feito"].forEach(k=>{if(bs[k]!==s[k])r[k]=s[k];});return r;})
+        .concat((d.subtarefas||[]).filter(s=>!ids.has(s.id)&&!BS[s.id]));   // criadas direto em Tarefas
+      if(!igual(d.subtarefas||[],subsM))up.subtarefas=subsM;
+      if(d.titulo!==g.tit)up.titulo=g.tit;
+      const respM=[...new Set(subsM.map(s=>s.resp).filter(Boolean))];if(!igual(d.responsaveis||[],respM))up.responsaveis=respM;
+      if(!b||faseDe(bV)!==fase)up.fase=fase;
+      const bIni=b?(b.ini||bV.map(x=>x.ini).filter(Boolean).sort()[0]||""):null,bEnt=b?(b.fim||bV.map(x=>x.ent).filter(Boolean).sort().pop()||""):null;
+      if(bIni!==ini&&(d.inicio||"")!==ini)up.inicio=ini;
+      if(bEnt!==ent&&(d.entrega||"")!==ent){up.entrega=ent;up.historico=(d.historico||[]).concat([hi({tipo:"entrega",de:d.entrega||"",para:ent})]);}
+      if((!b||descDe(base,b,bV)!==desc)&&(d.descricao||"")!==desc)up.descricao=desc;
+      if(!igual(d.projeto||{},projeto))up.projeto=projeto;
       if(Object.keys(up).length){await colT.doc(id).update(up);n++;}}
+    // cards que não existem mais (etapa sem tarefas, canal desligado) e os cards antigos de uma tarefa só
     for(const [id,d] of Object.entries(tdocs))if(d.projeto&&d.projeto.id===p.id&&!vivos.has(id)){await colT.doc(id).delete();n++;}
     return n;}
 
   /* ---------- cálculos ---------- */
   const vale=t=>t.status!=="cancelado", feita=t=>t.status==="feito";
+  const TIT_MAX=60;   // título da tarefa/ação: curto, o resto vai em "Detalhes"
   const etapas=p=>p.etapas||[];
   const canaisOn=p=>CANAIS.filter(c=>((p.canais||{})[c.k]||{}).ativo);
   const canal=(p,k)=>((p.canais||{})[k])||{};
@@ -315,7 +345,7 @@ h1 span{color:var(--accent)}
         if(!e.inicio||!e.fim)bq(n,`${nm}: informe início e fim`);else if(e.fim<e.inicio)bq(n,`${nm}: o fim (${fdL(e.fim)}) está antes do início (${fdL(e.inicio)}). Confira o ano`);
         else if(p.inicio&&p.fim&&(e.inicio<p.inicio||e.fim>p.fim))av(n,`${nm}: fora do período do projeto`);
         const T=(e.tarefas||[]).filter(vale);if(!T.length)bq(n,`${nm}: crie pelo menos uma tarefa`);
-        T.forEach(t=>{const tn=curto(t.titulo)||"Tarefa sem nome";if(!(t.titulo||"").trim())bq(n,`${nm}: tarefa sem nome`);
+        T.forEach(t=>{const tn=curto(t.titulo)||"Tarefa sem nome";if(!(t.titulo||"").trim())bq(n,`${nm}: tarefa sem nome`);if((t.titulo||"").length>TIT_MAX)av(n,`${tn}: título longo, passe o resto para Detalhes`);
           if(!t.resp)bq(n,`${tn}: escolha o responsável`);if(!t.entrega)bq(n,`${tn}: informe a entrega`);
           else if(t.inicio&&t.entrega<t.inicio)bq(n,`${tn}: a entrega (${fdL(t.entrega)}) está antes do início (${fdL(t.inicio)}). Confira o ano`);
           else if(e.inicio&&e.fim&&(t.entrega<e.inicio||t.entrega>e.fim))av(n,`${tn}: entrega fora do período da etapa`);});});}
@@ -327,7 +357,7 @@ h1 span{color:var(--accent)}
         if(!d.papel)av(n,`${c.n}: escolha o papel no funil`);
         if(d.inicio&&d.fim&&d.fim<d.inicio)bq(n,`${c.n}: o fim está antes do início`);
         const A=(d.acoes||[]).filter(vale);if(!A.length)bq(n,`${c.n}: crie pelo menos uma ação`);
-        A.forEach(a=>{const an=curto(a.nome)||"Ação sem nome";if(!(a.nome||"").trim())bq(n,`${c.n}: ação sem nome`);
+        A.forEach(a=>{const an=curto(a.nome)||"Ação sem nome";if(!(a.nome||"").trim())bq(n,`${c.n}: ação sem nome`);if((a.nome||"").length>TIT_MAX)av(n,`${an}: título longo, passe o resto para Detalhes`);
           if(!a.resp)bq(n,`${an}: escolha o responsável`);if(!a.data)bq(n,`${an}: informe a data`);});});}
     return L;}
   function curto(t){t=String(t||"").trim();return t.length>45?t.slice(0,44)+"…":t;}
@@ -539,9 +569,15 @@ h1 span{color:var(--accent)}
   function linhaTarefa(lista,t,campanha){
     const x=E.ro?null:el("button",{type:"button",class:"x","aria-label":"Remover",title:"Remover",onclick:()=>{const i=lista.indexOf(t);if(i>=0)lista.splice(i,1);mudou();centro();}},"×");
     const lb=(r,c)=>el("label",null,r,c);
-    if(campanha)return el("div",{class:"tk ac"},txaAuto(t,"nome",{maxlength:"300",placeholder:"Descreva a ação","aria-label":"Ação"}),x||el("span"),
+    // título curto (vira a subtarefa no card da etapa/canal em Tarefas) + detalhes (vão para a descrição do card)
+    const k=campanha?"nome":"titulo",cont=el("span",{class:"tk-c"});
+    const conta=()=>{const n=String(t[k]||"").length;cont.textContent=`${n}/${TIT_MAX}`;cont.classList.toggle("over",n>TIT_MAX);};
+    const tit=txaAuto(t,k,{maxlength:"300",placeholder:campanha?"Ação em poucas palavras":"Tarefa em poucas palavras","aria-label":campanha?"Ação":"Tarefa"});
+    tit.addEventListener("input",conta);conta();
+    const det=el("div",{class:"tk-d"},txa(t,"detalhes",{maxlength:"1500",rows:"2",placeholder:"Detalhes (opcional): como fazer, critérios, links. Vão para a descrição do card em Tarefas.","aria-label":"Detalhes"}));
+    if(campanha)return el("div",{class:"tk ac"},tit,x||el("span"),cont,det,
       el("div",{class:"mt"},lb("Responsável",sel(t,"resp",respOpts())),lb("Data",inp(t,"data",null,"date")),lb("Situação",sel(t,"status",TST.map(s=>[s.k,s.n])))));
-    return el("div",{class:"tk"},txaAuto(t,"titulo",{maxlength:"300",placeholder:"Descreva a tarefa","aria-label":"Tarefa"}),x||el("span"),
+    return el("div",{class:"tk"},tit,x||el("span"),cont,det,
       el("div",{class:"mt"},lb("Responsável",sel(t,"resp",respOpts())),lb("Início",inp(t,"inicio",null,"date")),lb("Entrega",inp(t,"entrega",null,"date")),lb("Situação",sel(t,"status",TST.map(s=>[s.k,s.n])))));}
   function listaTarefas(lista,campanha,novo){
     const box=el("div",{class:"tks"});
@@ -617,7 +653,7 @@ h1 span{color:var(--accent)}
     E.novo=false;E.base=JSON.stringify(p);topo();arvore();lado();rodape();toast((evento||"Salvo")+(nt?` · ${nt} tarefa${nt>1?"s":""} atualizada${nt>1?"s":""} em Tarefas`:""));return true;}
   async function publicar(){const B=bloqueios(E.p);
     if(B.length){irPara(B[0].n);toast(`Falta${B.length>1?"m":""} ${B.length} item${B.length>1?"s":""} para publicar. Veja “Antes de publicar”.`);return;}
-    if(!confirm("Publicar? A equipe toda passa a ver "+(E.p.tipo==="projeto"?"este projeto":"esta campanha")+", e cada "+(E.p.tipo==="projeto"?"tarefa":"ação")+" entra na página Tarefas, no topo da fila do responsável."))return;
+    if(!confirm("Publicar? A equipe toda passa a ver "+(E.p.tipo==="projeto"?"este projeto":"esta campanha")+", e cada "+(E.p.tipo==="projeto"?"etapa":"canal")+" vira um card na página Tarefas, com as "+(E.p.tipo==="projeto"?"tarefas":"ações")+" como subtarefas, no topo da fila dos responsáveis."))return;
     if(await salvar("publicado","Publicado"))fecharEd(true);}
   async function excluir(){if(!confirm(`Excluir “${E.p.nome||"sem nome"}”? As tarefas dele também saem da página Tarefas. Não dá para desfazer.`))return;
     try{await colP.doc(E.p.id).delete();for(const [id,d] of Object.entries(tdocs))if(d.projeto&&d.projeto.id===E.p.id)await colT.doc(id).delete();toast("Excluído");fecharEd(true);}catch(e){toast((e&&e.message)||"Não foi possível excluir.");}}
