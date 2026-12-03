@@ -251,16 +251,16 @@ tbody tr:last-child td{border-bottom:0}
 <script src="assets/js/marca.js" charset="utf-8"></script>
 <script src="assets/js/store.js" charset="utf-8"></script>
 <script src="assets/js/auth.js?v=20261202d" charset="utf-8"></script>
-<script src="assets/js/layout.js?v=20261202d" charset="utf-8"></script>
-<script src="assets/js/custos.js" charset="utf-8"></script>
-<script src="assets/js/relatorio.js" charset="utf-8"></script>
+<script src="assets/js/layout.js?v=20261202f" charset="utf-8"></script>
+<script src="assets/js/custos.js?v=20261202f" charset="utf-8"></script>
+<script src="assets/js/relatorio.js?v=20261202f" charset="utf-8"></script>
 <script src="assets/js/anexos.js" charset="utf-8"></script>
 <script>
 (function(){
   const EMP=[{k:"lopes",n:"Distribuidora Lopes"},{k:"a2j",n:"A2J"},{k:"grupo",n:"Grupo Lopes"}];
   const CENTROS_PADRAO=["Locação do espaço","Alimentação / buffet","Estrutura e montagem","Som, luz e atrações","Material gráfico / comunicação","Brindes","Transporte e hospedagem","Equipe / staff","Outros"];
   // checklist padrão: dias em relação à data do evento (negativo = antes)
-  const TPL=[["Definir data, local e público do evento",-45],["Aprovar verba projetada",-40],["Pedir orçamentos de fornecedores",-35],["Fechar local / espaço",-30],["Fechar buffet / alimentação",-25],["Enviar convites",-21],["Criar artes e divulgação (redes, e-mail, WhatsApp)",-20],["Contratar som, luz e atrações",-18],["Pedir material gráfico e brindes",-14],["Confirmar presenças",-7],["Confirmar fornecedores e horários",-3],["Montagem e checagem do espaço",-1],["Fotos e registro do evento",0],["Conferir notas fiscais e pagar fornecedores",5],["Relatório final e resultados do evento",7]];
+  const TPL=[["Definir data, local e público do evento",-45],["Aprovar verba prevista",-40],["Pedir orçamentos de fornecedores",-35],["Fechar local / espaço",-30],["Fechar buffet / alimentação",-25],["Enviar convites",-21],["Criar artes e divulgação (redes, e-mail, WhatsApp)",-20],["Contratar som, luz e atrações",-18],["Pedir material gráfico e brindes",-14],["Confirmar presenças",-7],["Confirmar fornecedores e horários",-3],["Montagem e checagem do espaço",-1],["Fotos e registro do evento",0],["Conferir notas fiscais e pagar fornecedores",5],["Relatório final e resultados do evento",7]];
   const $=id=>document.getElementById(id);
   const pad=n=>String(n).padStart(2,"0");
   const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -344,9 +344,9 @@ tbody tr:last-child td{border-bottom:0}
     if(over.length)s.append(el("span",{class:"pill bad"},`${over.length} evento${over.length===1?"":"s"} acima da verba`));
     if(pend.length)s.append(el("span",{class:"pill warn"},`${pend.length} aditivo${pend.length===1?"":"s"} aguardando aprovação`));
     const l=$("alerts");l.textContent="";
-    if(!all.length&&!over.length&&!pend.length){l.append(el("p",{class:"hint",style:"margin:0"},events.length?"Nenhuma tarefa atrasada ou vencendo nos próximos 7 dias.":"Cadastre um evento para acompanhar os prazos das demandas."));return;}
+    if(!all.length&&!over.length&&!pend.length){l.append(el("p",{class:"hint",style:"margin:0"},events.length?"Nenhuma tarefa atrasada ou vencendo nos próximos 7 dias.":"Cadastre um evento para acompanhar os prazos das tarefas."));return;}
     over.forEach(e=>{const g=totCustos(e),cp=totComp(e),v=totVerba(e),byG=g>v;l.append(el("button",{type:"button",class:"al bad",onclick:()=>{sub=byG?"custos":"contratos";select(e.id,"custos");}},el("span",{class:"tg"},byG?"Verba estourada":"Contratos acima da verba"),
-      el("span",{class:"tx"},el("b",null,e.nome),el("small",null,byG?`Gasto ${brl(g)} de ${brl(v)} projetados`:`Contratos + aditivos ${brl(cp)} de ${brl(v)} projetados`)),el("span",{class:"dt"},"+"+brl(Math.max(g,cp)-v))));});
+      el("span",{class:"tx"},el("b",null,e.nome),el("small",null,byG?`Investido ${brl(g)} de ${brl(v)} previstos`:`Contratos + aditivos ${brl(cp)} de ${brl(v)} previstos`)),el("span",{class:"dt"},"+"+brl(Math.max(g,cp)-v))));});
     pend.slice(0,alAll?pend.length:3).forEach(x=>l.append(el("button",{type:"button",class:"al warn",onclick:()=>{sub="contratos";select(x.e.id,"custos");}},el("span",{class:"tg"},"Aditivo pendente"),
       el("span",{class:"tx"},el("b",null,`${x.c.fornecedor} · ${x.a.desc||"aditivo"}`),el("small",null,`${x.e.nome} · aguardando aprovação`)),el("span",{class:"dt"},(x.a.tipo==="reducao"?"−":"+")+brl(x.a.valor)))));
     const LIM=alAll?all.length:5;all.slice(0,LIM).forEach(a=>l.append(el("button",{type:"button",class:"al "+(a.s.d<=0?"bad":a.s.d<=3?"warn":"info"),onclick:()=>select(a.e.id,"check")},
@@ -358,7 +358,7 @@ tbody tr:last-child td{border-bottom:0}
   function renderEvs(){const box=$("evs");box.textContent="";
     let L=events.slice().sort((a,b)=>(a.inicio||"9999").localeCompare(b.inicio||"9999"));
     if(evF==="prox")L=L.filter(e=>!isPast(e));else if(evF==="pass")L=L.filter(isPast).reverse();
-    if(!L.length){box.append(el("div",{class:"empty",style:"grid-column:1/-1"},el("strong",null,events.length?"Nenhum evento neste filtro":"Nenhum evento cadastrado"),events.length?"Troque o filtro acima para ver os outros eventos.":"Clique em “+ Novo evento” para começar."));return;}
+    if(!L.length){box.append(el("div",{class:"empty",style:"grid-column:1/-1"},el("strong",null,!events.length?"Nenhum evento cadastrado":evF==="prox"?"Nenhum evento pela frente":"Nenhum evento realizado ainda"),!events.length?"Clique em “+ Novo evento” para começar.":evF==="prox"?"Os eventos que já aconteceram estão em “Realizados”.":"Os próximos eventos estão em “Próximos”."));return;}
     L.forEach(e=>{const ck=e.checklist||[],done=ck.filter(i=>i.feito).length,v=totVerba(e),g=totCustos(e),p=v?g/v*100:0,AL=alertsOf(e),al=AL.filter(a=>a.s.d<0).length,hj=AL.filter(a=>a.s.d===0).length;
       let cd="";if(e.inicio){const d=diff(e.inicio,hoje());cd=isPast(e)?"Realizado":d>0?`faltam ${d} dia${d===1?"":"s"}`:d===0?"é hoje":"em andamento";}
       box.append(el("button",{type:"button",class:"ev","aria-pressed":String(e.id===selId),onclick:()=>select(e.id)},
@@ -366,7 +366,7 @@ tbody tr:last-child td{border-bottom:0}
         el("div",{class:"r"},el("span",null,fd(e.inicio)+(e.local?" · "+e.local:"")),el("span",{class:"cd"},cd)),
         el("div",{class:"r"},el("span",null,`Checklist ${done}/${ck.length}`),el("span",{style:"display:flex;gap:4px"},al?el("span",{class:"pill bad",style:"padding:1px 8px;font-size:11.5px"},`${al} atrasada${al===1?"":"s"}`):null,hj?el("span",{class:"pill warn",style:"padding:1px 8px;font-size:11.5px"},`${hj} hoje`):null)),
         el("div",{class:"mini",title:"Checklist concluído"},el("i",{style:`width:${ck.length?done/ck.length*100:0}%`})),
-        el("div",{class:"r"},el("span",null,v?`Verba usada ${pct(p)}`:"Sem verba projetada"),el("span",{class:"mono"},brl(g))),
+        el("div",{class:"r"},el("span",null,v?`Verba usada ${pct(p)}`:"Sem verba prevista"),el("span",{class:"mono"},brl(g))),
         el("div",{class:"mini",title:"Verba usada"},el("i",{style:`width:${Math.min(100,p)}%;--c:var(${p>100?"--bad":p>85?"--warn":"--info"})`}))));});}
 
   function select(id,t){selId=id;if(t)tab=t;try{localStorage.setItem("eventos-sel",id);}catch(_){}pending=false;if(document.activeElement)document.activeElement.blur();render();
@@ -392,20 +392,20 @@ tbody tr:last-child td{border-bottom:0}
     const ct=totContr(e),ad=totAdit(e),cp=ct+ad,pc=v?cp/v*100:0,adp=totAdit(e,"pendente");
     const card=el("section",{class:"card"},el("div",{class:"ch"},el("h2",null,"Painel da verba"),el("span",{class:"hint"},`${(e.custos||[]).length} nota${(e.custos||[]).length===1?"":"s"} lançada${(e.custos||[]).length===1?"":"s"}`)),
       el("div",{class:"kpis"},
-        el("div",{class:"kpi"},el("small",null,"Verba projetada"),el("b",null,brl(v)),el("span",null,`${(e.verba||[]).length} linha${(e.verba||[]).length===1?"":"s"}`)),
+        el("div",{class:"kpi"},el("small",null,"Verba prevista"),el("b",null,brl(v)),el("span",null,`${(e.verba||[]).length} linha${(e.verba||[]).length===1?"":"s"}`)),
         el("div",{class:"kpi"+(v&&cp>v?" bad":"")},el("small",null,"Comprometido em contratos"),el("b",null,brl(cp)),el("span",null,(e.contratos||[]).length?`${brl(ct)} + ${brl(ad)} em aditivos`+(adp?` · ${brl(adp)} pendente`:""):"Nenhum contrato cadastrado")),
-        el("div",{class:"kpi"},el("small",null,"Já gasto (NFs aprovadas)"),el("b",null,brl(g)),el("span",null,(v?pct(p)+" da verba":"—")+(totPendNF(e)?` · ${brl(totPendNF(e))} aguardando aprovação`:""))),
+        el("div",{class:"kpi"},el("small",null,"Já investido (NFs aprovadas)"),el("b",null,brl(g)),el("span",null,(v?pct(p)+" da verba":"—")+(totPendNF(e)?` · ${brl(totPendNF(e))} aguardando aprovação`:""))),
         el("div",{class:"kpi "+(s<0?"bad":"ok")},el("small",null,s<0?"Acima da verba":"Saldo disponível"),el("b",null,brl(Math.abs(s))),el("span",null,v?pct(Math.abs(100-p))+(s<0?" acima":" restante"):"—")),
         ),
       el("div",{class:"meter",role:"img","aria-label":`${pct(p)} da verba gasta, ${pct(pc)} comprometida em contratos`},el("i",{class:"cm",style:`width:${Math.min(100,pc)}%;--c2:var(${pc>100?"--bad":"--info"})`}),el("i",{style:`width:${Math.min(100,p)}%;--c:var(${c})`})),
-      el("div",{class:"meterl"},el("span",null,"Gasto ",el("b",null,pct(p)),cp?el("span",null," · Comprometido ",el("b",null,pct(pc))):null),el("span",null,v?(s<0?el("span",{class:"over"},"Verba estourada em "+brl(-s)):el("span",null,"Restam ",el("b",null,brl(s)))):"Cadastre a verba projetada na aba Verba e custos")));
+      el("div",{class:"meterl"},el("span",null,"Investido ",el("b",null,pct(p)),cp?el("span",null," · Comprometido ",el("b",null,pct(pc))):null),el("span",null,v?(s<0?el("span",{class:"over"},"Verba estourada em "+brl(-s)):el("span",null,"Restam ",el("b",null,brl(s)))):"Cadastre a verba prevista na aba Verba e custos")));
     const eco=(e.orcamentos||[]).reduce((t,it)=>{const st=quoteStats(it);return t+(st&&st.n>1?st.eco:0);},0);
     if(eco)card.append(el("p",{class:"hint",style:"margin:8px 0 0"},"Economia nos orçamentos (mais barato × mais caro): ",el("b",{class:"mono"},brl(eco))));
     if(full){const cc=byCentro(e);if(cc.length){const box=el("div",{class:"ccs"});
       cc.forEach(x=>{const pp=x.proj?x.gasto/x.proj*100:(x.gasto?101:0);box.append(el("div",{class:"cc"},el("span",{class:"nm",title:x.nome},x.nome),
         el("div",{class:"mini",style:"height:9px"},el("i",{style:`width:${Math.min(100,pp)}%;--c:var(${pp>100?"--bad":pp>85?"--warn":"--info"})`})),
         el("span",{class:"v"+(Math.max(x.gasto,x.comp)>x.proj?" bad":""),title:x.comp?`Comprometido em contratos: ${brl(x.comp)}`:""},`${brl(x.gasto)} / ${brl(x.proj)}`+(x.comp?` · contr. ${brl(x.comp)}`:""))));});
-      card.append(el("h3",{style:"font-size:13.5px;margin:18px 0 0"},"Por centro de custo · gasto / projetado"),box);}}
+      card.append(el("h3",{style:"font-size:13.5px;margin:18px 0 0"},"Por centro de custo · investido / previsto"),box);}}
     return card;}
 
   function tGeral(e,body){body.append(budgetPanel(e,true));
@@ -414,7 +414,7 @@ tbody tr:last-child td{border-bottom:0}
       el("div",{class:"prog"},el("span",null,`${done} de ${ck.length} concluídas`),el("div",{class:"mini"},el("i",{style:`width:${ck.length?done/ck.length*100:0}%`})),el("b",{class:"mono"},ck.length?pct(done/ck.length*100):"0%")));
     const pend=ck.filter(i=>!i.feito).sort((a,b)=>(a.prazo||"9999").localeCompare(b.prazo||"9999")).slice(0,6);
     const lst=el("div",{class:"cl",style:"margin-top:8px"});pend.forEach(i=>lst.append(ckRow(e,i)));
-    c1.append(pend.length?lst:el("p",{class:"hint"},ck.length?"Tudo concluído.":"Nenhuma demanda no checklist ainda."));
+    c1.append(pend.length?lst:el("p",{class:"hint"},ck.length?"Tudo concluído.":"Nenhuma tarefa no checklist ainda."));
     const c2=el("section",{class:"card"},el("div",{class:"ch"},el("h2",null,"Orçamentos"),el("button",{class:"btn",type:"button",onclick:()=>{tab="orc";renderEv();}},"Abrir orçamentos")));
     const its=e.orcamentos||[];
     if(!its.length)c2.append(el("p",{class:"hint"},"Nenhum item em cotação."));
@@ -427,17 +427,17 @@ tbody tr:last-child td{border-bottom:0}
   // CHECKLIST
   function ckRow(e,i){const s=isPast(e)&&!i.feito?{c:"",t:"Não feito"}:dueState(i);
     return el("div",{class:"ci"+(i.feito?" done":"")},
-      el("input",{type:"checkbox",checked:i.feito?true:null,"aria-label":"Concluída: "+i.texto,onchange:ev=>{const v=ev.target.checked;mutate("checklist",a=>{const x=a.find(y=>y.id===i.id);if(x){x.feito=v;x.feitoEm=v?new Date().toISOString():"";x.feitoPor=v?me.email:"";}},v?"Demanda concluída":"Demanda reaberta");}}),
+      el("input",{type:"checkbox",checked:i.feito?true:null,"aria-label":"Concluída: "+i.texto,onchange:ev=>{const v=ev.target.checked;mutate("checklist",a=>{const x=a.find(y=>y.id===i.id);if(x){x.feito=v;x.feitoEm=v?new Date().toISOString():"";x.feitoPor=v?me.email:"";}},v?"Tarefa concluída":"Tarefa reaberta");}}),
       el("span",{class:"tx"},i.texto),
       el("span",{class:"due "+s.c,title:i.prazo?"Prazo "+fd(i.prazo):""},i.feito?"Feito "+(i.feitoEm?fds(i.feitoEm.slice(0,10)):""):s.t),
       el("span",{class:"who2",title:i.resp?userName(i.resp):""},i.resp?userName(i.resp):"—"),
-      el("button",{type:"button",class:"del","aria-label":"Excluir demanda",title:"Excluir demanda",onclick:()=>mutate("checklist",a=>{const k=a.findIndex(y=>y.id===i.id);if(k>=0)a.splice(k,1);},"Demanda excluída")},"×"));}
+      el("button",{type:"button",class:"del","aria-label":"Excluir tarefa",title:"Excluir tarefa",onclick:()=>mutate("checklist",a=>{const k=a.findIndex(y=>y.id===i.id);if(k>=0)a.splice(k,1);},"Tarefa excluída")},"×"));}
   let ckShow="pend";
   function tCheck(e,body){const ck=e.checklist||[],done=ck.filter(i=>i.feito).length;
     const respSel=()=>{const s=el("select",{id:"nResp"},el("option",{value:""},"Sem responsável"),...users.map(u=>el("option",{value:u.email},u.nome||u.email)));s.value=me.email;return s;};
-    const f=el("form",{class:"addrow",novalidate:true,onsubmit:ev=>{ev.preventDefault();const t=$("nTxt").value.trim();if(!t){$("nTxt").focus();return toast("Escreva a demanda.");}
-      const it={id:uid(),texto:t,prazo:$("nPrazo").value,resp:$("nResp").value,feito:false};mutate("checklist",a=>a.push(it),"Demanda adicionada");$("nTxt").value="";$("nTxt").focus();}},
-      el("div",{class:"grow"},el("label",{class:"lab",for:"nTxt"},"Nova demanda"),el("input",{type:"text",id:"nTxt",maxlength:"200",placeholder:"Ex.: Confirmar buffet"})),
+    const f=el("form",{class:"addrow",novalidate:true,onsubmit:ev=>{ev.preventDefault();const t=$("nTxt").value.trim();if(!t){$("nTxt").focus();return toast("Escreva a tarefa.");}
+      const it={id:uid(),texto:t,prazo:$("nPrazo").value,resp:$("nResp").value,feito:false};mutate("checklist",a=>a.push(it),"Tarefa adicionada");$("nTxt").value="";$("nTxt").focus();}},
+      el("div",{class:"grow"},el("label",{class:"lab",for:"nTxt"},"Nova tarefa"),el("input",{type:"text",id:"nTxt",maxlength:"200",placeholder:"Ex.: Confirmar buffet"})),
       el("div",null,el("label",{class:"lab",for:"nPrazo"},"Prazo"),el("input",{type:"date",id:"nPrazo"})),
       el("div",null,el("label",{class:"lab",for:"nResp"},"Responsável"),respSel()),
       el("button",{class:"btn primary",type:"submit"},"Adicionar"));
@@ -446,7 +446,7 @@ tbody tr:last-child td{border-bottom:0}
       el("div",{class:"prog",style:"margin-bottom:12px"},el("span",null,`${done} de ${ck.length} concluídas`),el("div",{class:"mini"},el("i",{style:`width:${ck.length?done/ck.length*100:0}%`})),el("b",{class:"mono"},ck.length?pct(done/ck.length*100):"0%")),f);
     const L=ck.filter(i=>ckShow==="all"||!i.feito).sort((a,b)=>(a.feito-b.feito)||(a.prazo||"9999").localeCompare(b.prazo||"9999"));
     const lst=el("div",{class:"cl",style:"margin-top:12px"});L.forEach(i=>lst.append(ckRow(e,i)));
-    if(L.length)card.append(lst);else card.append(el("p",{class:"hint",style:"margin:14px 0 0"},ck.length?"Todas as demandas foram concluídas. Veja em “Todas”.":"Nenhuma demanda ainda."));
+    if(L.length)card.append(lst);else card.append(el("p",{class:"hint",style:"margin:14px 0 0"},ck.length?"Todas as tarefas foram concluídas. Veja em “Todas”.":"Nenhuma tarefa ainda."));
     if(!ck.length&&e.inicio)card.append(el("div",{style:"margin-top:12px"},el("button",{class:"btn",type:"button",onclick:()=>mutate("checklist",a=>tplItems(e.inicio).forEach(x=>a.push(x)),"Checklist padrão adicionado")},"Usar checklist padrão de eventos")));
     body.append(card);}
   // prazos que já passaram (evento cadastrado em cima da hora) ficam para hoje
@@ -510,24 +510,24 @@ tbody tr:last-child td{border-bottom:0}
   // VERBA E CUSTOS
   let ccFilter="";
   function tCustos(e,body){body.append(budgetPanel(e,true));
-    const st=el("div",{class:"subtabs",role:"tablist"},...[["verba","Verba projetada"],["contratos","Contratos e aditivos"],["custos","Custos (notas fiscais)"]].map(([k,n])=>el("button",{type:"button",role:"tab","aria-selected":String(sub===k),onclick:()=>{sub=k;renderEv();}},n)));
+    const st=el("div",{class:"subtabs",role:"tablist"},...[["verba","Verba prevista"],["contratos","Contratos e aditivos"],["custos","Custos (notas fiscais)"]].map(([k,n])=>el("button",{type:"button",role:"tab","aria-selected":String(sub===k),onclick:()=>{sub=k;renderEv();}},n)));
     body.append(st);
     if(sub==="contratos"){tContratos(e,body);return;}
     if(sub==="verba"){const L=e.verba||[];
       const f=el("form",{class:"frm v",novalidate:true,onsubmit:ev=>{ev.preventDefault();const c=$("vCentro").value.trim(),val=parseBR($("vValor").value);
-        if(!c){$("vCentro").focus();return toast("Informe o centro de custo.");}if(!(val>0)){$("vValor").focus();return toast("Informe o valor projetado.");}
+        if(!c){$("vCentro").focus();return toast("Informe o centro de custo.");}if(!(val>0)){$("vValor").focus();return toast("Informe o valor previsto.");}
         mutate("verba",a=>a.push({id:uid(),centro:c,desc:$("vDesc").value.trim(),valor:val}),"Verba adicionada");$("vCentro").value="";$("vDesc").value="";$("vValor").value="";$("vCentro").focus();}},
         el("div",null,el("label",{class:"lab",for:"vCentro"},"Centro de custo"),el("input",{type:"text",id:"vCentro",list:"dlCentros",maxlength:"80",placeholder:"Escolha ou escreva"})),
         el("div",null,el("label",{class:"lab",for:"vDesc"},"Descrição"),el("input",{type:"text",id:"vDesc",maxlength:"160",placeholder:"Ex.: aluguel do salão + limpeza"})),
-        el("div",null,el("label",{class:"lab",for:"vValor"},"Valor projetado (R$)"),el("input",{type:"text",id:"vValor",inputmode:"decimal",class:"money",placeholder:"0,00"})),
+        el("div",null,el("label",{class:"lab",for:"vValor"},"Valor previsto (R$)"),el("input",{type:"text",id:"vValor",inputmode:"decimal",class:"money",placeholder:"0,00"})),
         el("button",{class:"btn primary",type:"submit"},"Adicionar"));
-      const card=el("section",{class:"card"},el("div",{class:"ch"},el("h2",null,"Verba projetada"),el("span",{class:"hint"},"Quanto se planeja gastar em cada centro de custo")),f);
+      const card=el("section",{class:"card"},el("div",{class:"ch"},el("h2",null,"Verba prevista"),el("span",{class:"hint"},"Quanto se planeja gastar em cada centro de custo")),f);
       if(L.length){const gasto=c=>(e.custos||[]).filter(x=>(x.centro||"").trim().toLowerCase()===(c||"").trim().toLowerCase()).reduce((s,x)=>s+(+x.valor||0),0);
         const tb=el("tbody");L.forEach(v=>tb.append(el("tr",null,el("td",null,el("b",null,v.centro)),el("td",null,v.desc||el("span",{class:"hint"},"—")),el("td",{class:"r money"},brl(v.valor)),
           el("td",{class:"r"},el("button",{type:"button",class:"del","aria-label":"Excluir linha",onclick:()=>mutate("verba",a=>{const k=a.findIndex(x=>x.id===v.id);if(k>=0)a.splice(k,1);},"Linha excluída")},"×")))));
         void gasto;
-        card.append(el("div",{class:"tw",style:"margin-top:14px"},el("table",{class:"lt"},el("thead",null,el("tr",null,el("th",null,"Centro de custo"),el("th",null,"Descrição"),el("th",{class:"r"},"Valor projetado"),el("th",null,""))),tb,
-          el("tfoot",null,el("tr",null,el("td",{colspan:"2"},"Total projetado"),el("td",{class:"r money"},brl(totVerba(e))),el("td",null,""))))));}
+        card.append(el("div",{class:"tw",style:"margin-top:14px"},el("table",{class:"lt"},el("thead",null,el("tr",null,el("th",null,"Centro de custo"),el("th",null,"Descrição"),el("th",{class:"r"},"Valor previsto"),el("th",null,""))),tb,
+          el("tfoot",null,el("tr",null,el("td",{colspan:"2"},"Total previsto"),el("td",{class:"r money"},brl(totVerba(e))),el("td",null,""))))));}
       else card.append(el("p",{class:"hint",style:"margin:14px 0 0"},"Nenhuma linha de verba. Comece pelos centros de custo sugeridos na lista."));
       body.append(card);return;}
     // custos
@@ -632,11 +632,11 @@ tbody tr:last-child td{border-bottom:0}
       if(ch)esc.push([it.item||"Item",`${String(it.qtd||1).replace(".",",")} ${it.unidade||""}`,ch.fornecedor,brl(qTotal(it,ch)),String(qs.length),st&&st.best.q===ch?"Sim":"Não — mais barato: "+(st?st.best.q.fornecedor+" "+brl(st.best.t):"—")]);
       qs.forEach(q=>{if(q!==ch)nao.push([it.item||"Item",q.fornecedor,brl(q.unit),brl(q.frete),brl(q.desconto),brl(qTotal(it,q)),ch?brl(qTotal(it,q)-qTotal(it,ch)):"sem escolhido",q.cond||""]);});});
     const adt=[];(e.contratos||[]).forEach(c=>(c.aditivos||[]).forEach(a=>adt.push([c.fornecedor,a.desc||"",a.motivo||"",a.tipo==="reducao"?"Redução":"Acréscimo",brl(a.valor),ST[a.status||"pendente"],a.statusPor?un(a.statusPor):"—"])));
-    try{await Relatorio.gerar({titulo:"Relatório de gastos do evento",subtitulo:`${e.nome} · ${fd(e.inicio)}`,arquivo:`evento-${(e.nome||"evento").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9]+/g,"-").toLowerCase()}-${e.inicio||""}.pdf`,
+    try{await Relatorio.gerar({titulo:"Relatório de custos do evento",subtitulo:`${e.nome} · ${fd(e.inicio)}`,arquivo:`evento-${(e.nome||"evento").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9]+/g,"-").toLowerCase()}-${e.inicio||""}.pdf`,
       info:[["Evento",e.nome],["Tipo",e.tipo||"—"],["Data",fd(e.inicio)+(e.fim&&e.fim!==e.inicio?" a "+fd(e.fim):"")],["Local",e.local||"—"],["Empresa",emp||"—"],["Responsáveis",(e.responsaveis||[]).map(un).join(", ")||"—"],["Centro de custo do setor",Custos.centroNome(e.centroSetor||"eventos",setorCentros)]],
-      resumo:[["Verba projetada",brl(totVerba(e))],["Contratos + aditivos aprovados",brl(totComp(e))],["Gasto (NFs aprovadas)",brl(totCustos(e))],["NFs aguardando aprovação",brl(totPendNF(e))],["Saldo da verba",brl(totVerba(e)-totCustos(e))]],
+      resumo:[["Verba prevista",brl(totVerba(e))],["Contratos + aditivos aprovados",brl(totComp(e))],["Investido (NFs aprovadas)",brl(totCustos(e))],["NFs aguardando aprovação",brl(totPendNF(e))],["Saldo da verba",brl(totVerba(e)-totCustos(e))]],
       secoes:[
-        {titulo:"Verba projetada",colunas:[{h:"Centro de custo"},{h:"Descrição"},{h:"Valor",r:1}],linhas:(e.verba||[]).map(v=>[v.centro,v.desc||"",brl(v.valor)]),total:["Total","",brl(totVerba(e))]},
+        {titulo:"Verba prevista",colunas:[{h:"Centro de custo"},{h:"Descrição"},{h:"Valor",r:1}],linhas:(e.verba||[]).map(v=>[v.centro,v.desc||"",brl(v.valor)]),total:["Total","",brl(totVerba(e))]},
         {titulo:"Notas fiscais aprovadas",colunas:[{h:"Data"},{h:"Fornecedor"},{h:"Centro de custo"},{h:"Nº NF"},{h:"Descrição"},{h:"Valor",r:1},{h:"Aprovado por"}],linhas:nfA.map(c=>[fd(c.data),c.fornecedor,c.centro,c.nf,c.desc||"",brl(c.valor),un(c.aprovadoPor)]),total:["","","","","Total",brl(totCustos(e)),""]},
         {titulo:"Contratos",colunas:[{h:"Fornecedor"},{h:"Objeto"},{h:"Centro"},{h:"Valor original",r:1},{h:"Aditivos aprovados",r:1},{h:"Valor atualizado",r:1},{h:"Pago (NFs)",r:1}],
           linhas:(e.contratos||[]).map(c=>[c.fornecedor,c.objeto||"",c.centro||"",brl(c.valor),brl(ctAdit(c)),brl(ctAtual(c)),brl(ctPago(e,c))]),total:["Total","","",brl(totContr(e)),brl(totAdit(e)),brl(totComp(e)),""]},

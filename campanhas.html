@@ -216,7 +216,7 @@ header.top{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-con
     <div class="seg" id="fSt" role="group" aria-label="Situação">
       <button type="button" data-v="ativos" aria-pressed="true">Em aberto</button>
       <button type="button" data-v="rascunho" aria-pressed="false" id="fStR">Rascunhos</button>
-      <button type="button" data-v="publicado" aria-pressed="false">Publicados</button>
+      <button type="button" data-v="publicado" aria-pressed="false">Ativas</button>
       <button type="button" data-v="concluido" aria-pressed="false">Concluídos</button>
     </div>
   </div>
@@ -228,7 +228,7 @@ header.top{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-con
 <script src="assets/js/marca.js" charset="utf-8"></script>
 <script src="assets/js/store.js?v=20261130a" charset="utf-8"></script>
 <script src="assets/js/auth.js?v=20261202d" charset="utf-8"></script>
-<script src="assets/js/layout.js?v=20261202d" charset="utf-8"></script>
+<script src="assets/js/layout.js?v=20261202f" charset="utf-8"></script>
 <script src="assets/js/exportar.js?v=20261125a" charset="utf-8"></script>
 <script>
 (function(){
@@ -240,7 +240,7 @@ header.top{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-con
     {k:"eventos",n:"Eventos e PDV",s:"Ações presenciais"},{k:"email",n:"E-mail marketing",s:"RD Station"}];
   const PAPEIS=[{k:"atrair",n:"Atrair"},{k:"engajar",n:"Engajar"},{k:"converter",n:"Converter"},{k:"fidelizar",n:"Fidelizar"}];
   const OBJ=[{k:"vendas",n:"Vendas"},{k:"leads",n:"Captação de leads"},{k:"lancamento",n:"Lançamento"},{k:"reativacao",n:"Reativação de clientes"},{k:"marca",n:"Marca / institucional"}];
-  const ST={rascunho:{n:"Rascunho",c:"--warn"},publicado:{n:"Publicado",c:"--ok"},concluido:{n:"Concluído",c:"--muted"}};
+  const ST={rascunho:{n:"Rascunho",c:"--warn"},publicado:{n:"Ativa",c:"--ok"},concluido:{n:"Concluído",c:"--muted"}};
   const TST=[{k:"afazer",n:"A fazer"},{k:"andamento",n:"Em andamento"},{k:"feito",n:"Feito"},{k:"cancelado",n:"Cancelado"}];
   const TZ="America/Campo_Grande";
   const $=id=>document.getElementById(id), by=(a,k)=>a.find(x=>x.k===k);

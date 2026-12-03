@@ -77,8 +77,9 @@
     "actions:video_view": "Visualizações de vídeo", "video_thruplay_watched_actions": "ThruPlays", "actions:lead": "Cadastros", "actions:leadgen_grouped": "Cadastros",
     "actions:onsite_conversion.lead_grouped": "Cadastros", "actions:onsite_conversion.messaging_conversation_started_7d": "Conversas iniciadas",
     "actions:offsite_conversion.fb_pixel_purchase": "Compras", "actions:omni_purchase": "Compras", "actions:like": "Curtidas na página",
-    "actions:onsite_conversion.post_save": "Salvamentos", "actions:offsite_conversion.fb_pixel_lead": "Cadastros (site)" };
-  const indicadorN = v => { const s = String(v || "").trim(); return INDICADORES[s] || INDICADORES[s.toLowerCase()] || s.replace(/^actions:/, ""); };
+    "actions:onsite_conversion.post_save": "Salvamentos", "actions:offsite_conversion.fb_pixel_lead": "Cadastros (site)",
+    "total_profile_visits": "Visitas ao perfil", "profile_visits": "Visitas ao perfil", "actions:profile_visit": "Visitas ao perfil", "actions:omni_landing_page_view": "Visualizações da página" };
+  const indicadorN = v => { const s = String(v || "").trim(); if (!s) return ""; return INDICADORES[s] || INDICADORES[s.toLowerCase()] || INDICADORES["actions:" + s] || (/[_.:]/.test(s) ? "Outros resultados" : s); };
   const chaveCol = h => { const n = norm(h); for (const [k, re] of COLS) if (re.test(n) || re.test(n.replace(/ brl$/, ""))) return k; return null; };
 
   function lerCSV(txt){
@@ -198,7 +199,7 @@
       }));
       return Object.values(g).sort((a, b) => b.gasto - a.gasto);
     }
-    // gasto total (todos os relatórios) de cada campanha ligada → "Verba investida" da campanha
+    // gasto total (todos os relatórios) de cada campanha ligada → "Investido" da campanha
     const gastoCampanhaTotal = id => rels.reduce((s, r) => s + (r.linhas || []).filter(l => cid(l, r) === id).reduce((t, l) => t + (+l.gasto || 0), 0), 0);
     async function atualizarInvestido(ids, base){
       const L = base || rels;
@@ -229,15 +230,15 @@
         return el("div", { class: "cm-conta " + cls },
           el("small", null, titulo), el("b", { class: S < 0 ? "neg" : "" }, brl(S)), el("span", { class: "cm-lab" }, S < 0 ? "saldo negativo — registre a recarga que falta" : "saldo disponível"),
           el("div", { class: "cm-bar", title: `${dec(uso, 1)}% das recargas já gastos` }, el("i", { style: `width:${uso}%;background:var(${uso > 90 ? "--bad" : uso > 75 ? "--warn" : "--ok"})` })),
-          el("dl", null, el("dt", null, "Recargas"), el("dd", null, brl(R)), el("dt", null, "Gasto"), el("dd", null, brl(G)),
-            el("dt", null, `Recargas em ${MESES[M]}`), el("dd", null, brl(Rm)), el("dt", null, `Gasto em ${MESES[M]}`), el("dd", null, brl(Gm))));
+          el("dl", null, el("dt", null, "Recargas"), el("dd", null, brl(R)), el("dt", null, "Investido"), el("dd", null, brl(G)),
+            el("dt", null, `Recargas em ${MESES[M]}`), el("dd", null, brl(Rm)), el("dt", null, `Investido em ${MESES[M]}`), el("dd", null, brl(Gm))));
       };
       grid.append(cont("Conta Lopes", ["lopes"], "lopes"));
       card.append(grid);
 
       // gasto por campanha
       const pc = porCampanha();
-      const box = el("div", { class: "cm-sec" }, el("h3", null, `Gasto e indicadores por campanha · ${mesTxt}`));
+      const box = el("div", { class: "cm-sec" }, el("h3", null, `Investido e indicadores por campanha · ${mesTxt}`));
       if (relsFora.some(r => (r.inicio || "").slice(0, 7) === mk())) box.append(el("p", { class: "cx-hint" }, "Este mês já tem o relatório automático do Meta Ads; os relatórios importados à mão para o mesmo mês ficam de fora para o gasto não ser contado duas vezes."));
       if (!pc.length) box.append(el("p", { class: "cx-hint" }, "Nenhum gasto do Meta neste mês ainda. O relatório do mês entra sozinho todo dia útil; para meses antigos, use “Importar relatório do Meta” abaixo."));
       else {
@@ -262,13 +263,13 @@
         });
         const kt = kpis(T);
         box.append(el("div", { class: "cx-tw" }, el("table", { class: "cx-table cm-t" },
-          el("thead", null, el("tr", null, ...["Campanha", "Verba projetada", "Gasto no mês", "Saldo da campanha", "Resultados", "Custo/resultado", "Alcance", "Impressões", "Cliques no link", "CTR", "CPC", "CPM"].map((h, i) => el("th", { class: i ? "cx-r" : "" }, h)))),
+          el("thead", null, el("tr", null, ...["Campanha", "Verba prevista", "Investido no mês", "Saldo da campanha", "Resultados", "Custo/resultado", "Alcance", "Impressões", "Cliques no link", "CTR", "CPC", "CPM"].map((h, i) => el("th", { class: i ? "cx-r" : "" }, h)))),
           tb,
           el("tfoot", null, el("tr", null, el("td", null, "Total do mês"), el("td", { class: "cx-r cx-mono" }, T.verba ? brl(T.verba) : "—"), el("td", { class: "cx-r cx-mono" }, brl(T.gasto)), el("td"),
             el("td", { class: "cx-r cx-hint", title: "Cada campanha mede um tipo de resultado diferente" }, "—"), el("td"), el("td", { class: "cx-r cx-mono", title: "Soma do alcance de cada campanha (a mesma pessoa pode ser contada mais de uma vez)" }, int(T.alcance)),
             el("td", { class: "cx-r cx-mono" }, int(T.impressoes)), el("td", { class: "cx-r cx-mono" }, int(T.cliques)), el("td", { class: "cx-r cx-mono" }, pct(kt.ctr)),
             el("td", { class: "cx-r cx-mono" }, isFinite(kt.cpc) ? brl(kt.cpc) : "—"), el("td", { class: "cx-r cx-mono" }, isFinite(kt.cpm) ? brl(kt.cpm) : "—"))))));
-        box.append(el("p", { class: "cx-hint" }, "Saldo da campanha = verba projetada − tudo o que já foi gasto nela (todos os relatórios). CTR, CPC e CPM usam os cliques no link."));
+        box.append(el("p", { class: "cx-hint" }, "Saldo da campanha = verba prevista − tudo o que já foi gasto nela (todos os relatórios). CTR, CPC e CPM usam os cliques no link."));
       }
       card.append(box);
 
@@ -363,7 +364,7 @@
         el("div", { class: "cx-tw" }, el("table", { class: "cx-table cm-t" }, el("thead", null, el("tr", null, ...["Campanha no Meta", "Campanha no site", "Gasto", "Resultados", "Alcance", "Impressões", "Cliques no link", "CTR"].map((h, i) => el("th", { class: i > 1 ? "cx-r" : "" }, h)))), tb,
           el("tfoot", null, el("tr", null, el("td", null, "Total do relatório"), el("td"), el("td", { class: "cx-r cx-mono" }, brl(total)), el("td", { colspan: "5" }))))),
         sobre,
-        el("label", { class: "cm-ck" }, atual, " Atualizar a “Verba investida” das campanhas ligadas com o gasto do Meta"),
+        el("label", { class: "cm-ck" }, atual, " Atualizar a “Investido” das campanhas ligadas com o gasto do Meta"),
         el("div", { class: "cm-acts" }, btn, el("button", { class: "cx-btn", type: "button", onclick: () => { prev = null; draw(); } }, "Cancelar")));
       return box;
     }
@@ -406,7 +407,7 @@
     Store.collection("metas_mensais").onSnapshot(sn => { metaAds = {}; sn.docs.forEach(d => { if (d.exists && d.id.indexOf("metaads-") === 0) metaAds[d.id.slice(8)] = d.data(); });
       if (relsBrutos.length) { montaRels(); render(); } }, () => {});
     colC.onSnapshot(sn => { camps = Central.filtraOpta(sn.docs.filter(d => d.exists).map(d => Object.assign({ id: d.id }, d.data()))); render(); ligarAuto(); });
-    // quando o relatório automático muda, um administrador (ao abrir a página) atualiza a "Verba investida" das campanhas ligadas
+    // quando o relatório automático muda, um administrador (ao abrir a página) atualiza a "Investido" das campanhas ligadas
     const PROC = "central-mkt:cm-auto-proc";
     async function ligarAuto(){
       if (!Auth.isAdmin() || !camps.length) return;

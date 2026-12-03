@@ -192,7 +192,7 @@
         el("span", { class: "ml" }, cap(MESES[i])), el("span", { class: "mv" }, curto(v)), cont ? el("span", { class: "mc" }, `${cont[i]} ${(unid || ["item", "itens"])[cont[i] === 1 ? 0 : 1]}`) : null));
       if (onDrop) alvo(r.lastChild, i + 1, onDrop);
     });
-    return el("header", { class: "pl-hero" }, el("p", { class: "brand" }, marca || "Distribuidora Lopes · planejamento de marketing"), el("h2", null, titulo), lede ? el("p", { class: "lede" }, lede) : null,
+    return el("header", { class: "pl-hero" }, marca ? el("p", { class: "brand" }, marca) : null, el("h2", null, titulo), lede ? el("p", { class: "lede" }, lede) : null,
       acoes ? el("div", { class: "acts" }, acoes) : null,
       el("div", { class: "pl-ruler-wrap" }, r, el("div", { class: "pl-q", "aria-hidden": "true" }, ...["1º tri", "2º tri", "3º tri", "4º tri"].map(q => el("span", null, q)))),
       legenda ? el("div", { class: "pl-hleg" }, el("span", null, el("i", { class: "a" }), "Previsto"), el("span", null, el("i", { class: "b" }), "Confirmado")) : null,
@@ -217,11 +217,11 @@
     const ev = eventosTot(ativo), ct = cotasTot();
     const brP = soma(D.brindes.filter(ativo).filter(em23).map(totBr));
     const feitos = D.fases.filter(x => vivo(x) && x.situacao === "feito").length, tot = D.fases.filter(vivo).length;
-    B.append(regua({ titulo: `Planejamento de marketing ${ANO}`, lede: "Todo o planejamento num só lugar: quanto cada mês vai custar somando todos os centros de custo (financeiro, eventos e brindes). A parte laranja já está confirmada pelo gerente. Clique num mês para abrir o financeiro dele.",
+    B.append(regua({ titulo: `Custo do marketing mês a mês`, lede: "Todo o planejamento num só lugar: quanto cada mês vai custar somando todos os centros de custo (financeiro, eventos e brindes). A parte laranja já está confirmada pelo gerente. Clique num mês para abrir o financeiro dele.",
       vals: vp, conf: vc, legenda: true, sel: null, onSel: m => { F.fiMes = m; irPara("financeiro"); } }));
     B.append(totais([[curto(totP), `orçamento previsto ${ANO}`, "net"], [curto(totC), "já confirmado"], [curto(c.total2026[0]), `planejado ${ANO - 1}`],
       [totP && c.total2026[0] ? (totP >= c.total2026[0] ? "+" : "") + pct((totP - c.total2026[0]) / c.total2026[0] * 100) : "—", `previsto vs. ${ANO - 1}`], [pct(ct.pct), "cotas vendidas"], [`${feitos}/${tot}`, "itens do cronograma fechados"]]));
-    const contaSit = (col, L) => SITUACOES[col].map(([k, n]) => [n, L.filter(x => etapa(x) === k).length]).filter(a => a[1]).map(a => `${a[1]} ${a[0].toLowerCase()}`).join(" · ") || "nada cadastrado";
+    const contaSit = (col, L) => SITUACOES[col].map(([k, n]) => [n, L.filter(x => etapa(x) === k).length]).filter(a => a[1]).map(a => `${a[0]}: ${a[1]}`).join(" · ") || "nada cadastrado";
     const frente = (t, v, s, alvo, barra) => el("button", { type: "button", class: "pl-frente", onclick: () => irPara(alvo) }, el("small", null, t), el("b", null, v), barra || null, el("span", null, s), el("em", null, "Abrir →"));
     const bar = (p, cor) => el("div", { class: "pl-bar" }, el("i", { style: `width:${Math.max(0, Math.min(100, p))}%;background:var(${cor || "--ok"})` }));
     const b23 = c.base2026["200023"][0];
@@ -229,7 +229,7 @@
       frente("Cronograma", `${Central.pct1(tot ? feitos / tot * 100 : 0)}%`, `${feitos} de ${tot} itens fechados nas 5 fases`, "cronograma", bar(tot ? feitos / tot * 100 : 0)),
       frente("Plano de trade e cotas", pct(ct.pct), `${brl0(ct.fechado)} de ${brl0(ct.potencial)} · ${brl0(ct.negociacao)} em negociação`, "trade", bar(ct.pct, ct.pct >= 90 ? "--ok" : ct.pct >= 70 ? "--warn" : "--bad")),
       frente("Eventos", brl0(ev.bruto) + " custo bruto", contaSit("plan_eventos", D.eventos), "eventos", bar(ev.bruto ? eventosTot(firme("plan_eventos")).bruto / ev.bruto * 100 : 0, "--info")),
-      frente("Ações promocionais", brl0(soma(D.acoes.filter(ativo).map(x => x.custo))), `${D.acoes.filter(ativo).length} ação(ões) · ${contaSit("plan_acoes", D.acoes)}`, "acoes", bar(D.acoes.length ? D.acoes.filter(firme("plan_acoes")).length / D.acoes.filter(ativo).length * 100 : 0, "--accent")),
+      frente("Ações promocionais", brl0(soma(D.acoes.filter(ativo).map(x => x.custo))), `${Central.pl(D.acoes.filter(ativo).length, "ação", "ações")} · ${contaSit("plan_acoes", D.acoes)}`, "acoes", bar(D.acoes.length ? D.acoes.filter(firme("plan_acoes")).length / D.acoes.filter(ativo).length * 100 : 0, "--accent")),
       frente("Brindes", brl0(brP), `${contaSit("plan_brindes", D.brindes)} · ${pct(b23 ? brP / b23 * 100 : 0)} do planejado ${ANO - 1}`, "brindes", bar(b23 ? brP / b23 * 100 : 0, brP > b23 ? "--warn" : "--ok")),
       frente("Financeiro", brl0(totP), `${brl0(totC)} confirmado · ${brl0(totP - totC)} ainda em planejamento`, "financeiro", bar(totP ? totC / totP * 100 : 0))));
     // calendário geral: ações promocionais e eventos juntos
@@ -282,7 +282,7 @@
       return el("div", { class: "pl-cota " + q.k }, el("h3", null, q.n, el("span", { class: "pl-who" }, `${brl0(t.preco)}/mês`)),
         el("b", { class: "v" }, brl0(t.receita)), el("span", { class: "pl-who" }, `fechado de ${brl0(t.potencial)} possíveis (${t.vagas - t.prop} cotas pagantes × ${c.meses} meses)`),
         el("div", { class: "pl-vagas", title: `${t.vagas} vagas` }, ...sq),
-        el("span", { class: "pl-who" }, `${t.prop} marca(s) própria(s) · ${t.fech} fechada(s) · ${t.neg} em negociação · ${Math.max(0, t.vagas - t.prop - t.fech - t.neg)} livre(s)`)); }));
+        el("span", { class: "pl-who" }, `${t.prop === 1 ? "1 marca própria" : t.prop + " marcas próprias"} · ${Central.pl(t.fech, "fechada", "fechadas")} · ${t.neg} em negociação · ${Central.pl(Math.max(0, t.vagas - t.prop - t.fech - t.neg), "livre", "livres")}`)); }));
     B.append(card("Cotas do plano de trade", admin ? el("button", { class: "pl-btn", type: "button", onclick: formPremissas }, "Premissas (preços, vagas, regra)") : null, cards,
       el("div", { class: "pl-legend" }, el("span", null, el("i", { style: "background:var(--navy)" }), "Marca própria (Lupus, Durabem)"), el("span", null, el("i", { style: "background:var(--ok)" }), "Fechada"), el("span", null, el("i", { style: "background:var(--info);opacity:.55" }), "Em negociação"), el("span", null, el("i", { style: "background:var(--surface-2);border:1px solid var(--line)" }), "Livre"))));
     const L = D.cotas.filter(vivo).sort((a, b) => COTAS.findIndex(q => q.k === a.cota) - COTAS.findIndex(q => q.k === b.cota) || String(a.empresa).localeCompare(b.empresa));
@@ -489,7 +489,7 @@
       }));
     }
     const semMes = by[0] || [];
-    return el("div", { class: "pl-calw pc" }, nav, legenda || null, corpo, semMes.length ? el("p", { class: "pl-who" }, `${semMes.length} item(ns) sem mês não aparecem no calendário.`) : null);
+    return el("div", { class: "pl-calw pc" }, nav, legenda || null, corpo, semMes.length ? el("p", { class: "pl-who" }, `${Central.pl(semMes.length, "item", "itens")} sem mês ${semMes.length === 1 ? "não aparece" : "não aparecem"} no calendário.`) : null);
   }
   const legSit = (col, cores) => el("div", { class: "pl-calleg" }, ...SITUACOES[col].map(([k, n]) => el("span", null, el("i", { style: `background:var(${cores[k]})` }), n)));
   function calAnual(L){
@@ -999,12 +999,12 @@
   }
   async function decidir(L, st){
     let n = 0; for (const p of L) { try { await C[p.col].doc(p.x.id).update({ status: st }); n++; } catch (e) { toast((e && e.message) || "Não foi possível."); } }
-    toast(`${n} item(ns) ${st === "aprovado" ? "aprovado(s)" : "recusado(s)"}`);
+    toast(`${Central.pl(n, "item", "itens")} ${st === "aprovado" ? (n === 1 ? "aprovado" : "aprovados") : (n === 1 ? "recusado" : "recusados")}`);
   }
   async function aplicarMetas(){
     const M = orcPorCentroMes("confirmado"); const ids = CENTROS.filter(c => c.id);
     const total = soma(ids.map(c => soma(M[c.c])));
-    if (!confirm(`Enviar o orçamento confirmado (${brl(total)}) como "projetado" de cada mês de ${ANO} em Metas e custos? Os valores projetados de ${ANO} desses centros serão substituídos.`)) return;
+    if (!confirm(`Enviar o orçamento confirmado (${brl(total)}) como "previsto" de cada mês de ${ANO} em Metas e custos? Os valores projetados de ${ANO} desses centros serão substituídos.`)) return;
     const col = Store.collection("metas_mensais"); let n = 0;
     try {
       for (let m = 1; m <= 12; m++) {
@@ -1015,7 +1015,7 @@
           .concat(D.brindes.filter(firme("plan_brindes")).filter(cenBr).filter(x => mesBr(x) === m && (CENTROS.find(c => c.c === cenBr(x)) || {}).id).map(x => ({ centro: CENTROS.find(c => c.c === cenBr(x)).id, conta: cenBr(x), item: x.descricao, valor: totBr(x) })));
         await col.doc(`custos-${ANO}-${pad(m)}`).update({ tipo: "custos", mes: `${ANO}-${pad(m)}`, projetado, itens, fonte: `Planejamento ${ANO} (confirmado)` }); n++;
       }
-      toast(`Projetado de ${n} meses enviado para Metas e custos`);
+      toast(`Previsto de ${n} meses enviado para Metas e custos`);
     } catch (e) { toast((e && e.message) || "Não foi possível enviar."); }
   }
 

@@ -149,7 +149,7 @@
     const base = ((document.querySelector('script[src*="layout.js"]') || {}).getAttribute ? document.querySelector('script[src*="layout.js"]').getAttribute("src") : "assets/js/layout.js").replace(/layout\.js.*$/, "");
     try {
       if (!window.Custos) await carregaScript(base + "custos.js");
-      if (!window.Notificacoes) await carregaScript(base + "notificacoes.js?v=20261202d");
+      if (!window.Notificacoes) await carregaScript(base + "notificacoes.js?v=20261202f");
       if (window.Notificacoes) Notificacoes.iniciar(user, b);
     } catch (e) { console.warn("Notificações indisponíveis", e); }
   }
@@ -220,5 +220,7 @@
     const receita = gRec + (metaFora ? 0 : mRec), custo = gCusto + mGasto;
     return { roas: custo ? receita / custo : null, receita, custo, mGasto, mRec, gCusto, gRec, metaFora, temMeta: !!A, temGoogle: !!G };
   }
-  window.Central = { pct1, roasPago, ROAS_MAX, boot, mount, PAGES, ehDono, lerDinheiro, mostraDinheiro, semOpta, filtraOpta, avatar, aplicarTema, caberTudo };
+  // plural certo pelo número: pl(1,"pedido","pedidos") → "1 pedido"; pl(3,"ação","ações") → "3 ações"
+  const pl = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+  window.Central = { pl, pct1, roasPago, ROAS_MAX, boot, mount, PAGES, ehDono, lerDinheiro, mostraDinheiro, semOpta, filtraOpta, avatar, aplicarTema, caberTudo };
 })();

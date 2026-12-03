@@ -191,7 +191,7 @@ textarea{min-height:64px;resize:vertical}
 <div class="wrap">
   <header class="top">
     <div>
-      <div class="eyebrow">Meta Ads · Instagram · Distribuidora Lopes</div>
+      <div class="eyebrow">Meta Ads · Google Ads · Distribuidora Lopes</div>
       <h1>Tráfego <span>pago</span></h1>
     </div>
     <button class="btn primary" type="button" id="newBtn">+ Nova campanha</button>
@@ -255,10 +255,10 @@ textarea{min-height:64px;resize:vertical}
       <p class="hint" id="perHint"></p>
     </fieldset>
 
-    <fieldset class="fs" id="fs-verba"><legend><span class="pr">5</span>Verba projetada da campanha</legend>
+    <fieldset class="fs" id="fs-verba"><legend><span class="pr">5</span>Verba prevista da campanha</legend>
       <div class="row2">
-        <div class="field"><label for="fVerba">Verba projetada (R$)</label><input type="text" id="fVerba" class="money" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
-        <div class="field"><label for="fInv">Verba investida até agora (R$)</label><input type="text" id="fInv" class="money" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
+        <div class="field"><label for="fVerba">Verba prevista (R$)</label><input type="text" id="fVerba" class="money" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
+        <div class="field"><label for="fInv">Investido até agora (R$)</label><input type="text" id="fInv" class="money" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
       </div>
       <p class="hint" id="verbaHint"></p>
     </fieldset>
@@ -300,10 +300,10 @@ textarea{min-height:64px;resize:vertical}
 <script src="assets/js/marca.js" charset="utf-8"></script>
 <script src="assets/js/store.js" charset="utf-8"></script>
 <script src="assets/js/auth.js?v=20261202d" charset="utf-8"></script>
-<script src="assets/js/layout.js?v=20261202d" charset="utf-8"></script>
-<script src="assets/js/custos.js" charset="utf-8"></script>
-<script src="assets/js/contas-meta.js?v=20261202b" charset="utf-8"></script>
-<script src="assets/js/meta-ads.js?v=20261202b" charset="utf-8"></script>
+<script src="assets/js/layout.js?v=20261202f" charset="utf-8"></script>
+<script src="assets/js/custos.js?v=20261202f" charset="utf-8"></script>
+<script src="assets/js/contas-meta.js?v=20261202f" charset="utf-8"></script>
+<script src="assets/js/meta-ads.js?v=20261202f" charset="utf-8"></script>
 <script>
 (function(){
   const EMP=[{k:"lopes",n:"Lopes"}];
@@ -319,7 +319,7 @@ textarea{min-height:64px;resize:vertical}
   const STC=[{k:"planejamento",n:"Em planejamento",c:"--warn",b:"--warn-bg"},{k:"ativa",n:"Ativa",c:"--ok",b:"--ok-bg"},{k:"inativa",n:"Inativa",c:"--muted",b:"--surface-2"}];
   const stcOf=c=>by(STC,c.statusCampanha)||STC[0];
   const stcTag=c=>{const x=stcOf(c);return el("span",{class:"stc",style:`--sc:var(${x.c});--sbg:var(${x.b})`},x.n);};
-  const FIELDS=[{id:"tipo",n:"Tipo de campanha",fs:"fs-tipo"},{id:"obj",n:"Objetivo",fs:"fs-obj"},{id:"pub",n:"Tipo de público",fs:"fs-pub"},{id:"per",n:"Período",fs:"fs-per"},{id:"verba",n:"Verba projetada",fs:"fs-verba"},{id:"conj",n:"Conjuntos de anúncios",fs:"fs-conj"},{id:"cri",n:"Criativos",fs:"fs-conj"},{id:"cta",n:"CTA",fs:"fs-cta"},{id:"frase",n:"Frase de destino",fs:"fs-frase"},{id:"link",n:"Link",fs:"fs-link"}];
+  const FIELDS=[{id:"tipo",n:"Tipo de campanha",fs:"fs-tipo"},{id:"obj",n:"Objetivo",fs:"fs-obj"},{id:"pub",n:"Tipo de público",fs:"fs-pub"},{id:"per",n:"Período",fs:"fs-per"},{id:"verba",n:"Verba prevista",fs:"fs-verba"},{id:"conj",n:"Conjuntos de anúncios",fs:"fs-conj"},{id:"cri",n:"Criativos",fs:"fs-conj"},{id:"cta",n:"CTA",fs:"fs-cta"},{id:"frase",n:"Frase de destino",fs:"fs-frase"},{id:"link",n:"Link",fs:"fs-link"}];
   const short=(t,n)=>t.length>n?t.slice(0,n-1)+"…":t;
   const linkShort=u=>u.replace(/^https?:\/\//,"").replace(/^www\./,"").replace(/\/$/,"");
   const by=(a,k)=>a.find(x=>x.k===k);
@@ -407,7 +407,7 @@ textarea{min-height:64px;resize:vertical}
   function renderAll(){
     const org=el("div",{class:"org overview"});
     const verba=camps.reduce((s,c)=>s+(+c.verba||0),0);
-    org.append(el("div",{class:"rootbox"},el("div",{class:"node root"},el("span",{class:"k"},"Tráfego pago"),el("span",{class:"v"},"Instagram"),el("span",{class:"s"},`${camps.length} campanha(s) · ${brl(verba)}`))),el("div",{class:"stem"}));
+    org.append(el("div",{class:"rootbox"},el("div",{class:"node root"},el("span",{class:"k"},"Tráfego pago"),el("span",{class:"v"},"Instagram"),el("span",{class:"s"},`${Central.pl(camps.length,"campanha","campanhas")} · ${brl(verba)}`))),el("div",{class:"stem"}));
     const row=el("div",{class:"row"});
     sortCamps().forEach(c=>{const x=val(c,"per"), v=val(c,"verba"), o=val(c,"obj"); const e=by(EMP,c.empresa);
       row.append(el("div",{class:"col"},el("button",{type:"button",class:"node "+(filled(c)===FIELDS.length?"done":""),onclick:()=>{sel=c.id;saveSel();view="mind";render();}},
@@ -423,8 +423,8 @@ textarea{min-height:64px;resize:vertical}
     const box=el("div",{class:"vwrap"}); const tb=el("tbody"); let tp=0, ti=0;
     const save=async(c,patch)=>{try{await col.doc(c.id).update(patch);toast("Verba atualizada");}catch(_){toast("Não foi possível salvar.");}};
     sortCamps().forEach(c=>{const p=+c.verba||0, i=+c.verbaInvestida||0; tp+=p; ti+=i; const pct=p?i/p*100:0; const e=by(EMP,c.empresa);
-      const inP=el("input",{type:"text",class:"money",inputmode:"decimal",placeholder:"0,00","aria-label":"Verba projetada",value:mostraR(p)}); inP.onchange=()=>save(c,{verba:lerR(inP.value)});
-      const inI=el("input",{type:"text",class:"money",inputmode:"decimal",placeholder:"0,00","aria-label":"Verba investida",value:mostraR(i)}); inI.onchange=()=>save(c,{verbaInvestida:lerR(inI.value)});
+      const inP=el("input",{type:"text",class:"money",inputmode:"decimal",placeholder:"0,00","aria-label":"Verba prevista",value:mostraR(p)}); inP.onchange=()=>save(c,{verba:lerR(inP.value)});
+      const inI=el("input",{type:"text",class:"money",inputmode:"decimal",placeholder:"0,00","aria-label":"Investido",value:mostraR(i)}); inI.onchange=()=>save(c,{verbaInvestida:lerR(inI.value)});
       const sc=el("select",{"aria-label":"Status da campanha"},...STC.map(x=>el("option",{value:x.k},x.n))); sc.value=stcOf(c).k; sc.onchange=()=>save(c,{statusCampanha:sc.value});
       if(!canWrite)[inP,inI,sc].forEach(x=>x.disabled=true);
       const per=val(c,"per");
@@ -434,7 +434,7 @@ textarea{min-height:64px;resize:vertical}
         el("td",{class:"num"},inP),el("td",{class:"num"},inI),el("td",{class:"num"},brl(p-i)),
         el("td",null,el("div",{class:"ub",title:`${Math.round(pct)}% investido`},el("i",{class:pct>100?"over":"",style:`width:${Math.min(100,pct)}%`})),el("span",{class:"hint"},`${Math.round(pct)}%`))));});
     box.append(el("table",{class:"vt"},
-      el("thead",null,el("tr",null,...["Campanha","Status","Período","Projetada (R$)","Investida (R$)","Saldo","Uso da verba"].map(h=>el("th",null,h)))),tb,
+      el("thead",null,el("tr",null,...["Campanha","Status","Período","Prevista (R$)","Investida (R$)","Saldo","Uso da verba"].map(h=>el("th",null,h)))),tb,
       el("tfoot",null,el("tr",null,el("td",null,"Total"),el("td"),el("td"),el("td",{class:"num"},brl(tp)),el("td",{class:"num"},brl(ti)),el("td",{class:"num"},brl(tp-ti)),el("td",{class:"hint"},tp?`${Central.pct1(ti/tp*100)}% investido`:"")))));
     return box;
   }
@@ -445,7 +445,7 @@ textarea{min-height:64px;resize:vertical}
     const tot=(key)=>camps.reduce((s,c)=>s+typeTot(c,key),0); const nc=camps.reduce((s,c)=>s+conjsOf(c).length,0);
     const comp=camps.filter(c=>filled(c)===FIELDS.length).length;
     const inv=camps.reduce((s,c)=>s+(+c.verbaInvestida||0),0), ativa=camps.filter(c=>stcOf(c).k==="ativa").length, plan=camps.filter(c=>stcOf(c).k==="planejamento").length, inat=camps.filter(c=>stcOf(c).k==="inativa").length;
-    [[camps.length,`campanhas · ${ativa} ativa(s), ${plan} em planejamento, ${inat} inativa(s)`],[brl(verba),"verba projetada total"],[brl(inv),`verba investida · ${Central.pct1(verba?inv/verba*100:0)}% do projetado`],[nc,"conjuntos de anúncios"],[t,`criativos · ${tot("estatico")} estático, ${tot("video")} vídeo, ${tot("carrossel")} carrossel`],[`${comp}/${camps.length}`,"campanhas com tudo preenchido"]]
+    [[camps.length,`campanhas · ${Central.pl(ativa,"ativa","ativas")}, ${plan} em planejamento, ${Central.pl(inat,"inativa","inativas")}`],[brl(verba),"verba prevista total"],[brl(inv),`investido · ${Central.pct1(verba?inv/verba*100:0)}% do previsto`],[nc,"conjuntos de anúncios"],[t,`criativos · ${tot("estatico")} estático, ${tot("video")} vídeo, ${tot("carrossel")} carrossel`],[`${comp}/${camps.length}`,"campanhas com tudo preenchido"]]
       .forEach(([b,s])=>k.append(el("div",{class:"kpi"},el("b",null,b),el("span",null,s))));}
 
   function render(){
@@ -498,7 +498,7 @@ textarea{min-height:64px;resize:vertical}
     const d=draft(); const n=days(d);
     $("perHint").textContent=d.inicio&&d.fim?(d.fim<d.inicio?"A data final precisa ser depois do início.":`${n} dias de veiculação`):"";
     $("verbaHint").textContent=d.verba>0?[(n?`${brl(d.verba/n)} por dia em ${n} dias`:"Defina o período para ver a verba por dia."),`investido ${brl(d.verbaInvestida)} (${Central.pct1(d.verbaInvestida/d.verba*100)}%) · saldo ${brl(d.verba-d.verbaInvestida)}`].join(" · "):"";
-    const t=criTot(d); $("criHint").textContent=d.conjuntos.length?`${d.conjuntos.length} conjunto(s) · ${t} criativo(s) no total`:"";
+    const t=criTot(d); $("criHint").textContent=d.conjuntos.length?`${Central.pl(d.conjuntos.length,"conjunto","conjuntos")} · ${Central.pl(t,"criativo","criativos")} no total`:"";
     const L=$("fLink").value.trim(); $("linkHint").textContent=L&&!/^https?:\/\/\S+\.\S+/.test(L)?"Confira o link: ele deve começar com https://":"";
   }
   $("form").addEventListener("input",hints); $("form").addEventListener("change",hints);

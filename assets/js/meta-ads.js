@@ -23,7 +23,11 @@
   const roasFora = x => div(+x.valorCompras || 0, +x.gasto || 0) > ROAS_MAX;
   const IND = { "actions:onsite_conversion.messaging_conversation_started_7d": "conversas no WhatsApp", "actions:omni_landing_page_view": "visitas à página",
     "actions:offsite_conversion.fb_pixel_purchase": "compras no site", "reach": "pessoas alcançadas", "actions:link_click": "cliques no link", "lead": "leads",
-    "actions:post_engagement": "engajamentos", "video_thruplay_watched_actions": "visualizações de vídeo", "estimated_ad_recallers": "lembrança do anúncio" };
+    "actions:post_engagement": "engajamentos", "video_thruplay_watched_actions": "visualizações de vídeo", "estimated_ad_recallers": "lembrança do anúncio",
+    "total_profile_visits": "visitas ao perfil", "actions:profile_visit": "visitas ao perfil", "profile_visits": "visitas ao perfil", "actions:like": "seguidores da página",
+    "actions:onsite_conversion.post_save": "salvamentos", "actions:video_view": "visualizações de vídeo", "impressions": "impressões" };
+  // indicador que ainda não tem tradução: mostra "resultados" (o nome técnico fica na dica ao passar o mouse)
+  const indNome = k => IND[k] || IND[String(k).replace(/^actions:/, "")] || "resultados";
   const OBJ = { OUTCOME_TRAFFIC: "Tráfego", OUTCOME_SALES: "Vendas", OUTCOME_ENGAGEMENT: "Engajamento", OUTCOME_AWARENESS: "Reconhecimento", OUTCOME_LEADS: "Cadastros", OUTCOME_APP_PROMOTION: "App" };
   const ST = { ACTIVE: ["Ativa", "ok"], PAUSED: ["Pausada", "mu"], CAMPAIGN_PAUSED: ["Pausada", "mu"], IN_PROCESS: ["Programada", "in"], WITH_ISSUES: ["Com problema", "bad"], ARCHIVED: ["Arquivada", "mu"], DELETED: ["Excluída", "mu"] };
   function el(tag, attrs, ...kids){
@@ -68,16 +72,16 @@
       const T = D.totais || {}, L = leadsDe(T);
       const kpi = (rot, val, sub, cls) => el("div", { class: "ma-k " + (cls || "") }, el("small", null, rot), el("b", { "data-caber": "" }, val), sub ? el("span", null, sub) : null);
       card.append(el("div", { class: "ma-kpis" },
-        kpi("Gasto no mês", brl(T.gasto), `${int(T.impressoes)} impressões`, "dest"),
+        kpi("Investido no mês", brl(T.gasto), `${int(T.impressoes)} impressões`, "dest"),
         kpi("Alcance", int(T.alcance), (D.plataformas || {}).instagram ? `${int(D.plataformas.instagram.alcance)} no Instagram · ${int((D.plataformas.facebook || {}).alcance)} no Facebook` : "contas da Meta alcançadas"),
         kpi("Leads", L ? int(L) : "—", `${int(T.conversas)} conversas · ${int(T.leads)} cadastros`),
-        kpi("Custo por lead", L ? brl(T.gasto / L) : "—", "gasto ÷ leads"),
+        kpi("Custo por lead", L ? brl(T.gasto / L) : "—", "investido ÷ leads"),
         kpi("Custo por clique", T.cliquesLink ? brl(T.gasto / T.cliquesLink) : "—", `${int(T.cliquesLink)} cliques no link`),
         kpi("ROAS", roasTxt(T), roasFora(T) ? `${brl0(T.valorCompras)} em compras pelo pixel: valor fora do normal, confira o pixel do site` : T.valorCompras ? `${brl0(T.valorCompras)} em compras atribuídas` : "sem compras atribuídas", roasFora(T) ? "warn" : "")));
 
       // gasto semana a semana
       const W = semanas(D.mes, D.diario || []), max = Math.max(1, ...W.map(w => w.gasto));
-      const sem = el("div", { class: "ma-sem" }, el("h3", null, "Gasto semana a semana"));
+      const sem = el("div", { class: "ma-sem" }, el("h3", null, "Investido semana a semana"));
       W.forEach(w => {
         const fut = w.a > (D.ate || "");
         sem.append(el("div", { class: "ma-w" + (fut ? " fut" : "") },
@@ -90,7 +94,7 @@
 
       // campanhas
       const C = (D.campanhas || []).filter(c => so === "todas" ? (+c.gasto > 0 || c.status === "ACTIVE") : c.status === "ACTIVE").sort((a, b) => (b.status === "ACTIVE") - (a.status === "ACTIVE") || (+b.gasto || 0) - (+a.gasto || 0));
-      const seg = el("div", { class: "seg", role: "group", "aria-label": "Quais campanhas" }, ...[["ativas", "Ativas agora"], ["todas", "Todas com gasto no mês"]].map(([k, n]) =>
+      const seg = el("div", { class: "seg", role: "group", "aria-label": "Quais campanhas" }, ...[["ativas", "Ativas agora"], ["todas", "Todas com valor investido no mês"]].map(([k, n]) =>
         el("button", { type: "button", "aria-pressed": String(so === k), onclick: () => { so = k; try { localStorage.setItem("ma-so", k); } catch (_) {} draw(); } }, n)));
       const tb = el("tbody");
       C.forEach(c => { const s = ST[c.status] || [c.status || "—", "mu"], ld = leadsDe(c);
@@ -102,10 +106,10 @@
           el("td", { class: "r" }, ld ? brl(c.gasto / ld) : "—"),
           el("td", { class: "r" }, c.cliquesLink ? brl(c.gasto / c.cliquesLink) : "—"),
           el("td", { class: "r", title: roasFora(c) ? "O valor de compra informado pelo pixel está fora do normal; confira o pixel do site." : null }, roasTxt(c)),
-          el("td", { class: "r" }, c.resultados ? int(c.resultados) : "—", c.indicador ? el("div", { class: "ma-sub" }, (IND[c.indicador] || c.indicador) + (c.custoResultado ? " · " + brl(c.custoResultado) + " cada" : "")) : null)));
+          el("td", { class: "r" }, c.resultados ? int(c.resultados) : "—", c.indicador ? el("div", { class: "ma-sub", title: IND[c.indicador] ? null : c.indicador }, indNome(c.indicador) + (c.custoResultado ? " · " + brl(c.custoResultado) + " cada" : "")) : null)));
       });
       const tab = C.length ? el("div", { class: "ma-tw" }, el("table", { class: "ma-t" },
-        el("thead", null, el("tr", null, ...["Campanha", "Gasto no mês", "Alcance", "Leads", "Custo por lead", "Custo por clique", "ROAS", "Resultado principal"].map((h, i) => el("th", { class: i ? "r" : "" }, h)))), tb))
+        el("thead", null, el("tr", null, ...["Campanha", "Investido no mês", "Alcance", "Leads", "Custo por lead", "Custo por clique", "ROAS", "Resultado principal"].map((h, i) => el("th", { class: i ? "r" : "" }, h)))), tb))
         : el("p", { class: "cx-hint" }, so === "ativas" ? "Nenhuma campanha ativa agora." : "Nenhuma campanha com gasto neste mês.");
       card.append(el("div", { class: "ma-camps" }, el("div", { class: "ma-ch" }, el("h3", null, so === "ativas" ? `Campanhas ativas (${C.length})` : `Campanhas do mês (${C.length})`), seg), tab,
         el("p", { class: "cx-hint" }, "Leads = cadastros + conversas iniciadas no WhatsApp/Direct. Custo por clique usa os cliques no link. ROAS = valor das compras atribuídas pelo pixel ÷ gasto. Alcance do mês é da conta inteira (sem contar a mesma pessoa duas vezes).")));

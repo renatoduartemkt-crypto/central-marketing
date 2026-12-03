@@ -4,7 +4,7 @@
  * Relatorio.gerar({
  *   titulo, subtitulo, arquivo,
  *   info:   [["Evento", "Feirão MT"], ...],          // bloco de identificação
- *   resumo: [["Verba projetada", "R$ 10.000,00"], ...],
+ *   resumo: [["Verba prevista", "R$ 10.000,00"], ...],
  *   secoes: [{ titulo, nota, colunas: [{ h, r }], linhas: [[...]], total: [...] }]
  * })
  * Modo "gas" (Google Apps Script): o PDF é salvo na pasta de relatórios do Drive e o link é exibido.

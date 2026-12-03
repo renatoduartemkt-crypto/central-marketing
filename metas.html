@@ -193,9 +193,9 @@ table.cc{min-width:760px}
 <script src="assets/js/marca.js" charset="utf-8"></script>
 <script src="assets/js/store.js" charset="utf-8"></script>
 <script src="assets/js/auth.js?v=20261202d" charset="utf-8"></script>
-<script src="assets/js/layout.js?v=20261202d" charset="utf-8"></script>
-<script src="assets/js/custos.js" charset="utf-8"></script>
-<script src="assets/js/relatorio.js" charset="utf-8"></script>
+<script src="assets/js/layout.js?v=20261202f" charset="utf-8"></script>
+<script src="assets/js/custos.js?v=20261202f" charset="utf-8"></script>
+<script src="assets/js/relatorio.js?v=20261202f" charset="utf-8"></script>
 <script>
 (function(){
   const $=id=>document.getElementById(id);
@@ -297,7 +297,7 @@ table.cc{min-width:760px}
       tr.querySelector('[data-c="acp"]').textContent=show?num(r.acP):"";});
     const tkM=pos?vend/pos:0;
     $("foot").textContent="";
-    $("foot").append(el("tr",null,el("td",null,"Mês"),el("td",null,brl(vend)),el("td",null,num(pos)),el("td",null,pos?brl(tkM,2):"—"),el("td",null,""),el("td",null,mv?pct(vend/mv*100):""),el("td",null,`${lancados} dia(s) lançados`)));
+    $("foot").append(el("tr",null,el("td",null,"Mês"),el("td",null,brl(vend)),el("td",null,num(pos)),el("td",null,pos?brl(tkM,2):"—"),el("td",null,""),el("td",null,mv?pct(vend/mv*100):""),el("td",null,`${Central.pl(lancados,"dia lançado","dias lançados")}`)));
   }
   /* ---------- Site Lopes no Microsoft Clarity ----------
      A rotina grava em metas_mensais/clarity-AAAA-MM os números do mês até ontem (atual) e do mesmo intervalo de dias
@@ -405,7 +405,7 @@ table.cc{min-width:760px}
             g.dec?el("div",{class:"row2"},el("div",{class:"field"},el("label",{for:g.k+"rec"},g.rec+" (R$)"),iRec),el("div",{class:"field"},el("label",{for:g.k+"cus"},g.cus+" (R$)"),iCus)):null,
             el("div",{class:"row2"},el("div",{class:"field"},el("label",{for:g.k+"m"},g.dec?"Meta de ROAS":"Meta de "+g.mt),im),el("div",{class:"field"},el("label",{for:g.k+"r"},g.dec?"ROAS realizado":"Realizado ("+g.mt+")"),ir)),
             el("div",{class:"rest"}),el("span",{class:"hint auto"}),
-            g.k==="in_lopes"?el("label",{class:"btn sm li-up",title:"LinkedIn › página › Análises › Conteúdo › Exportar (o mês inteiro)"},"Subir exportação do LinkedIn (impressões pagas)",
+            g.k==="in_lopes"?el("label",{class:"btn sm li-up",title:"LinkedIn › página › Análises › Conteúdo › Exportar (o mês inteiro)"},"Enviar exportação do LinkedIn (impressões pagas)",
               el("input",{type:"file",accept:".xls,.xlsx,.csv",hidden:"",onchange:ev=>{const f=ev.target.files[0];ev.target.value="";if(f)subirLinkedIn(f);}})):null));});
         mx.append(el("div",{class:"emp",style:`--ec:var(${e.c});--eb:var(${e.b})`},el("header",null,el("b",null,e.n),el("span",{class:"eyebrow",style:"color:inherit"},e.sub)),body));});}
     ALC.forEach(g=>{const box=mx.querySelector(`[data-g="${g.k}"]`); const v=val(g.k), meta=+v.meta||0, real=+v.realizado||0, p=meta?real/meta*100:0;
@@ -486,10 +486,10 @@ table.cc{min-width:760px}
         el("div",{style:"display:flex;gap:8px;flex-wrap:wrap"},el("button",{class:"btn",type:"button",onclick:pdf},"Exportar relatório PDF"))),
       el("p",{class:"hint",style:"margin:0"},"Os custos aprovados em Eventos, Redes sociais, Tráfego pago, Brindes e Produção de material entram aqui automaticamente, no centro de custo de cada um. Só o que está aprovado conta como realizado."),
       el("div",{class:"ck"},
-        el("div",null,el("small",null,"Projetado no mês"),el("b",null,brl(P,2))),
-        el("div",{class:"ok"},el("small",null,"Realizado (aprovado)"),el("b",null,brl(Rr,2)),el("span",null,P?pct(p)+" do projetado":"defina o projetado abaixo")),
+        el("div",null,el("small",null,"Previsto no mês"),el("b",null,brl(P,2))),
+        el("div",{class:"ok"},el("small",null,"Realizado (aprovado)"),el("b",null,brl(Rr,2)),el("span",null,P?pct(p)+" do previsto":"defina o previsto abaixo")),
         el("div",{class:"warn"},el("small",null,"Aguardando aprovação"),el("b",null,brl(PeT,2)),el("span",null,nPe?`${nPe} lançamento${nPe===1?"":"s"}`+(PeT-Pe>0.004?` · ${brl(Pe,2)} deste mês`:" · todos deste mês"):"nada pendente")),
-        el("div",{class:S<0?"bad":""},el("small",null,S<0?"Acima do projetado":"Saldo do mês"),el("b",null,brl(Math.abs(S),2)),el("span",null,Pe&&S>=0?`${brl(Math.max(0,S-Pe),2)} se os pendentes forem aprovados`:""))),
+        el("div",{class:S<0?"bad":""},el("small",null,S<0?"Acima do previsto":"Saldo do mês"),el("b",null,brl(Math.abs(S),2)),el("span",null,Pe&&S>=0?`${brl(Math.max(0,S-Pe),2)} se os pendentes forem aprovados`:""))),
       el("div",{class:"cmeter"},el("i",{class:"pe",style:`width:${Math.min(100,P?(Rr+Pe)/P*100:0)}%`}),el("i",{style:`width:${Math.min(100,p)}%;background:var(${p>100?"--bad":p>85?"--warn":"--ok"})`}))));
     // aprovações
     const pend=state.itens.filter(i=>i.status==="pendente").sort((a,b)=>(a.data||"").localeCompare(b.data||""));
@@ -529,13 +529,13 @@ table.cc{min-width:760px}
     const tb=el("tbody");
     cc.forEach(x=>{const s=x.proj-x.real,pp=x.proj?x.real/x.proj*100:(x.real?101:0);
       tb.append(el("tr",null,el("td",{class:"l"},el("b",null,x.nome)),
-        el("td",null,el("input",{type:"text",class:"pin money",id:"pj-"+x.id,inputmode:"decimal",value:x.proj?num(x.proj):"",placeholder:"0,00","aria-label":"Projetado "+x.nome,readonly:Custos.isAdmin()?null:"readonly",title:Custos.isAdmin()?null:"Projetado definido pelo gerente do setor",
+        el("td",null,el("input",{type:"text",class:"pin money",id:"pj-"+x.id,inputmode:"decimal",value:x.proj?num(x.proj):"",placeholder:"0,00","aria-label":"Previsto "+x.nome,readonly:Custos.isAdmin()?null:"readonly",title:Custos.isAdmin()?null:"Previsto definido pelo gerente do setor",
           onchange:ev=>saveProj(x.id,parseBR(ev.target.value)),onblur:ev=>{const v=parseBR(ev.target.value);ev.target.value=v?num(v):"";}})),
         el("td",null,brl(x.real,2)),el("td",{class:"pe"},x.pend?brl(x.pend,2):"—"),el("td",{class:s<0?"neg":""},(s<0?"− ":"")+brl(Math.abs(s),2)),
-        el("td",{class:"l"},el("div",{class:"minib"},el("i",{style:`width:${Math.min(100,pp)}%;background:var(${pp>100?"--bad":pp>85?"--warn":"--ok"})`})),el("span",{class:"hint"},x.proj?pct(pp):x.real?"sem projetado":""))));});
-    B.append(el("div",{class:"box"},el("div",{style:"display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline"},el("h2",null,"Total por centro de custo"),el("span",{class:"hint"},Custos.isAdmin()?"Digite o projetado do mês de cada centro. Salva sozinho.":"🔒 O projetado é definido pelo gerente do setor.")),
+        el("td",{class:"l"},el("div",{class:"minib"},el("i",{style:`width:${Math.min(100,pp)}%;background:var(${pp>100?"--bad":pp>85?"--warn":"--ok"})`})),el("span",{class:"hint"},x.proj?pct(pp):x.real?"sem previsto":""))));});
+    B.append(el("div",{class:"box"},el("div",{style:"display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline"},el("h2",null,"Total por centro de custo"),el("span",{class:"hint"},Custos.isAdmin()?"Digite o previsto do mês de cada centro. Salva sozinho.":"🔒 O previsto é definido pelo gerente do setor.")),
       itensBox(),
-      el("div",{class:"tw"},el("table",{class:"ct cc"},el("thead",null,el("tr",null,el("th",{class:"l"},"Centro de custo"),el("th",null,"Projetado (R$)"),el("th",null,"Realizado"),el("th",null,"Aguardando"),el("th",null,"Saldo"),el("th",{class:"l"},"Uso"))),tb,
+      el("div",{class:"tw"},el("table",{class:"ct cc"},el("thead",null,el("tr",null,el("th",{class:"l"},"Centro de custo"),el("th",null,"Previsto (R$)"),el("th",null,"Realizado"),el("th",null,"Aguardando"),el("th",null,"Saldo"),el("th",{class:"l"},"Uso"))),tb,
         el("tfoot",null,el("tr",null,el("td",{class:"l"},"Total do setor"),el("td",null,brl(P,2)),el("td",null,brl(Rr,2)),el("td",null,brl(Pe,2)),el("td",{class:S<0?"neg":""},(S<0?"− ":"")+brl(Math.abs(S),2)),el("td",{class:"l"},P?pct(p):"")))))));
     // centros de custo (admin)
     B.append(centrosBox());
@@ -580,11 +580,11 @@ table.cc{min-width:760px}
       qs.forEach(x=>{if(x!==q&&x.fornecedor&&+x.unit>0)nao.push(["Evento: "+e.nome,it.item,x.fornecedor,brl(tot(x),2),q?brl(tot(x)-tot(q),2):"—",x.cond||""]);});}));
     try{await Relatorio.gerar({titulo:"Relatório de custos do setor de Marketing",subtitulo:`${MESES[M]} de ${Y}`,arquivo:`custos-marketing-${mk()}.pdf`,
       info:[["Período",`${MESES[M]} de ${Y}`],["Critério","Realizado = custos aprovados por administrador. Pendentes e recusados aparecem em tabelas separadas."]],
-      resumo:[["Projetado no mês",brl(P,2)],["Realizado (aprovado)",brl(Rr,2)],["Aguardando aprovação",brl(pe.reduce((s,i)=>s+i.valor,0),2)],["Saldo",brl(P-Rr,2)]],
+      resumo:[["Previsto no mês",brl(P,2)],["Realizado (aprovado)",brl(Rr,2)],["Aguardando aprovação",brl(pe.reduce((s,i)=>s+i.valor,0),2)],["Saldo",brl(P-Rr,2)]],
       secoes:[
-        {titulo:"Total por centro de custo",colunas:[{h:"Centro de custo"},{h:"Projetado",r:1},{h:"Realizado",r:1},{h:"Aguardando",r:1},{h:"Saldo",r:1},{h:"% usado",r:1}],
+        {titulo:"Total por centro de custo",colunas:[{h:"Centro de custo"},{h:"Previsto",r:1},{h:"Realizado",r:1},{h:"Aguardando",r:1},{h:"Saldo",r:1},{h:"% usado",r:1}],
           linhas:cc.map(x=>[x.nome,brl(x.proj,2),brl(x.real,2),brl(x.pend,2),brl(x.proj-x.real,2),x.proj?pct(x.real/x.proj*100):"—"]),total:["Total",brl(P,2),brl(Rr,2),brl(pe.reduce((s,i)=>s+i.valor,0),2),brl(P-Rr,2),P?pct(Rr/P*100):"—"]},
-        ...((projDoc().itens||[]).length?[{titulo:"Projetado — itens do planejamento financeiro",nota:projDoc().fonte||"",colunas:[{h:"Centro de custo"},{h:"Item planejado"},{h:"Valor",r:1}],
+        ...((projDoc().itens||[]).length?[{titulo:"Previsto — itens do planejamento financeiro",nota:projDoc().fonte||"",colunas:[{h:"Centro de custo"},{h:"Item planejado"},{h:"Valor",r:1}],
           linhas:projDoc().itens.map(x=>[Custos.centroRotulo(x.centro,state.centros),x.item,brl(x.valor,2)]),total:["Total","",brl(projDoc().itens.reduce((s,x)=>s+(+x.valor||0),0),2)]}]:[]),
         {titulo:"Custos aprovados",colunas:[{h:"Data"},{h:"Origem"},{h:"Centro"},{h:"Descrição"},{h:"Fornecedor"},{h:"NF"},{h:"Valor",r:1},{h:"Aprovado por"},{h:"Em"}],
           linhas:ap.sort((a,b)=>(a.data||"").localeCompare(b.data||"")).map(i=>linha(i).concat([un(i.aprovadoPor),fdt(i.aprovadoEm)])),total:["","","","","","Total",brl(Rr,2),"",""]},

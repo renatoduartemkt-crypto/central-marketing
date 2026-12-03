@@ -143,10 +143,10 @@
 <script src="assets/js/marca.js?v=20261202a" charset="utf-8"></script>
 <script src="assets/js/store.js?v=20261202a" charset="utf-8"></script>
 <script src="assets/js/auth.js?v=20261202d" charset="utf-8"></script>
-<script src="assets/js/layout.js?v=20261202d" charset="utf-8"></script>
-<script src="assets/js/resultados.js?v=20261202b" charset="utf-8"></script>
-<script src="assets/js/custos.js?v=20261202a" charset="utf-8"></script>
-<script src="assets/js/whats.js?v=20261202b" charset="utf-8"></script>
+<script src="assets/js/layout.js?v=20261202f" charset="utf-8"></script>
+<script src="assets/js/resultados.js?v=20261202f" charset="utf-8"></script>
+<script src="assets/js/custos.js?v=20261202f" charset="utf-8"></script>
+<script src="assets/js/whats.js?v=20261202f" charset="utf-8"></script>
 <script>
 (function(){
   const $=id=>document.getElementById(id);
@@ -202,7 +202,7 @@
     if(!A){ // sem números do Meta neste mês: usa o investido lançado nas campanhas
       const vi=L.reduce((s,c)=>s+(+c.verbaInvestida||0),0), k=s=>L.filter(c=>stc(c)===s).length;
       m.append(head("Tráfego pago","trafego.html",perMes()),
-        el("div",{class:"kpi"},el("b",null,brl(vi)),el("span",null,`investidos no mês de ${brl(vp)} projetados · ${vp?Central.pct1(vi/vp*100):0}%`)),
+        el("div",{class:"kpi"},el("b",null,brl(vi)),el("span",null,`investidos no mês de ${brl(vp)} previstos · ${vp?Central.pct1(vi/vp*100):0}%`)),
         meter([[vi,"var(--ok)"],[Math.max(0,vp-vi),"var(--surface-2)"]]),
         el("div",{class:"rows"},row("Ativas",k("ativa"),"var(--ok)"),row("Em planejamento",k("planejamento"),"var(--warn)"),row("Inativas",k("inativa"),"var(--muted)")),
         el("p",{class:"foot"},"Sem números do Meta Ads neste mês: valor lançado nas campanhas."),gBox);
@@ -213,7 +213,7 @@
     const ig=(A.plataformas||{}).instagram; // alcance pago só no Instagram (entra na meta de alcance do Instagram Lopes)
     const ativas=(A.campanhas||[]).filter(c=>c.status==="ACTIVE").length, cpl=(g,l)=>l?brl0(g/l):"—", ant=v=>w0?`sem. ant. ${v}`:null;
     put(m,head("Tráfego pago","trafego.html",perMes(ate)),
-      el("div",{class:"kpi"},el("b",null,brl(gasto)),el("span",null,vp?`investidos de ${brl(vp)} projetados · ${Central.pct1(gasto/vp*100)}%`:"investidos no mês (Meta Ads)")),
+      el("div",{class:"kpi"},el("b",null,brl(gasto)),el("span",null,vp?`investidos de ${brl(vp)} previstos · ${Central.pct1(gasto/vp*100)}%`:"investidos no mês (Meta Ads)")),
       meter(vp?[[Math.min(gasto,vp),"var(--ok)"],[Math.max(0,vp-gasto),"var(--surface-2)"]]:[[1,"var(--ok)"]]),
       el("div",{class:"rows"},row("Leads no mês (formulário + WhatsApp)",num(leads),"var(--ok)"),row("Custo por lead",leads?brl(gasto/leads):"—","var(--info)"),
         row("Pessoas alcançadas pelos anúncios"+(ig?` (${curto(ig.alcance)} no Instagram)`:""),curto(t.alcance),"var(--accent)"),row("Campanhas ativas no Meta",num(ativas))),
@@ -221,7 +221,7 @@
         el("div",{class:"tiles q3"},tile(brl0(w.g),"investidos",ant(w0&&brl0(w0.g))),tile(num(w.l),"leads",ant(w0&&num(w0.l))),tile(cpl(w.g,w.l),"custo por lead",ant(w0&&cpl(w0.g,w0.l))))),gBox);}
   function renderRedes(){const m=$("mRedes");m.textContent="";
     const L=D.posts.filter(p=>(p.data||"").slice(0,7)===mk());
-    const S=[["ideia","Ideia","var(--muted)"],["producao","Em produção","var(--warn)"],["programado","Programado","var(--info)"],["postado","Postado","var(--ok)"],["derrubado","Derrubado","var(--bad)"]];
+    const S=[["ideia","Ideia","var(--muted)"],["producao","Em produção","var(--warn)"],["programado","Programado","var(--info)"],["postado","Publicado","var(--ok)"],["derrubado","Cancelado","var(--bad)"]];
     const c=k=>L.filter(p=>(p.status||"ideia")===k).length;
     const R=D.mensais["social-"+mk()], ig=R&&R.redes&&R.redes.instagram, li=R&&R.redes&&R.redes.linkedin;
     const O=["postado","programado","producao","ideia","derrubado"].map(k=>S.find(s=>s[0]===k)), vis=O.filter(s=>s[0]!=="derrubado"||c("derrubado"));
@@ -377,9 +377,9 @@
   /* WhatsApp: dois cartões curtos (assets/js/whats.js). Detalhes, listas e envio das planilhas ficam em whatsapp.html */
   function renderWhats(){const W=D.mensais["whats-"+mk()], adm=window.Custos&&Custos.isAdmin(), per=`Mês · ${MESES[M]}`;
     D.vazio.mWa=!(W&&W.disparos);D.vazio.mFun=!(W&&W.vendas);
-    const vz="Suba as planilhas em Ver detalhes.";
-    const a=$("mWa");a.textContent="";a.append(...Whats.cardDisparos(W,{link:`whatsapp.html?mes=${mk()}`,lab:"Ver detalhes ›",per,vazio:vz&&"Os disparos deste mês ainda não foram enviados. "+vz}));
-    const b=$("mFun");b.textContent="";b.append(...Whats.cardFunil(W,{link:`whatsapp.html?mes=${mk()}#funil`,lab:"Ver detalhes ›",per,vazio:vz&&"O relatório de vendas por canal ainda não foi enviado. "+vz}));}
+    const vz="Envie as planilhas em Ver detalhes.";
+    const a=$("mWa");a.textContent="";a.append(...Whats.cardDisparos(W,{link:`whatsapp.html?mes=${mk()}`,lab:"Ver detalhes ›",per,vazio:vz&&"A planilha de disparos deste mês ainda não foi enviada. "+vz}));
+    const b=$("mFun");b.textContent="";b.append(...Whats.cardFunil(W,{link:`whatsapp.html?mes=${mk()}#funil`,lab:"Ver detalhes ›",per,vazio:vz&&"A planilha de vendas por canal deste mês ainda não foi enviada. "+vz}));}
   function render(){$("mTitle").textContent=`${MESES[M]} ${Y}`;D.vazio={};renderEmail();renderTraf();renderRedes();renderWhats();renderMetas();renderRes();renderAgenda();renderSelo();renderVazios();renderPend();}
   $("prevM").onclick=()=>{rdEdit=false;M--;if(M<0){M=11;Y--;}render();};
   $("nextM").onclick=()=>{rdEdit=false;M++;if(M>11){M=0;Y++;}render();};

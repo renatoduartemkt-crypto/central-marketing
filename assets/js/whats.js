@@ -161,8 +161,8 @@
 
   /* Disparos = nutrição e reativação: a mensagem vai só para clientes inativos há mais de 90 dias, e o relatório
      só conta orçamento, carrinho e compra que aconteceram DEPOIS do envio. Reativado = comprou em até 30 dias. */
-  function cardDisparos(W,o){o=o||{};const dis=cruzar(W), out=[head("WhatsApp · nutrição de inativos",o.link,dis&&dis.ini?`Disparos de ${dm(dis.ini)} a ${dm(dis.ate)}`:o.per,o.lab)];
-    if(!dis){out.push(el("p",{class:"foot"},o.vazio||"Os disparos deste mês ainda não foram enviados."));return out;}
+  function cardDisparos(W,o){o=o||{};const dis=cruzar(W), out=[head("WhatsApp · disparos",o.link,dis&&dis.ini?`Disparos de ${dm(dis.ini)} a ${dm(dis.ate)}`:o.per,o.lab)];
+    if(!dis){out.push(el("p",{class:"foot"},o.vazio||"A planilha de disparos deste mês ainda não foi enviada."));return out;}
     const R=resumoDisparos(dis), g=R.g;
     out.push(el("div",{class:"kpi"},el("b",null,num(R.msgs)),el("span",null,`mensagens para inativos há +90 dias · ${R.ativas} de ${R.camps} ${plural(R.camps,"campanha ativa","campanhas ativas")}`)),
       meter([[g.comp,"var(--ok)"],[g.orc,"var(--warn)"],[g.resp,"var(--info)"],[g.sem,"var(--surface-2)"]]),
@@ -187,7 +187,7 @@
   /* Jornada do site = todos os clientes que passaram pelo site no período (ativos ou não, com RCA ou não).
      Objetivo diferente dos disparos: aqui não entra WhatsApp. O cruzamento fica só na validação (validacao()). */
   function cardFunil(W,o){o=o||{};const ven=W&&W.vendas, out=[head("Jornada do site · orçamentos",o.link,ven&&ven.periodo?perTx(ven.periodo):o.per,o.lab)];
-    if(!ven){out.push(el("p",{class:"foot"},o.vazio||"O relatório de vendas por canal deste mês ainda não foi enviado."));return out;}
+    if(!ven){out.push(el("p",{class:"foot"},o.vazio||"A planilha de vendas por canal deste mês ainda não foi enviada."));return out;}
     const F=resumoFunil(ven), t=F.orcado||1;
     out.push(el("div",{class:"kpi"},el("b",null,`${Central.pct1(F.fechado/t*100)}%`),el("span",null,`dos ${brlC(F.orcado)} orçados no site já viraram pedido`)),
       meter([[F.fe.site,"var(--accent)"],[F.fe.cc,"var(--cc)"],[F.fe.fv,"var(--ok)"],[F.aberto,"var(--surface-2)"]]),

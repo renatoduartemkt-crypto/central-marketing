@@ -307,8 +307,8 @@ textarea{min-height:76px;resize:vertical}
 <script src="assets/js/marca.js" charset="utf-8"></script>
 <script src="assets/js/store.js" charset="utf-8"></script>
 <script src="assets/js/auth.js?v=20261202d" charset="utf-8"></script>
-<script src="assets/js/layout.js?v=20261202d" charset="utf-8"></script>
-<script src="assets/js/resultados.js?v=20261202b" charset="utf-8"></script>
+<script src="assets/js/layout.js?v=20261202f" charset="utf-8"></script>
+<script src="assets/js/resultados.js?v=20261202f" charset="utf-8"></script>
 <script>
 (function(){
   const NOW=new Date(); let YEAR=NOW.getFullYear(), MONTH=NOW.getMonth();
@@ -512,7 +512,7 @@ textarea{min-height:76px;resize:vertical}
     if(mode==="nao"){p.textContent="";return;}
     if(mode==="dias"&&!checked("rdow").length){p.textContent="Marque os dias da semana.";return;}
     if(!dates.length){p.className="hint warn";p.textContent="Nenhuma data de repetição até o fim do período escolhido.";return;}
-    p.textContent=`Serão criadas mais ${dates.length} cópia(s): ${dates.map(fmtDate).join(", ")}`+(skipped.length?` · feriado pulado: ${skipped.map(fmtDate).join(", ")}`:"");
+    p.textContent=`${dates.length===1?"Será criada mais 1 cópia":`Serão criadas mais ${dates.length} cópias`}: ${dates.map(fmtDate).join(", ")}`+(skipped.length?` · feriado pulado: ${skipped.map(fmtDate).join(", ")}`:"");
   }
   $("fData").addEventListener("input",dayHint);
   function syncAll(){const all=[...document.querySelectorAll("input[name=uf]")];$("uf-all").checked=all.every(i=>i.checked);}
@@ -522,7 +522,7 @@ textarea{min-height:76px;resize:vertical}
     const parts=[]; if(HOLIDAYS[v]){parts.push(HOLIDAYS[v]+": tráfego do site cai bastante");h.className="hint warn";}
     else if(di>=5){parts.push("Fim de semana: sábado teve o pior CTR do semestre (0,17%)");h.className="hint warn";}
     else if(BEST.has(di))parts.push(`${DOW[di]}: um dos dias com melhor CTR no semestre`);
-    if(others)parts.push(`já há ${others} e-mail(s) neste dia`);
+    if(others)parts.push(`já há ${Central.pl(others,"e-mail","e-mails")} neste dia`);
     h.textContent=parts.join(" · ");}
 
   function setRadio(name,val){document.querySelectorAll(`input[name=${name}]`).forEach(i=>i.checked=i.value===val);}
@@ -580,7 +580,7 @@ textarea{min-height:76px;resize:vertical}
          const {dates}=repeatDates(); let made=0;
          if(dates.length){const serie="s"+Date.now().toString(36);
            for(const d of dates){const copy=Object.assign({},body,{data:d,serie,execucao:body.execucao==="enviado"?"nao_enviado":body.execucao});await col.add(copy);made++;}}
-         const[yy,mm]=data.split("-").map(Number); YEAR=yy; MONTH=mm-1; closeForm(); render(); toast((wasEdit?"E-mail atualizado":"E-mail salvo")+(made?` + ${made} repetição(ões)`:"")); }
+         const[yy,mm]=data.split("-").map(Number); YEAR=yy; MONTH=mm-1; closeForm(); render(); toast((wasEdit?"E-mail atualizado":"E-mail salvo")+(made?` + ${Central.pl(made,"repetição","repetições")}`:"")); }
     catch(err){showErr(err);} finally{btn.disabled=false;}
   });
 

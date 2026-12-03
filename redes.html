@@ -269,12 +269,12 @@ textarea{min-height:76px;resize:vertical}
 <script src="assets/js/marca.js" charset="utf-8"></script>
 <script src="assets/js/store.js" charset="utf-8"></script>
 <script src="assets/js/auth.js?v=20261202d" charset="utf-8"></script>
-<script src="assets/js/layout.js?v=20261202d" charset="utf-8"></script>
-<script src="assets/js/resultados.js?v=20261202b" charset="utf-8"></script>
-<script src="assets/js/custos.js" charset="utf-8"></script>
+<script src="assets/js/layout.js?v=20261202f" charset="utf-8"></script>
+<script src="assets/js/resultados.js?v=20261202f" charset="utf-8"></script>
+<script src="assets/js/custos.js?v=20261202f" charset="utf-8"></script>
 <script>
 (function(){
-  const REDES=[{k:"instagram",n:"Instagram",ab:"IG"},{k:"facebook",n:"Facebook",ab:"FB"},{k:"whatsapp",n:"WhatsApp",ab:"WA"},{k:"linkedin",n:"LinkedIn",ab:"IN"},{k:"blog",n:"Blog",ab:"BL"}];
+  const REDES=[{k:"instagram",n:"Instagram",ab:"IG"},{k:"facebook",n:"Facebook",ab:"FB"},{k:"whatsapp",n:"WhatsApp",ab:"WA"},{k:"linkedin",n:"LinkedIn",ab:"LI"},{k:"blog",n:"Blog",ab:"BL"}];
   const PERFIS=[{k:"lopes",n:"Distribuidora Lopes",ab:"Lopes",c:"--p-lopes",b:"--p-lopes-bg"},{k:"a2j",n:"A2J",ab:"A2J",c:"--p-a2j",b:"--p-a2j-bg"},{k:"grupo",n:"Grupo Lopes",ab:"Grupo",c:"--p-grupo",b:"--p-grupo-bg"}];
   const TIPOS=[{k:"feed",n:"Feed"},{k:"stories",n:"Stories"},{k:"reels",n:"Reels"},{k:"estatico",n:"Estático"},{k:"carrossel",n:"Carrossel"},{k:"artigo",n:"Artigo (blog)"}];
   const temasOf=p=>Array.isArray(p.temas)?p.temas:(p.tema?[p.tema]:[]);
@@ -282,7 +282,7 @@ textarea{min-height:76px;resize:vertical}
   const tiposOf=p=>Array.isArray(p.tipos)?p.tipos:(p.tipo?[p.tipo]:[]);
   const tiposLabel=p=>tiposOf(p).map(k=>(by(TIPOS,k)||{n:k}).n).join(" + ");
   const TEMAS=[{k:"institucional",n:"Institucional"},{k:"engajamento",n:"Engajamento"},{k:"video_tecnico",n:"Vídeo Técnico"},{k:"colab",n:"Colab"},{k:"visita_tecnica",n:"Visita técnica"},{k:"review",n:"Review"},{k:"cobertura_evento",n:"Cobertura de evento"},{k:"evento",n:"Evento"},{k:"data_comemorativa",n:"Data comemorativa"},{k:"informativo",n:"Informativo"}];
-  const STATUS=[{k:"ideia",n:"Ideia",c:"--s-ideia"},{k:"producao",n:"Em produção",c:"--s-prod"},{k:"programado",n:"Programado",c:"--s-prog"},{k:"postado",n:"Postado",c:"--s-post"},{k:"derrubado",n:"Derrubado",c:"--s-derr"}];
+  const STATUS=[{k:"ideia",n:"Ideia",c:"--s-ideia"},{k:"producao",n:"Em produção",c:"--s-prod"},{k:"programado",n:"Programado",c:"--s-prog"},{k:"postado",n:"Publicado",c:"--s-post"},{k:"derrubado",n:"Cancelado",c:"--s-derr"}];
   const DOW=["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"];
   const MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
   const $=id=>document.getElementById(id);
@@ -385,7 +385,7 @@ textarea{min-height:76px;resize:vertical}
 
   function renderLegend(){const l=$("legend");l.textContent="";
     PERFIS.forEach(p=>l.append(el("span",{style:`--c:var(${p.c})`},el("i"),p.n)));
-    l.append(el("span",null,"IG Instagram · FB Facebook · WA WhatsApp · IN LinkedIn"));
+    l.append(el("span",null,"IG Instagram · FB Facebook · WA WhatsApp · LI LinkedIn · BL Blog · PM Plano de marketing"));
     if(canWrite)l.append(el("span",null,"Arraste os posts para trocar a data (calendário) ou o status (kanban)."));}
 
   let mensais={};
@@ -431,7 +431,7 @@ textarea{min-height:76px;resize:vertical}
     const st=$("iData").value; if(mode!=="nao"&&!$("iRepAte").value&&st)$("iRepAte").value=mode==="ano"?proxAno(st):mode==="mes"?addDays(st,182):endOfMonth(st);
     const p=$("repPrev"); if(mode==="nao"){p.textContent="";return;}
     if(mode==="dias"&&!checks("rdow").length){p.textContent="Marque os dias da semana.";return;}
-    const d=repDates(); const np=Math.max(1,checks("perfil").length); p.textContent=d.length?`Serão criadas mais ${d.length*np} cópia(s)${np>1?` (${d.length} datas × ${np} perfis)`:""}: ${d.slice(0,12).map(fd).join(", ")}${d.length>12?"…":""}`:"Nenhuma data de repetição no período escolhido.";}
+    const d=repDates(); const np=Math.max(1,checks("perfil").length); p.textContent=d.length?`${d.length*np===1?"Será criada mais 1 cópia":`Serão criadas mais ${d.length*np} cópias`}${np>1?` (${d.length} datas × ${np} perfis)`:""}: ${d.slice(0,12).map(fd).join(", ")}${d.length>12?"…":""}`:"Nenhuma data de repetição no período escolhido.";}
   function syncPerfilHint(){const n=checks("perfil").length;$("perfilHint").textContent=n>1?`Serão criados ${n} cards, um para cada perfil.`:"";syncRep&&syncRep();}
   $("oPerfil").addEventListener("change",syncPerfilHint);
   function openForm(p,date,asCopy){
@@ -452,13 +452,13 @@ textarea{min-height:76px;resize:vertical}
   const nt=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
   const jaRepetido=p=>{const d=proxAno(p.data),pf=(p.perfis||[])[0];return posts.some(x=>x.id!==p.id&&x.data===d&&(x.repetidoDe===p.id||(nt(x.titulo)===nt(p.titulo)&&(x.perfis||[])[0]===pf)));};
   async function repetirAno(lista){
-    const L=lista.filter(p=>p&&p.data&&!jaRepetido(p)); if(!L.length){toast("Esse(s) post(s) já foram repetidos no próximo ano.");return 0;}
+    const L=lista.filter(p=>p&&p.data&&!jaRepetido(p)); if(!L.length){toast(lista.length===1?"Esse post já foi repetido no próximo ano.":"Esses posts já foram repetidos no próximo ano.");return 0;}
     let n=0; const agora=new Date().toISOString();
     try{for(const p of L){const c={};camposCopia.forEach(k=>{if(p[k]!==undefined)c[k]=p[k];});
         if(p.tipo&&!c.tipos)c.tipos=tiposOf(p); if(p.tema&&!c.temas)c.temas=temasOf(p);
         Object.assign(c,{data:proxAno(p.data),status:"ideia",repetidoDe:p.id,criadoEm:agora,atualizadoEm:agora});
         await col.add(c); n++;}
-      toast(`${n} post(s) copiados para ${p0ano(L)} · confira o dia da semana de cada um`);}
+      toast(`${Central.pl(n,"post copiado","posts copiados")} para ${p0ano(L)} · confira o dia da semana de cada um`);}
     catch(e){toast("Não foi possível copiar todos os posts. Tente de novo.");}
     return n;}
   const p0ano=L=>{const a=[...new Set(L.map(p=>proxAno(p.data).slice(0,4)))];return a.join(", ");};
@@ -512,7 +512,7 @@ textarea{min-height:76px;resize:vertical}
       if(dates.length){const serie="s"+Date.now().toString(36); const st=["postado","derrubado"].includes(body.status)?"ideia":body.status;
         for(const d of dates)for(const pf of perfis){await col.add(Object.assign(bodyFor(pf),{data:d,status:st,serie}));made++;}}
       const [y,m]=data.split("-").map(Number); Y=y; M=m-1; closeForm();
-      toast((wasEdit?"Post atualizado":"Post salvo")+(cards>1?` · ${cards} cards, um por perfil`:"")+(made?` + ${made} repetição(ões)`:"")); render();}
+      toast((wasEdit?"Post atualizado":"Post salvo")+(cards>1?` · ${cards} cards, um por perfil`:"")+(made?` + ${Central.pl(made,"repetição","repetições")}`:"")); render();}
     catch(e){showErr(e);}finally{btn.disabled=false;}
   });
 

@@ -212,7 +212,7 @@ td.tt{font-weight:600;max-width:340px}
 <header id="app-nav"></header>
 <div class="wrap">
   <div class="top">
-    <div><div class="eyebrow">Demandas do setor de Marketing</div><h1>Tarefas <span>da equipe</span></h1></div>
+    <div><div class="eyebrow">Setor de Marketing</div><h1>Tarefas <span>da equipe</span></h1></div>
     <button class="btn primary" type="button" id="newBtn">+ Nova tarefa</button>
   </div>
 
@@ -259,7 +259,7 @@ td.tt{font-weight:600;max-width:340px}
     </div>
     <div class="pb">
       <div class="props">
-        <label for="iFase">Fase da demanda</label><select id="iFase"></select>
+        <label for="iFase">Fase</label><select id="iFase"></select>
         <span class="lab">Prioridade</span><div class="opts" id="oPri"></div>
         <label for="iIni">Data de início</label><input type="date" id="iIni">
         <label for="iEnt">Data de entrega</label><input type="date" id="iEnt">
@@ -310,7 +310,7 @@ td.tt{font-weight:600;max-width:340px}
       </div>
 
       <div class="sec" id="secTransf">
-        <h3>Transferir demanda <small>passa a tarefa de um colaborador para outro e muda a fase</small></h3>
+        <h3>Transferir tarefa <small>passa a tarefa de um colaborador para outro e muda a fase</small></h3>
         <div class="tr3">
           <div class="field"><label for="tDe">De</label><select id="tDe"></select></div>
           <div class="field"><label for="tPara">Para</label><select id="tPara"></select></div>
@@ -340,7 +340,7 @@ td.tt{font-weight:600;max-width:340px}
 <script src="assets/js/marca.js" charset="utf-8"></script>
 <script src="assets/js/store.js" charset="utf-8"></script>
 <script src="assets/js/auth.js?v=20261202d" charset="utf-8"></script>
-<script src="assets/js/layout.js?v=20261202d" charset="utf-8"></script>
+<script src="assets/js/layout.js?v=20261202f" charset="utf-8"></script>
 <script src="assets/js/anexos.js" charset="utf-8"></script>
 <script>
 (function(){
@@ -489,7 +489,7 @@ td.tt{font-weight:600;max-width:340px}
         patch(t,{entrega:s},Object.assign({tipo:"entrega",de:t.entrega||"",para:s},mot?{motivo:mot}:{}));});
       g.append(c);}
     const tail=(7-(lead+days)%7)%7;for(let i=0;i<tail;i++)g.append(el("div",{class:"day out"}));
-    const sem=L.filter(t=>!t.entrega).length; if(sem)$("grid").after(el("p",{class:"hint",id:"semEnt"},`${sem} tarefa(s) sem data de entrega não aparecem no calendário.`));}
+    const sem=L.filter(t=>!t.entrega).length; if(sem)$("grid").after(el("p",{class:"hint",id:"semEnt"},`${Central.pl(sem,"tarefa","tarefas")} sem data de entrega ${sem===1?"não aparece":"não aparecem"} no calendário.`));}
   $("prevM").onclick=()=>{M--;if(M<0){M=11;Y--;}render();};
   $("nextM").onclick=()=>{M++;if(M>11){M=0;Y++;}render();};
 
@@ -516,10 +516,10 @@ td.tt{font-weight:600;max-width:340px}
     if(!users.length)h.append(el("span",{class:"hint"},"Nenhum usuário cadastrado."));
     users.slice().sort((a,b)=>(a.nome||a.email).localeCompare(b.nome||b.email)).forEach(u=>h.append(el("label",{class:"opt"},el("input",{type:"checkbox",name:"resp",value:u.email,id:"resp-"+Auth.docId(u.email),checked:(sel||[]).includes(u.email)?true:null}),el("span",null,el("i",{class:"av"},ini(u.nome||u.email)),u.nome||u.email))));}
   const fillSel=(id,items,val)=>{const s=$(id);s.textContent="";items.forEach(i=>s.append(el("option",{value:i.k},i.n)));if(val!=null)s.value=val;};
-  function renderMeta(t){$("meta").textContent=t?`Criada por ${userName(t.criadoPor)||"—"}${t.criadoEm?" em "+fdt(t.criadoEm):""}${t.atualizadoEm?" · atualizada em "+fdt(t.atualizadoEm):""}`:"Nova tarefa · preencha e clique em Salvar";}
+  function renderMeta(t){$("meta").textContent=t?`Criada por ${userName(t.criadoPor)||"—"}${t.criadoEm?" em "+fdt(t.criadoEm):""}${t.atualizadoEm?" · atualizada em "+fdt(t.atualizadoEm):""}`:"Nova tarefa. Comentários, anexos, transferência e repetição ficam disponíveis depois de salvar.";}
   function renderComments(t){const l=$("cList");l.textContent="";const cs=(t&&t.comentarios)||[];
     $("cCount").textContent=cs.length?`${cs.length}`:"";
-    if(!cs.length)l.append(el("p",{class:"hint"},t?"Nenhum comentário ainda.":"Salve a tarefa para comentar."));
+    if(!cs.length)l.append(el("p",{class:"hint"},t?"Nenhum comentário ainda.":null));
     cs.forEach(c=>l.append(el("div",{class:"cm"},el("span",{class:"av"},ini(userName(c.autor))),el("div",{class:"bx"},el("b",null,userName(c.autor)),el("time",null,fdt(c.em)),el("p",null,c.texto)))));}
   function renderHist(t){const h=$("hList");h.textContent="";const H=((t&&t.historico)||[]).slice().reverse();
     if(!H.length){h.append(el("p",{class:"hint",style:"margin:0"},"Sem movimentações."));return;}
@@ -531,7 +531,7 @@ td.tt{font-weight:600;max-width:340px}
         x.motivo?[" · motivo: ",el("b",null,`“${x.motivo}”`)]:""];
       else if(x.tipo==="criada")txt=["Tarefa criada"];
       else if(x.tipo==="subtarefa")txt=[x.feito?"Subtarefa concluída: ":"Subtarefa reaberta: ",el("b",null,x.texto||"")];
-      else if(x.tipo==="repetida")txt=[x.origem?"Criada como repetição de outra tarefa":`Repetida em ${x.n} data(s): ${(x.datas||[]).map(fd).join(", ")}`];
+      else if(x.tipo==="repetida")txt=[x.origem?"Criada como repetição de outra tarefa":`Repetida em ${Central.pl(x.n,"data","datas")}: ${(x.datas||[]).map(fd).join(", ")}`];
       else txt=[x.tipo||"Alteração"];
       ul.append(el("li",null,...txt.flat(3),` · ${userName(x.por)} · ${fdt(x.em)}`));});h.append(ul);}
   function syncTransfer(t){const resp=(t&&t.responsaveis)||[];
@@ -539,7 +539,7 @@ td.tt{font-weight:600;max-width:340px}
     fillSel("tPara",users.map(u=>({k:u.email,n:u.nome||u.email})),"");
     fillSel("tFase",FASES,t?faseOf(t).k:"ideia");
     const on=!!t; ["tDe","tPara","tFase","tNota","tBtn"].forEach(id=>$(id).disabled=!on); ["cTxt","cBtn"].forEach(id=>$(id).disabled=!on);
-    $("tHint").textContent=on?"":"Salve a tarefa para poder transferir.";}
+    $("tHint").textContent="";}
 
   function openTask(t,preset){editingId=t?t.id:null;$("formErr").hidden=true;
     $("iTitulo").value=t?t.titulo||"":""; fillSel("iFase",FASES,t?faseOf(t).k:(preset&&preset.fase)||"a_fazer");
@@ -596,7 +596,7 @@ td.tt{font-weight:600;max-width:340px}
 
   /* ---------- anexos (arquivos guardados numa pasta privada do Drive) ---------- */
   function anxLoad(t){const box=$("anxBox");box.textContent="";
-    if(!t||!t.id){$("anxInfo").textContent="artes, briefings, comprovantes";box.append(el("p",{class:"hint",style:"margin:0"},"Salve a tarefa para anexar arquivos."));return;}
+    if(!t||!t.id){$("anxInfo").textContent="artes, briefings, comprovantes";return;}
     const atual=()=>tasks.find(x=>x.id===t.id)||t;
     const info=()=>{const n=(atual().anexos||[]).length;$("anxInfo").textContent=n?`${n} arquivo${n===1?"":"s"}`:"artes, briefings, comprovantes";};
     box.append(Anexos.widget({lista:()=>atual().anexos||[],podeEditar:true,ref:"tarefa: "+(t.titulo||""),nome:userName,aviso:toast,
@@ -616,7 +616,7 @@ td.tt{font-weight:600;max-width:340px}
   function stRender(){const L=$("stList");L.textContent="";const ok=subs.filter(x=>x.feito).length;
     $("stInfo").textContent=subs.length?`${ok} de ${subs.length} concluída${subs.length===1?"":"s"}`:"checklist com data e responsável";
     $("stBar").hidden=!subs.length;$("stBar").firstChild.style.width=(subs.length?ok/subs.length*100:0)+"%";
-    if(!subs.length)L.append(el("p",{class:"hint",style:"margin:0"},"Nenhuma subtarefa. Divida a demanda em etapas com prazo e responsável."));
+    if(!subs.length)L.append(el("p",{class:"hint",style:"margin:0"},"Nenhuma subtarefa. Divida a tarefa em subtarefas com prazo e responsável."));
     subs.forEach(x=>{const late=!x.feito&&x.data&&x.data<hoje();
       L.append(el("div",{class:"st-row"+(x.feito?" ok":"")+(late?" late":"")},
         el("input",{type:"checkbox","aria-label":"Concluir "+(x.texto||"subtarefa"),checked:x.feito?true:null,onchange:e=>{x.feito=e.target.checked;x.feitoEm=x.feito?new Date().toISOString():"";x.feitoPor=x.feito?me.email:"";stRender();stSave({tipo:"subtarefa",texto:x.texto,feito:x.feito});}}),
@@ -658,7 +658,7 @@ td.tt{font-weight:600;max-width:340px}
   function rpReset(t){rpExtras=[];$("rpData").value="";$("rpAte").value="";$("rpVezes").value="";document.querySelector("input[name=rpModo][value=datas]").checked=true;
     const on=!!(t&&t.id);["rpData","rpAdd","rpAte","rpVezes","rpBtn"].forEach(id=>$(id).disabled=!on);document.querySelectorAll("input[name=rpModo]").forEach(i=>i.disabled=!on);
     const irmas=t&&t.serie?tasks.filter(x=>x.serie===t.serie).length:0;
-    $("rpHint").textContent=!on?"Salve a tarefa para poder repetir.":irmas>1?`Esta tarefa faz parte de uma série com ${irmas} tarefas.`:"";rpRender();}
+    $("rpHint").textContent=!on?"":irmas>1?`Esta tarefa faz parte de uma série com ${irmas} tarefas.`:"";rpRender();}
   document.querySelectorAll("input[name=rpModo]").forEach(i=>i.addEventListener("change",rpRender));
   ["rpAte","rpVezes","iIni","iEnt"].forEach(id=>$(id).addEventListener("input",rpRender));
   $("rpAdd").onclick=()=>{const d=$("rpData").value;if(!d)return toast("Escolha a data.");if(d===rpBase())return toast("Essa já é a data desta tarefa.");if(!rpExtras.includes(d))rpExtras.push(d);$("rpData").value="";rpRender();};
@@ -676,7 +676,7 @@ td.tt{font-weight:600;max-width:340px}
         await col.add(c);n++;}
       await col.doc(t.id).update({serie,historico:(t.historico||[]).concat([histItem({tipo:"repetida",n,datas:ds})])});
       toast(`${n} ${n===1?"repetição criada":"repetições criadas"}`);rpReset(Object.assign({},t,{serie}));}
-    catch(_){toast(n?`${n} criada(s); as demais não foram salvas. Tente de novo.`:"Não foi possível criar as repetições.");}
+    catch(_){toast(n?`${Central.pl(n,"criada","criadas")}; as demais não foram salvas. Tente de novo.`:"Não foi possível criar as repetições.");}
     finally{btn.disabled=false;rpRender();}};
 
   Central.boot("tarefas",user=>{me=user;loadPref();

@@ -221,7 +221,7 @@
       const sum = (st, t) => L.filter(i => i.status === st && (!t || i.tipo === t)).reduce((s, i) => s + i.valor, 0);
       kpis.textContent = "";
       kpis.append(el("div", { class: "cx-kpi ok" }, el("small", null, "Aprovado no mês"), el("b", null, brl(sum("aprovado")))),
-        el("div", { class: "cx-kpi warn" }, el("small", null, "Aguardando aprovação"), el("b", null, brl(sum("pendente"))), el("span", null, `${L.filter(i => i.status === "pendente").length} lançamento(s)`)),
+        el("div", { class: "cx-kpi warn" }, el("small", null, "Aguardando aprovação"), el("b", null, brl(sum("pendente"))), el("span", null, Central.pl(L.filter(i => i.status === "pendente").length, "lançamento", "lançamentos"))),
         ...o.tipos.map(t => el("div", { class: "cx-kpi" }, el("small", null, t.n + " (aprovado)"), el("b", null, brl(sum("aprovado", t.k))))),
         el("div", { class: "cx-kpi" }, el("small", null, "Recusado"), el("b", null, brl(sum("recusado")))));
       filt.textContent = "";

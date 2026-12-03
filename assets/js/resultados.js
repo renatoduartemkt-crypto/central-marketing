@@ -114,7 +114,7 @@
             h("b", { class: "rs-rv" }, pctTx(r.taxaAbertura))); };
         const col = (tit, cls, lista) => h("section", { class: "rs-rkc " + cls }, h("h4", null, tit), lista.length ? lista.map(linhaR) : h("p", { class: "rs-vz" }, "Sem e-mails suficientes ainda."));
         box.append(h("div", { class: "rs-rks" }, col("5 melhores aberturas", "bom", melhores), col("5 piores aberturas", "ruim", piores)));
-        if (ok.length < L.length) box.append(h("p", { class: "rs-ft" }, `${L.length - ok.length} e-mail(s) com menos de ${MIN} entregues ficaram fora do ranking (envios de teste ou listas muito pequenas).`));
+        if (ok.length < L.length) box.append(h("p", { class: "rs-ft" }, `${L.length - ok.length === 1 ? "1 e-mail" : (L.length - ok.length) + " e-mails"} com menos de ${MIN} entregues ${L.length - ok.length === 1 ? "ficou" : "ficaram"} fora do ranking (envios de teste ou listas muito pequenas).`));
       }
       const ult = L.reduce((m, e) => (e.resultados.em > m ? e.resultados.em : m), "");
       box.append(h("p", { class: "rs-ft" }, `Números do RD Station, atualizados automaticamente em ${dataHora(ult)}.`));

@@ -16,7 +16,7 @@
 .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
 .card h2{font-size:16px;margin:0}
 .ch{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
 .kpi small{display:block;font-size:12px;font-weight:700;color:var(--muted)}
 .kpi b{display:block;font-family:var(--mono);font-weight:500;font-size:24px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -45,7 +45,7 @@ tr.sel td{background:var(--accent-soft)}
 .empty strong{color:var(--fg);display:block;font-size:16px;margin-bottom:4px}
 .note{background:var(--info-bg);color:var(--info);border-radius:10px;padding:10px 14px;font-size:13.5px;font-weight:600}
 input[type=checkbox]{width:17px;height:17px;accent-color:var(--accent);cursor:pointer}
-@media (max-width:900px){.kpis{grid-template-columns:1fr 1fr}}
+@media (max-width:640px){.kpis{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -74,8 +74,8 @@ input[type=checkbox]{width:17px;height:17px;accent-color:var(--accent);cursor:po
 <script src="assets/js/marca.js" charset="utf-8"></script>
 <script src="assets/js/store.js" charset="utf-8"></script>
 <script src="assets/js/auth.js?v=20261202d" charset="utf-8"></script>
-<script src="assets/js/layout.js?v=20261202d" charset="utf-8"></script>
-<script src="assets/js/custos.js" charset="utf-8"></script>
+<script src="assets/js/layout.js?v=20261202f" charset="utf-8"></script>
+<script src="assets/js/custos.js?v=20261202f" charset="utf-8"></script>
 <script>
 (function(){
   const $=id=>document.getElementById(id);
@@ -102,10 +102,9 @@ input[type=checkbox]{width:17px;height:17px;accent-color:var(--accent);cursor:po
     const total=P.reduce((s,i)=>s+i.valor,0),old=P.filter(i=>dias(quando(i))>=3).length;
     const byO=k=>P.filter(i=>i.origem===k);
     const k=$("kpis");k.textContent="";
-    k.append(el("div",{class:"kpi"+(P.length?" warn":"")},el("small",null,"Aguardando aprovação"),el("b",null,P.length),el("span",null,P.length?"itens de todas as páginas":"tudo em dia")),
-      el("div",{class:"kpi"},el("small",null,"Valor pendente"),el("b",null,brl(total))),
-      el("div",{class:"kpi"+(old?" bad":"")},el("small",null,"Esperando há 3 dias ou mais"),el("b",null,old)),
-      el("div",{class:"kpi"},el("small",null,"Maior pendência"),el("b",null,P.length?brl(Math.max(...P.map(i=>i.valor))):"—")));
+    k.append(el("div",{class:"kpi"+(P.length?" warn":"")},el("small",null,"Aguardando aprovação"),el("b",null,P.length),el("span",null,P.length?(P.length===1?"item de todas as páginas":"itens de todas as páginas"):"tudo em dia")),
+      el("div",{class:"kpi"},el("small",null,"Valor pendente"),el("b",null,brl(total)),P.length>1?el("span",null,`maior item: ${brl(Math.max(...P.map(i=>i.valor)))}`):null),
+      el("div",{class:"kpi"+(old?" bad":"")},el("small",null,"Esperando há 3 dias ou mais"),el("b",null,old)));
     const f=$("fOrig");f.textContent="";
     FIL.forEach(([kk,n])=>{const c=kk?byO(kk).length:P.length;if(kk&&!c&&fo!==kk)return;f.append(el("button",{type:"button","aria-pressed":String(fo===kk),onclick:()=>{fo=kk;sel.clear();render();}},n,c?el("span",{class:"n"},c):null));});
     const L=P.filter(i=>!fo||i.origem===fo).sort((a,b)=>(quando(a)||"").localeCompare(quando(b)||""));
@@ -116,9 +115,9 @@ input[type=checkbox]{width:17px;height:17px;accent-color:var(--accent);cursor:po
     if(admin&&L.length){const S=L.filter(i=>sel.has(i.key)),st=S.reduce((s,i)=>s+i.valor,0);
       b.append(el("div",{class:"bulk"},el("label",{style:"display:flex;gap:8px;align-items:center;font-weight:700;font-size:13.5px"},el("input",{type:"checkbox",checked:S.length===L.length&&L.length?true:null,onchange:e=>{sel=new Set(e.target.checked?L.map(i=>i.key):[]);bulkArmed=false;render();}}),"Selecionar todos"),
         el("span",{class:"hint"},S.length?["Selecionados: ",el("b",null,S.length)," · ",el("b",null,brl(st))]:"Marque os itens para aprovar vários de uma vez."),
-        S.length?el("button",{class:"btn primary",type:"button",onclick:async ev=>{if(!bulkArmed){bulkArmed=true;ev.currentTarget.textContent=`Confirmar aprovação de ${S.length} itens`;return;}
+        S.length?el("button",{class:"btn primary",type:"button",onclick:async ev=>{if(!bulkArmed){bulkArmed=true;ev.currentTarget.textContent=`Confirmar aprovação de ${Central.pl(S.length,"item","itens")}`;return;}
           ev.currentTarget.disabled=true;let ok=0,err=0;for(const i of S){try{await Custos.decidir(i,"aprovado");ok++;}catch(_){err++;}}
-          sel.clear();bulkArmed=false;toast(`${ok} aprovado(s)`+(err?` · ${err} com erro`:""));}},bulkArmed?`Confirmar aprovação de ${S.length} itens`:`Aprovar ${S.length} selecionado(s)`):null));}
+          sel.clear();bulkArmed=false;toast(`${Central.pl(ok,"aprovado","aprovados")}`+(err?` · ${err} com erro`:""));}},bulkArmed?`Confirmar aprovação de ${Central.pl(S.length,"item","itens")}`:`Aprovar ${Central.pl(S.length,"selecionado","selecionados")}`):null));}
     const q=$("queue");q.textContent="";
     if(!L.length){q.append(el("div",{class:"empty"},el("strong",null,P.length?"Nada nesta origem":"Nenhuma aprovação pendente"),P.length?"Escolha outra origem acima.":"Quando alguém lançar um custo, NF, aditivo ou pedido de produção, ele aparece aqui."));}
     else{const tb=el("tbody");
@@ -148,7 +147,7 @@ input[type=checkbox]{width:17px;height:17px;accent-color:var(--accent);cursor:po
     // página exclusiva do administrador (gerente do setor)
     if(!Custos.isAdmin()){document.querySelector(".wrap").innerHTML="";document.querySelector(".wrap").append(el("div",{class:"empty",style:"margin-top:30px"},el("strong",null,"Página restrita ao administrador"),"A Central de aprovações é usada só pelo gerente do setor. Seus lançamentos aparecem para ele aprovar automaticamente.",el("div",{style:"margin-top:14px"},el("a",{class:"btn",href:"index.html"},"Voltar ao painel"))));return;}
     const n=$("roleNote");n.hidden=false;
-    n.textContent="Você é administrador: aprove ou recuse cada item, ou vários de uma vez. Tudo o que for aprovado entra em Metas e custos.";
+    n.textContent="Tudo o que for aprovado entra em Metas e custos.";
     Custos.watch(s=>{state=s;render();});
     render();});
 })();

@@ -127,7 +127,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--bg)}
       <div><label class="lab" for="pPrazo">Precisa até</label><input type="date" id="pPrazo"></div>
       <div><label class="lab" for="pSol">Solicitante</label><select id="pSol"></select></div>
       <div class="full"><label class="lab" for="pDesc">Especificação</label><textarea id="pDesc" maxlength="3000" placeholder="Formato, papel, cores, acabamento, arte (link), local de entrega..."></textarea></div>
-      <div class="full"><span class="lab">Orçamentos (pelo menos 1; o 2º e o 3º são opcionais) · marque o escolhido</span></div>
+      <div class="full"><span class="lab">Orçamentos (pelo menos 1) · marque o escolhido</span></div>
       <div class="qs" id="qs"></div>
       <div class="cmp" id="cmp"></div>
       <div class="full" id="justBox" hidden><label class="lab" for="pJust">Por que não o mais barato?</label><input type="text" id="pJust" maxlength="300" placeholder="Ex.: prazo de entrega, qualidade do material"></div>
@@ -144,8 +144,8 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--bg)}
 <script src="assets/js/marca.js" charset="utf-8"></script>
 <script src="assets/js/store.js" charset="utf-8"></script>
 <script src="assets/js/auth.js?v=20261202d" charset="utf-8"></script>
-<script src="assets/js/layout.js?v=20261202d" charset="utf-8"></script>
-<script src="assets/js/custos.js" charset="utf-8"></script>
+<script src="assets/js/layout.js?v=20261202f" charset="utf-8"></script>
+<script src="assets/js/custos.js?v=20261202f" charset="utf-8"></script>
 <script src="assets/js/anexos.js" charset="utf-8"></script>
 <script>
 (function(){
@@ -174,8 +174,8 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--bg)}
     const ag=pedidos.filter(p=>p.status==="aguardando");
     const apr=inM.filter(p=>["aprovado","produzindo","entregue"].includes(p.status));
     const k=$("kpis");k.textContent="";
-    k.append(el("div",{class:"kpi warn"},el("small",null,"Aguardando aprovação"),el("b",null,brl(ag.reduce((s,p)=>s+valOf(p),0))),el("span",null,`${ag.length} pedido(s), todos os meses`)),
-      el("div",{class:"kpi ok"},el("small",null,"Aprovado no mês"),el("b",null,brl(apr.reduce((s,p)=>s+valOf(p),0))),el("span",null,`${apr.length} pedido(s)`)),
+    k.append(el("div",{class:"kpi warn"},el("small",null,"Aguardando aprovação"),el("b",null,brl(ag.reduce((s,p)=>s+valOf(p),0))),el("span",null,`${Central.pl(ag.length,"pedido","pedidos")}, todos os meses`)),
+      el("div",{class:"kpi ok"},el("small",null,"Aprovado no mês"),el("b",null,brl(apr.reduce((s,p)=>s+valOf(p),0))),el("span",null,Central.pl(apr.length,"pedido","pedidos"))),
       el("div",{class:"kpi"},el("small",null,"Em produção"),el("b",null,pedidos.filter(p=>p.status==="produzindo").length)),
       el("div",{class:"kpi"},el("small",null,"Economia nos orçamentos (mês)"),el("b",null,brl(apr.reduce((s,p)=>{const vs=(p.orcamentos||[]).map(o=>+o.valor||0).filter(v=>v>0);return s+(vs.length>1?Math.max(...vs)-valOf(p):0);},0))),el("span",null,"escolhido × mais caro")));
     // por centro
@@ -259,7 +259,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--bg)}
   function refreshCmp(){const os=draft.orcamentos,ci=cheapest(os),filled=os.filter(o=>o.fornecedor&&+o.valor>0);
     [...$("qs").children].forEach((q,i)=>{q.classList.toggle("best",i===ci&&filled.length>1);q.classList.toggle("pick",draft.escolhido===i);const b=q.querySelector(".bdg");b.textContent="";if(i===ci&&filled.length>1)b.append(el("span",{class:"badge"},"MAIS BARATO"));});
     const c=$("cmp");c.textContent="";
-    if(filled.length<MIN_ORC)c.append("Preencha fornecedor e valor de pelo menos 1 orçamento para enviar para aprovação. O 2º e o 3º são opcionais, para comparar preços quando houver mais fornecedores.");
+    if(filled.length<MIN_ORC)c.append("Preencha fornecedor e valor de pelo menos 1 orçamento para enviar para aprovação.");
     else if(filled.length===1)c.append("Orçamento único: ",el("b",null,`${filled[0].fornecedor} ${brl(filled[0].valor)}`),". Se houver outro fornecedor, cadastre para comparar o preço.");
     else{const vs=filled.map(o=>+o.valor),mx=Math.max(...vs),mn=Math.min(...vs);c.append("Mais barato: ",el("b",null,os[ci].fornecedor+" "+brl(mn))," · mais caro: ",el("b",null,brl(mx))," · diferença ",el("b",null,brl(mx-mn)));
       if(draft.escolhido!=null&&os[draft.escolhido])c.append(" · escolhido: ",el("b",null,`${os[draft.escolhido].fornecedor||"—"} ${brl(os[draft.escolhido].valor)}`));}
