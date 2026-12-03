@@ -249,14 +249,15 @@ body .tile b,body .tile.duo b{font-size:18px}
           tile(g.valorConversoes?brl0(g.valorConversoes):"—","vendas no site",`${num(Math.round(+g.conversoes||0))} pelos anúncios`))
         :el("p",{class:"vz",style:"margin:0"},"Os números do Google Ads deste mês ainda não chegaram.")));}
   function renderRedes(){const m=$("mRedes");m.textContent="";
-    const L=D.posts.filter(p=>(p.data||"").slice(0,7)===mk()),c=k=>L.filter(p=>(p.status||"ideia")===k).length;
+    // cancelados não contam no total do mês (aparecem só como observação)
+    const LM=D.posts.filter(p=>(p.data||"").slice(0,7)===mk()),L=LM.filter(p=>p.status!=="derrubado"),canc=LM.length-L.length,c=k=>L.filter(p=>(p.status||"ideia")===k).length;
     const R=D.mensais["social-"+mk()],ig=R&&R.redes&&R.redes.instagram,al=(D.mensais["alcance-"+mk()]||{}).ig_lopes||{};
-    m.append(head("Redes sociais","redes.html",perMes(R&&R.ate),"Barra: publicados, programados, em produção e ideias. Seguidores e interações do Instagram pelo mLabs. Meta de alcance: Meta Lopes (anúncios + orgânico)."),
-      el("div",{class:"kpi"},el("b",null,`${c("postado")}/${L.length}`),el("span",null,"posts publicados")),
+    m.append(head("Redes sociais","redes.html",perMes(R&&R.ate),"Barra: publicados, programados, em produção e ideias (cancelados ficam fora do total). Seguidores e interações do Instagram pelo mLabs. Meta de alcance: Meta Lopes (anúncios + orgânico)."),
+      el("div",{class:"kpi"},el("b",null,`${c("postado")}/${L.length}`),el("span",null,"posts publicados",canc?el("small",{style:"margin-left:6px;color:var(--muted)"},`· ${canc} cancelado${canc>1?"s":""}`):null)),
       meter([[c("postado"),"var(--ok)"],[c("programado"),"var(--info)"],[c("producao"),"var(--warn)"],[c("ideia"),"var(--surface-2)"]]),
       el("div",{class:"tiles q3"},tile(ig?(+ig.novos>0?"+":"")+num(ig.novos):"—","seguidores",ig&&ig.seguidores?`total ${curto(ig.seguidores)}`:null,ig&&+ig.novos>0?"up":null),
         tile(ig?curto(ig.interacoes!=null?ig.interacoes:(+ig.curtidas||0)+(+ig.comentarios||0)+(+ig.compartilhamentos||0)):"—","interações"),
-        tile(+al.meta?Math.round((+al.realizado||0)/al.meta*100)+"%":"—","meta de alcance",al.realizado!=null?curto(al.realizado):null)));}
+        tile(+al.meta?Central.pct1((+al.realizado||0)/al.meta*100)+"%":"—","meta de alcance",al.realizado!=null?curto(al.realizado):null)));}
   /* Base do RD Station: foto do mês (metas_mensais/rdbase-AAAA-MM), comparada com a do mês anterior.
      O administrador digita os números que o RD mostra em Contatos › Base de Leads (ou a rotina grava). */
   let rdEdit=false;
@@ -312,7 +313,7 @@ body .tile b,body .tile.duo b{font-size:18px}
   function renderMetas(){
     const eL=D.mensais["ecom-"+mk()]||{};
     const mE={metaVendas:+eL.metaVendas||0,metaPositivacoes:+eL.metaPositivacoes||0};
-    let v=0,p=0,ateV=""; Object.entries(D.dias).forEach(([id,x])=>{if((x.data||"").slice(0,7)===mk()){if(id.indexOf("opta-")===0||x.site==="opta")return;v+=+x.vendido||0;p+=+x.positivacoes||0;if(x.vendido!=null&&x.data>ateV)ateV=x.data;}});
+    let v=0,p=0,ateV=""; Object.entries(D.dias).forEach(([id,x])=>{const dt=x.data||(/^\d{4}-\d{2}-\d{2}$/.test(id)?id:"");if(dt.slice(0,7)===mk()){if(id.indexOf("opta-")===0||x.site==="opta")return;v+=+x.vendido||0;p+=+x.positivacoes||0;if(x.vendido!=null&&dt>ateV)ateV=dt;}});
     D.ateVendas=ateV;D.vendasRitmo="";
     const pc=(r,m)=>Central.pct1(m?r/m*100:0);
     const a=$("mMetaE"); a.textContent="";
@@ -331,7 +332,7 @@ body .tile b,body .tile.duo b{font-size:18px}
     const projEl=!mv?null:futuro?el("div",{class:"vz-proj"},"O mês ainda não começou."):!mesAtual?el("div",{class:"vz-proj "+(v>=mv?"ok":"bad")},"Mês fechado em ",el("b",null,pc(v,mv)+"%")," da meta."):
       ateV&&passados?el("div",{class:"vz-proj "+(abaixo?"bad":"ok")},"No ritmo atual, fecha em ",el("b",null,brl0(proj))," (",el("b",null,pc(proj,mv)+"%"),"). ",
         abaixo?`Abaixo do esperado até ${dm(ref)} (${brl0(esperado)}).`:`Acima do esperado até ${dm(ref)}.`):el("div",{class:"vz-proj"},"Ainda não há vendas lançadas neste mês.");
-    a.append(head("Vendas do mês × meta · Site Lopes","metas.html",ateV?`até ${dm(ateV)}`:null,"Projeção pelos dias úteis (seg a sex): vendido até o último dia lançado ÷ dias úteis até ali × dias úteis do mês. A linha na barra é o ritmo esperado até hoje."),
+    put(a,head("Vendas do mês × meta · Site Lopes","metas.html",ateV?`até ${dm(ateV)}`:null,"Projeção pelos dias úteis (seg a sex): vendido até o último dia lançado ÷ dias úteis até ali × dias úteis do mês. A linha na barra é o ritmo esperado até hoje."),
       el("div",{class:"kpi big"},el("b",null,brl0(v)),el("span",null,mv?`de ${brl0(mv)} · ${pc(v,mv)}% da meta`:"defina a meta de vendas do mês em Metas")),
       barra,projEl,
       el("div",{class:"tiles q3"},tile(mv?brl0(Math.max(0,mv-v)):"—","faltam vender",mesAtual&&mv&&restantes?`${brl0(porDia)} por dia útil`:null),
