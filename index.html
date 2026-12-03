@@ -29,15 +29,19 @@
 .alertas .al-mais{border:1px dashed var(--line);background:none;border-radius:999px;padding:4px 10px;font:inherit;font-weight:700;color:var(--muted);cursor:pointer}
 /* Painel em grade de dashboard: quadros de larguras diferentes, cada linha com a mesma altura */
 .dash{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;grid-template-areas:
-  "ven ven ven ven ven ven ven rec rec rec rec rec"
-  "pen pen pen trf trf trf trf trf fun fun fun fun"
+  "ven ven ven ven ven ven ven ven pen pen pen pen"
+  "trf trf trf trf trf trf trf fun fun fun fun fun"
   "mail mail mail mail wa wa wa wa wa red red red"
   "age age age age age age age age age age age age"}
-.a-ven{grid-area:ven}.a-rec{grid-area:rec}.a-pen{grid-area:pen}.a-trf{grid-area:trf}.a-fun{grid-area:fun}
+.a-ven{grid-area:ven}.a-pen{grid-area:pen}.a-trf{grid-area:trf}.a-fun{grid-area:fun}
 .a-mail{grid-area:mail}.a-wa{grid-area:wa}.a-red{grid-area:red}.a-age{grid-area:age}
 .dash>.mod>.tiles:last-child{margin-top:auto}
 .kpi.big b{font-size:40px}.kpi b.bad{color:var(--bad)}
 .trf-g{display:flex;flex-direction:column;gap:6px}
+@media (min-width:761px){.a-trf .trf-g{flex:1}.a-trf .trf-g .tiles{flex:1}.a-trf .tile{display:flex;flex-direction:column;justify-content:center;padding:12px}
+  .a-trf .tile b,.a-trf .tiles.q3 .tile.duo b{font-size:26px}.a-trf .tile span{font-size:13px}.a-trf .tile small{font-size:12px}.a-trf .tile.duo{display:grid;align-items:center}
+  .a-fun .fnl-b{height:36px}.a-fun .fnl-t b{font-size:22px}
+  .a-pen .pd-n{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tiles.q3.meta3{grid-template-columns:minmax(0,.8fr) minmax(0,1.1fr) minmax(0,1.1fr)}
 .tile.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .tile.duo>div{min-width:0}.tile.duo>div+div{border-left:1px solid var(--line);padding-left:6px}
@@ -49,8 +53,8 @@
 .rdd summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--muted)}.rdd[open] summary{margin-bottom:8px}
 .rdd .rdbox{border-top:0;padding-top:0}
 @media (max-width:1180px){.dash{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-areas:
-  "ven ven ven ven ven ven" "rec rec rec pen pen pen" "trf trf trf fun fun fun" "mail mail mail red red red" "wa wa wa wa wa wa" "age age age age age age"}}
-@media (max-width:760px){.dash{grid-template-columns:minmax(0,1fr);grid-template-areas:"ven" "pen" "rec" "trf" "fun" "mail" "wa" "red" "age"}.tiles.q3 .tile b{font-size:15px}.tiles.q3 .tile small{white-space:normal}}
+  "ven ven ven ven ven ven" "pen pen pen fun fun fun" "trf trf trf trf trf trf" "mail mail mail red red red" "wa wa wa wa wa wa" "age age age age age age"}}
+@media (max-width:760px){.dash{grid-template-columns:minmax(0,1fr);grid-template-areas:"ven" "pen" "trf" "fun" "mail" "wa" "red" "age"}.tiles.q3 .tile b{font-size:15px}.tiles.q3 .tile small{white-space:normal}}
 /* receita por canal e funil do site */
 .row .dl{font-size:11.5px;font-weight:700;margin-left:6px;color:var(--muted)}.row .dl.up{color:var(--ok)}.row .dl.dn{color:var(--bad)}
 .fnl{display:flex;flex-direction:column;gap:3px;margin:auto 0}
@@ -155,7 +159,6 @@
 
   <div class="dash">
     <section class="mod a-ven" id="mMetaE" aria-label="Vendas do mês e meta"></section>
-    <section class="mod a-rec" id="mRec" aria-label="Receita do marketing por canal e ROI"></section>
     <section class="mod a-pen" id="mPend" aria-label="Minhas pendências"></section>
     <section class="mod a-trf" id="mTraf" aria-label="Tráfego pago"></section>
     <section class="mod a-fun" id="mFunS" aria-label="Funil do site"></section>
@@ -368,25 +371,6 @@
     if(A.length){box.append(el("span",null,"Atenção:"),...(alMais?A:A.slice(0,3)));
       if(A.length>3)box.append(el("button",{type:"button",class:"al-mais","aria-expanded":String(alMais),onclick:()=>{alMais=!alMais;renderAlertas();}},alMais?"ver menos":`+${A.length-3}`));}
     box.hidden=!A.length;}
-  /* Receita do marketing por canal (mês × mês anterior) e ROI. Fontes: vendas do site lançadas em Metas,
-     compras de clientes reativados pelo WhatsApp (planilha de disparos), receita do e-mail lançada em Metas (ROAS E-mail)
-     e conversões do Meta Ads + Google Ads (a mesma conta do ROAS Pago). Investimento = custos aprovados do mês (Metas › Custos). */
-  const vendasSite=(k,ateDia)=>{let v=0;Object.entries(D.dias).forEach(([id,x])=>{const d=x.data||"";if(d.slice(0,7)!==k||id.indexOf("opta-")===0||x.site==="opta")return;if(ateDia&&+d.slice(8,10)>ateDia)return;v+=+x.vendido||0;});return v;};
-  const varTag=(a,b)=>{if(!(b>0)||a==null)return el("span",{class:"dl",title:"Sem número do mês anterior para comparar"},"n/a");
-    const d=(a-b)/b*100;return el("span",{class:"dl"+(Math.abs(d)<0.5?"":d>0?" up":" dn"),title:"Comparado com o mês anterior"},`${d>0?"+":""}${Math.round(d)}%`);};
-  function canais(k,ateDia){const Mn=D.mensais,W=Mn["whats-"+k],dis=W&&window.Whats?Whats.cruzar(W):null,rp=Central.roasPago(Mn,k),em=((Mn["alcance-"+k]||{}).roas_email)||{};
-    return {site:vendasSite(k,ateDia),wa:dis?Whats.resumoDisparos(dis).valor:null,email:em.receita!=null?+em.receita:null,pago:rp?rp.receita:null};}
-  function renderReceita(){const m=$("mRec");m.textContent="";
-    const hj=iso(new Date()),atual=mk()===hj.slice(0,7),ateDia=atual&&D.ateVendas?+D.ateVendas.slice(8,10):0;
-    const A=canais(mk(),0),P=canais(mkAnt(),ateDia),Pe=ateDia?{...canais(mkAnt(),0),site:P.site}:canais(mkAnt(),0);
-    const tot=["site","wa","email","pago"].reduce((s,k)=>s+(+A[k]||0),0);
-    const inv=X.cus?X.cus.filter(i=>i.status==="aprovado"&&(i.data||"").slice(0,7)===mk()).reduce((s,i)=>s+(+i.valor||0),0):null;
-    const L=[["site","Site Lopes (vendas lançadas)","var(--accent)"],["wa","WhatsApp · clientes reativados","var(--ok)"],["email","E-mail (receita lançada em Metas)","var(--info)"],["pago","Mídia paga (conversões Meta + Google)","var(--warn)"]];
-    m.append(head("Receita do marketing por canal","metas.html",perMes(atual?D.ateVendas:null),`ROI = receita dos canais ÷ custos aprovados do mês (Metas › Custos). Variação contra o mês anterior${ateDia?` (no site, os mesmos dias: até ${pad(ateDia)})`:""}. Site = vendas lançadas em Metas; WhatsApp = compras em até 30 dias depois da mensagem; E-mail = receita lançada em Metas; Mídia paga = conversões do Meta e do Google. Um mesmo pedido pode aparecer em mais de um canal.`),
-      el("div",{class:"kpi"},el("b",{title:"ROI = receita dos canais ÷ custos aprovados do mês"},inv>0&&tot?`${Central.pct1(tot/inv)}x`:"—"),
-        el("span",null,inv>0?`ROI · ${brl0(tot)} de receita ÷ ${brl0(inv)} investidos`:`ROI · ${brl0(tot)} de receita; sem custos aprovados no mês`)),
-      meter(L.map(([k,,c])=>[+A[k]||0,c])),
-      el("div",{class:"rows"},...L.map(([k,n,c])=>row(n,A[k]==null?el("span",{class:"hint"},"sem dados"):el("span",null,brl0(A[k]),varTag(A[k],Pe[k])),c))));}
   /* Funil do site em 3 etapas: acessos (Clarity) → orçamentos → fecharam, com a barra da última etapa dividida pelo canal
      em que a venda fechou (site, Callcenter, Força de vendas). Embaixo, os orçamentos que não fecharam. */
   function renderFunilSite(){const m=$("mFunS");m.textContent="";
@@ -456,7 +440,7 @@
       meter([[g.comp,"var(--ok)"],[g.orc,"var(--warn)"],[g.resp,"var(--info)"],[g.sem,"var(--surface-2)"]]),
       el("div",{class:"tiles q3"},tile(num(R.msgs),"mensagens",`${num(R.clientes)} clientes`),tile(Central.pct1(R.resp/(R.clientes||1)*100)+"%","responderam"),
         tile(num(R.orcTot),"voltaram ao site","carrinho ou orçamento")));}
-  function render(){$("mTitle").textContent=`${MESES[M]} ${Y}`;D.vazio={};renderEmail();renderTraf();renderRedes();renderWhats();renderMetas();renderReceita();renderFunilSite();renderAgenda();renderSelo();renderPend();renderAlertas();}
+  function render(){$("mTitle").textContent=`${MESES[M]} ${Y}`;D.vazio={};renderEmail();renderTraf();renderRedes();renderWhats();renderMetas();renderFunilSite();renderAgenda();renderSelo();renderPend();renderAlertas();}
   $("prevM").onclick=()=>{rdEdit=false;M--;if(M<0){M=11;Y--;}render();};
   $("nextM").onclick=()=>{rdEdit=false;M++;if(M>11){M=0;Y++;}render();};
   Central.boot("painel",user=>{
@@ -465,10 +449,10 @@
     sub("emails","emails"); sub("trafego_campanhas","camps"); sub("posts","posts");
     const subMap=(name,key)=>Store.collection(name).onSnapshot(sn=>{D[key]={};sn.docs.forEach(d=>D[key][d.id]=d.data());render();});
     subMap("metas_ecommerce","dias"); subMap("metas_mensais","mensais"); render();
-    // para os alertas e o ROI: saldo da conta de anúncios e custos do setor
+    // para os alertas: saldo da conta de anúncios e custos do setor
     Store.collection("trafego_recargas").onSnapshot(sn=>{X.rec=sn.docs.map(d=>d.data());renderAlertas();},()=>{});
     Store.collection("trafego_relatorios").onSnapshot(sn=>{X.rels=sn.docs.map(d=>d.data());renderAlertas();},()=>{});
-    if(window.Custos)Custos.watch(s=>{X.cus=s.itens;X.centros=s.centros;renderReceita();renderAlertas();});
+    if(window.Custos)Custos.watch(s=>{X.cus=s.itens;X.centros=s.centros;renderAlertas();});
     // "Minhas pendências" chega pelo sininho; se ele já carregou antes desta página montar, pega a lista atual
     const pe=window.Notificacoes&&Notificacoes.atual&&Notificacoes.atual();if(pe){PEND=pe;renderPend();}
   });
