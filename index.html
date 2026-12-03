@@ -40,8 +40,7 @@
 .trf-g{display:flex;flex-direction:column;gap:6px}
 @media (min-width:761px){.a-trf .trf-g{flex:1}.a-trf .trf-g .tiles{flex:1}.a-trf .tile{display:flex;flex-direction:column;justify-content:center;padding:12px}
   .a-trf .tile.duo{display:grid;align-items:center}
-  .a-fun .fnl-b{height:36px}.a-fun .fnl-t b{font-size:22px}
-  .a-pen .pd-n{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .a-fun .fnl-b{height:36px}.a-fun .fnl-t b{font-size:22px}}
 .tiles.q3.meta3{grid-template-columns:minmax(0,.8fr) minmax(0,1.1fr) minmax(0,1.1fr)}
 .tile.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .tile.duo>div{min-width:0}.tile.duo>div+div{border-left:1px solid var(--line);padding-left:6px}
@@ -71,18 +70,6 @@ body .tile b,body .tile.duo b{font-size:18px}
 .vz-proj.bad{background:var(--bad-bg);color:var(--bad)}.vz-proj.ok{background:var(--ok-bg);color:var(--ok)}
 .vz-proj b{font-weight:800}
 .meter.alvo{position:relative;overflow:visible}.meter.alvo .mk{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--fg);border-radius:1px}
-.pd-n{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
-.pd-n a{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--fg);background:var(--bg);border-radius:10px;padding:10px 12px;border:1px solid transparent}
-.pd-n a:hover{border-color:var(--line)}
-.pd-n b{font-size:26px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
-.pd-n span{font-size:12.5px;color:var(--muted);font-weight:600}
-.pd-n a.bad b{color:var(--bad)}.pd-n a.warn b{color:var(--warn)}
-.pd-l{display:flex;flex-direction:column;gap:6px}
-.pd-l a{display:flex;gap:8px;align-items:baseline;text-decoration:none;color:var(--fg);font-size:13.5px;border-left:3px solid var(--bad);padding:2px 0 2px 8px}
-.pd-l a.hj{border-left-color:var(--warn)}
-.pd-l a span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
-.pd-l a small{color:var(--muted);font-size:12px;white-space:nowrap}
-.pd-ok{font-size:14px;color:var(--ok);font-weight:700}
 .cols2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .mod{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:14px;min-width:0}
 .mod header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
@@ -144,6 +131,77 @@ body .tile b,body .tile.duo b{font-size:18px}
 .rdf input{border:1px solid var(--line);border-radius:7px;padding:7px 8px;font:inherit;font-size:14px;background:var(--surface);color:var(--fg);width:100%;min-width:0}
 .rdf .acts{grid-column:1/-1;display:flex;gap:8px;align-items:center}
 @media (max-width:980px){.cols,.cols2,.hero{grid-template-columns:1fr}.tiles.q4{grid-template-columns:repeat(2,minmax(0,1fr))}.days{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* ===== Vendas: velocímetro + valor, curva acumulada, quadrinhos com ícone ===== */
+.ven-top{display:grid;grid-template-columns:minmax(150px,230px) minmax(0,1fr);gap:22px;align-items:center}
+.ven-top.sem{grid-template-columns:minmax(0,1fr)}
+.ven-v{display:flex;flex-direction:column;align-items:flex-start;gap:6px;border-left:1px solid var(--line);padding-left:22px;min-width:0}
+.ven-top.sem .ven-v{border-left:0;padding-left:0}
+.ven-v>b{font-size:40px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.ven-v>span{font-size:14px;color:var(--muted);font-weight:600}
+.pc-selo{font-size:13.5px;font-weight:600;border-radius:999px;padding:4px 12px;background:var(--info-bg);color:var(--info)}
+.pc-selo b{font-weight:800}
+.pc-selo.ok{background:var(--ok-bg);color:var(--ok)}.pc-selo.bad{background:var(--bad-bg);color:var(--bad)}
+.gauge{position:relative;width:100%}
+.gauge svg{display:block;width:100%;height:auto}
+.gauge .g-t{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.g-t b{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}.g-t span{font-size:12.5px;color:var(--muted);font-weight:700}
+.curva{position:relative;padding-bottom:18px}.curva svg{display:block;width:100%;height:auto}
+.c-meta{position:absolute;left:0;transform:translateY(-125%);font-size:11.5px;font-weight:700;color:var(--muted);background:var(--surface);padding:0 4px;border-radius:4px}
+.c-proj{position:absolute;right:0;top:0;font-size:11.5px;font-weight:700;color:var(--muted)}
+.c-ax{position:absolute;left:0;right:0;bottom:0;height:16px}
+.c-ax span{position:absolute;transform:translateX(-50%);font-size:11px;color:var(--muted);font-family:var(--mono);white-space:nowrap}
+.c-ax span:first-child{transform:none}.c-ax span:last-child{transform:translateX(-100%)}
+.tile.ti{display:flex;flex-direction:column;gap:2px;padding:12px}
+.t-ico{display:block;width:22px;height:22px;color:var(--muted);margin-bottom:6px}
+.t-ico svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tile.ti span{white-space:normal}
+.tile .mini{height:5px;border-radius:3px;background:var(--surface-2);margin-top:6px;overflow:hidden}.tile .mini i{display:block;height:100%;border-radius:3px}
+@media (max-width:760px){.ven-top{grid-template-columns:minmax(0,1fr);gap:12px}.gauge{max-width:230px;margin:0 auto}
+  .ven-v{border-left:0;padding-left:0;align-items:center;text-align:center}.ven-v>b{font-size:32px}}
+
+/* ===== Tráfego: grupos em painel e setas até o funil ===== */
+.a-trf .trf-g{border:1px solid var(--line);border-radius:10px;padding:10px;position:relative}
+.sub .mk{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:7px;vertical-align:0}
+@media (min-width:1181px){
+  .a-trf{position:relative;z-index:2}
+  .a-trf .trf-g::after{content:"";position:absolute;top:50%;right:-44px;width:34px;border-top:2px dashed color-mix(in srgb,var(--muted) 55%,transparent)}
+  .a-trf .trf-g::before{content:"";position:absolute;top:50%;right:-51px;margin-top:-5px;border:6px solid transparent;border-right:0;border-left:8px solid color-mix(in srgb,var(--muted) 70%,transparent)}}
+
+/* ===== Funil do site em formato de funil ===== */
+.fz{display:flex;flex-direction:column;align-items:center;gap:3px;margin:auto 0}
+.fz-s{display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;height:78px;text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.35);padding:0 8px}
+.fz-s b{font-size:28px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
+.fz-s span{font-size:12.5px;font-weight:700;opacity:.95}
+.fz-1{width:100%;clip-path:polygon(0 0,100% 0,88% 100%,12% 100%);border-radius:12px 12px 0 0}
+.fz-2{width:76%;clip-path:polygon(0 0,100% 0,85% 100%,15% 100%)}
+.fz-3{width:53%;clip-path:polygon(0 0,100% 0,80% 100%,20% 100%)}
+.fz-x{height:0;position:relative;z-index:1;width:100%}
+.fz-x span{position:absolute;left:50%;top:-1px;transform:translate(-50%,-50%);background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:12.5px;font-weight:800;white-space:nowrap;box-shadow:0 2px 6px rgba(16,24,40,.12)}
+
+/* ===== Minhas pendências: faixa de contadores e lista em cartões ===== */
+.pd-n{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.pd-n a{display:flex;flex-direction:column;align-items:center;text-align:center;gap:1px;text-decoration:none;color:var(--fg);padding:9px 4px 8px;border-top:4px solid var(--c,var(--line));min-width:0}
+.pd-n a+a{border-left:1px solid var(--line)}
+.pd-n a:hover{background:var(--bg)}
+.pd-n b{font-size:24px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums;color:var(--c,var(--fg))}
+.pd-n span{font-size:12px;font-weight:600;color:var(--fg);line-height:1.25}
+.pd-n small{font-size:11px;color:var(--muted);font-weight:600;white-space:nowrap}
+.pd-n .pc-bad{--c:var(--bad)}.pd-n .pc-warn{--c:var(--warn)}.pd-n .pc-neu{--c:var(--muted)}.pd-n .pc-cc{--c:var(--cc)}
+.pd-n a.zero b{color:var(--muted)}
+.pd-l{display:flex;flex-direction:column;gap:8px}
+.pi{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--fg);background:var(--surface)}
+.pi:hover{border-color:var(--c,var(--muted))}
+.pi .ck{flex:0 0 9px;height:9px;border-radius:50%;background:var(--c,var(--muted))}
+.pi .pt{flex:1;min-width:0;display:flex;flex-direction:column}
+.pi .pt b{font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.pi .pt small{font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pi .tg{flex:0 0 auto;max-width:42%;text-align:right;font-size:12.5px;font-weight:700;color:var(--c,var(--muted))}
+.pi.bad{--c:var(--bad)}.pi.warn{--c:var(--warn)}.pi.cc{--c:var(--cc)}.pi.cc .tg{color:var(--fg);font-variant-numeric:tabular-nums}
+.pd-mais{font-size:12.5px;font-weight:700;color:var(--accent);text-decoration:none}
+.pd-ok{font-size:14px;color:var(--ok);font-weight:700}
+.pd-eq{margin-top:auto;display:flex;align-items:center;gap:8px;background:var(--bad-bg);color:var(--bad);border-radius:9px;padding:10px 12px;font-size:13px;font-weight:700;text-decoration:none}
+.pd-eq b{margin-left:auto;white-space:nowrap}
+@media (max-width:760px){.pd-n{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}.pd-n a:nth-child(odd){border-left:0}.pd-n a:nth-child(n+3){border-bottom:0}}
 </style>
 </head>
 <body>
@@ -239,11 +297,11 @@ body .tile b,body .tile.duo b{font-size:18px}
     const duo=(...P)=>el("div",{class:"tile duo"},...P.map(([v,l,tt])=>el("div",{title:tt},el("b",null,v),el("span",null,l))));
     const x=v=>Central.pct1(v)+"x",ate=[A&&A.ate,G&&G.ate].filter(Boolean).sort()[0];
     m.append(head("Tráfego pago","trafego.html",perMes(ate),"Meta Ads: campanhas no mês = campanhas com valor investido no mês (as mesmas da página Tráfego pago), com quantas seguem ativas agora; CPL = investido ÷ leads (formulário + WhatsApp); CPC = investido ÷ cliques no link; alcance = pessoas alcançadas; CPM = custo por mil impressões. Verba acima do previsto aparece na barra de alertas. Google Ads: acessos pelo Google Ads = visitas ao site que chegaram pelos anúncios do Google (busca paga no Microsoft Clarity), com a parte que elas representam no total de visitas do site; cliques e CPC (custo por clique) do Google Ads; vendas no site = valor das conversões que o Google Ads atribui aos anúncios."),
-      el("div",{class:"trf-g"},el("div",{class:"sub"},"Meta Ads"),
+      el("div",{class:"trf-g"},el("div",{class:"sub"},el("i",{class:"mk",style:"background:#0866FF"}),"Meta Ads"),
         el("div",{class:"tiles q3 meta3"},tile(A?num(nMes):"—",nMes===1?"campanha no mês":"campanhas no mês",A?(ativas===1?"1 ativa agora":`${ativas} ativas agora`):null),
           duo([leads?brl(inv/leads):"—","CPL",`custo por lead · ${leads!=null?num(leads)+" leads":"sem leads"}`],[t.cliquesLink?brl(inv/t.cliquesLink):"—","CPC","custo por clique no link"]),
           duo([t.alcance?curto(t.alcance):"—","alcance","pessoas alcançadas"],[t.impressoes?brl(inv/t.impressoes*1000):"—","CPM","custo por mil impressões"]))),
-      el("div",{class:"trf-g"},el("div",{class:"sub"},"Google Ads"),
+      el("div",{class:"trf-g"},el("div",{class:"sub"},el("i",{class:"mk",style:"background:#FBBC04"}),"Google Ads"),
         g?el("div",{class:"tiles q3 meta3"},tile(gAc!=null?num(gAc):"—","acessos pelo Google Ads",gAc==null?"Clarity sem dados":+CL.atual.sessoes>0?`${Central.pct1(gAc/CL.atual.sessoes*100)}% dos ${curto(CL.atual.sessoes)} do site`:"pelo Clarity"),
           duo([num(g.cliques),"cliques","cliques nos anúncios"],[g.cpc!=null?brl(g.cpc):"—","CPC","custo por clique"]),
           tile(g.valorConversoes?brl0(g.valorConversoes):"—","vendas no site",`${num(Math.round(+g.conversoes||0))} pelos anúncios`))
@@ -313,7 +371,8 @@ body .tile b,body .tile.duo b{font-size:18px}
   function renderMetas(){
     const eL=D.mensais["ecom-"+mk()]||{};
     const mE={metaVendas:+eL.metaVendas||0,metaPositivacoes:+eL.metaPositivacoes||0};
-    let v=0,p=0,ateV=""; Object.entries(D.dias).forEach(([id,x])=>{const dt=x.data||(/^\d{4}-\d{2}-\d{2}$/.test(id)?id:"");if(dt.slice(0,7)===mk()){if(id.indexOf("opta-")===0||x.site==="opta")return;v+=+x.vendido||0;p+=+x.positivacoes||0;if(x.vendido!=null&&dt>ateV)ateV=dt;}});
+    // vendido por dia (Site Lopes; a Opta fica de fora), para o total e para a curva acumulada
+    const porDia={};let v=0,p=0,ateV=""; Object.entries(D.dias).forEach(([id,x])=>{const dt=x.data||(/^\d{4}-\d{2}-\d{2}$/.test(id)?id:"");if(dt.slice(0,7)===mk()){if(id.indexOf("opta-")===0||x.site==="opta")return;v+=+x.vendido||0;p+=+x.positivacoes||0;porDia[dt]=(porDia[dt]||0)+(+x.vendido||0);if(x.vendido!=null&&dt>ateV)ateV=dt;}});
     D.ateVendas=ateV;D.vendasRitmo="";
     const pc=(r,m)=>Central.pct1(m?r/m*100:0);
     const a=$("mMetaE"); a.textContent="";
@@ -324,19 +383,56 @@ body .tile b,body .tile.duo b{font-size:18px}
     const NU=DS.filter(util).length, hj=iso(new Date()), mesAtual=mk()===hj.slice(0,7), futuro=mk()>hj.slice(0,7);
     const ref=ateV||(mesAtual?addD(hj,-1):fimMes()), passados=DS.filter(d=>util(d)&&`${mk()}-${pad(d)}`<=ref).length;
     const proj=passados?v/passados*NU:0, esperado=NU?mv*passados/NU:0, abaixo=!!(mv&&mesAtual&&ateV&&passados&&v<esperado);
-    const restantes=Math.max(0,NU-passados), porDia=restantes?Math.max(0,mv-v)/restantes:0;
+    const restantes=Math.max(0,NU-passados), porDiaU=restantes?Math.max(0,mv-v)/restantes:0, bateu=!!(mv&&v>=mv);
     if(abaixo)D.vendasRitmo=`${pc(v,mv)}% da meta; o esperado até ${dm(ref)} era ${brl0(esperado)}`;
-    const barra=mv?el("div",{class:"meter alvo",title:mesAtual&&passados?`Linha = ritmo esperado até ${dm(ref)}: ${brl(esperado)}`:null},
-      el("i",{style:`width:${Math.min(100,v/mv*100)}%;background:var(${abaixo?"--bad":"--ok"})`}),
-      mesAtual&&passados?el("span",{class:"mk",style:`left:${Math.min(100,esperado/mv*100)}%`}):null):null;
-    const projEl=!mv?null:futuro?el("div",{class:"vz-proj"},"O mês ainda não começou."):!mesAtual?el("div",{class:"vz-proj "+(v>=mv?"ok":"bad")},"Mês fechado em ",el("b",null,pc(v,mv)+"%")," da meta."):
+    const cor=bateu?"var(--ok)":abaixo?"var(--bad)":mesAtual?"var(--info)":"var(--bad)";
+    /* velocímetro: arco de 0 a 100% da meta; o tracinho é o ritmo esperado até hoje (mês atual) */
+    let gauge=null;
+    if(mv){const pr=v/mv*100, f=Math.min(100,pr), pt=(t,r)=>[60-r*Math.cos(Math.PI*t),62-r*Math.sin(Math.PI*t)].map(n=>n.toFixed(1));
+      const tk=mesAtual&&passados?(()=>{const t=Math.min(1,esperado/mv),[x1,y1]=pt(t,40),[x2,y2]=pt(t,58);return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke:var(--fg);stroke-width:2.5;stroke-linecap:round"><title>Ritmo esperado até ${dm(ref)}: ${brl0(esperado)}</title></line>`;})():"";
+      gauge=el("div",{class:"gauge",role:"img","aria-label":`${pc(v,mv)}% da meta de vendas`});
+      gauge.innerHTML=`<svg viewBox="0 0 120 70" aria-hidden="true" style="overflow:visible"><path d="M11 62 A49 49 0 0 1 109 62" pathLength="100" style="fill:none;stroke:var(--surface-2);stroke-width:12;stroke-linecap:round"/>`+
+        (f>0?`<path d="M11 62 A49 49 0 0 1 109 62" pathLength="100" style="fill:none;stroke:${cor};stroke-width:12;stroke-linecap:round;stroke-dasharray:${f.toFixed(2)} 100"/>`:"")+
+        // acima de 100%: um arco fino por fora mostra o excedente (100% da volta = o dobro da meta)
+        (pr>100?`<path d="M120 62 A60 60 0 0 0 0 62" pathLength="100" style="fill:none;stroke:var(--ok);stroke-opacity:.4;stroke-width:4;stroke-linecap:round;stroke-dasharray:${Math.min(100,pr-100).toFixed(2)} 100"><title>${pc(v-mv,mv)}% acima da meta</title></path>`:"")+tk+`</svg>`;
+      gauge.append(el("div",{class:"g-t"},el("b",{style:`color:${cor}`},pc(v,mv)+"%"),el("span",null,bateu?"meta batida":"da meta")));}
+    /* curva acumulada: vendido somado dia a dia × linha tracejada da meta; no mês atual, a linha pontilhada é a projeção */
+    let curva=null;
+    if(ateV&&(mv||v)){const W=600,H=170,pl=6,pr=8,pt=12,pb=6,ult=+ateV.slice(8,10);
+      let ac=0;const P=[[0,0]];for(let d=1;d<=ult;d++){ac+=porDia[`${mk()}-${pad(d)}`]||0;P.push([d,ac]);}
+      const fimP=mesAtual&&proj>v?proj:0, top=Math.max(mv,v,fimP)*1.1||1;
+      const X=d=>pl+(W-pl-pr)*d/nDias, Yv=y=>pt+(H-pt-pb)*(1-y/top), f1=n=>n.toFixed(1);
+      const linha=P.map(([d,y],i)=>`${i?"L":"M"}${f1(X(d))} ${f1(Yv(y))}`).join(" ");
+      const area=`${linha} L${f1(X(ult))} ${f1(Yv(0))} Z`;
+      const mY=mv?Yv(mv):null;
+      const s=`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">`+
+        `<defs><linearGradient id="gVen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:${cor};stop-opacity:.55"/><stop offset="1" style="stop-color:${cor};stop-opacity:.08"/></linearGradient></defs>`+
+        `<line x1="${pl}" y1="${f1(Yv(0))}" x2="${W-pr}" y2="${f1(Yv(0))}" style="stroke:var(--line);stroke-width:1"/>`+
+        `<path d="${area}" style="fill:url(#gVen)"/><path d="${linha}" style="fill:none;stroke:${cor};stroke-width:2.5;stroke-linejoin:round"/>`+
+        (fimP?`<line x1="${f1(X(ult))}" y1="${f1(Yv(v))}" x2="${f1(X(nDias))}" y2="${f1(Yv(proj))}" style="stroke:${cor};stroke-width:2;stroke-dasharray:2 5;stroke-linecap:round"/>`:"")+
+        (mv?`<line x1="${pl}" y1="${f1(mY)}" x2="${W-pr}" y2="${f1(mY)}" style="stroke:var(--muted);stroke-width:1.5;stroke-dasharray:6 5"/>`:"")+
+        `<circle cx="${f1(X(ult))}" cy="${f1(Yv(v))}" r="4.5" style="fill:${cor};stroke:var(--surface);stroke-width:2"/>`+
+`</svg>`;
+      curva=el("div",{class:"curva",role:"img","aria-label":`Vendas acumuladas até ${dm(ateV)}: ${brl0(v)}${mv?`, meta ${brl0(mv)}`:""}`});curva.innerHTML=s;
+      if(mv)curva.append(el("span",{class:"c-meta",style:`top:${(mY/H*100).toFixed(1)}%`},`Meta ${curto(mv)}`));
+      if(fimP)curva.append(el("span",{class:"c-proj"},`projeção ${brl0(proj)}`));
+      curva.append(el("div",{class:"c-ax"},...[1,10,20,nDias].map(d=>el("span",{style:`left:${(X(d)/W*100).toFixed(1)}%`},`${pad(d)}/${pad(M+1)}`))));}
+    const projEl=!mv?null:futuro?el("div",{class:"vz-proj"},"O mês ainda não começou."):!mesAtual?el("div",{class:"vz-proj "+(bateu?"ok":"bad")},"Mês fechado em ",el("b",null,pc(v,mv)+"%")," da meta."):
       ateV&&passados?el("div",{class:"vz-proj "+(abaixo?"bad":"ok")},"No ritmo atual, fecha em ",el("b",null,brl0(proj))," (",el("b",null,pc(proj,mv)+"%"),"). ",
         abaixo?`Abaixo do esperado até ${dm(ref)} (${brl0(esperado)}).`:`Acima do esperado até ${dm(ref)}.`):el("div",{class:"vz-proj"},"Ainda não há vendas lançadas neste mês.");
-    put(a,head("Vendas do mês × meta · Site Lopes","metas.html",ateV?`até ${dm(ateV)}`:null,"Projeção pelos dias úteis (seg a sex): vendido até o último dia lançado ÷ dias úteis até ali × dias úteis do mês. A linha na barra é o ritmo esperado até hoje."),
-      el("div",{class:"kpi big"},el("b",null,brl0(v)),el("span",null,mv?`de ${brl0(mv)} · ${pc(v,mv)}% da meta`:"defina a meta de vendas do mês em Metas")),
-      barra,projEl,
-      el("div",{class:"tiles q3"},tile(mv?brl0(Math.max(0,mv-v)):"—","faltam vender",mesAtual&&mv&&restantes?`${brl0(porDia)} por dia útil`:null),
-        tile(num(p),"positivações",mp?`de ${num(mp)} · ${pc(p,mp)}%`:null),tile(p?brl0(v/p):"—","ticket médio")));
+    // ícones simples dos quadrinhos (traço, herdam a cor do texto)
+    const ico=d=>{const s=el("span",{class:"t-ico","aria-hidden":"true"});s.innerHTML=`<svg viewBox="0 0 24 24">${d}</svg>`;return s;};
+    const IC={rs:'<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .9 3 2.1-1.3 2-3 2c-1.5 0-2.6-.6-3.1-1.6M12 6v2M12 16v2"/>',
+      pos:'<path d="M7 11v9H4v-9zM7 11l4-7c1.3 0 2.2 1 2 2.3L12.5 10H18a2 2 0 0 1 2 2.3l-1.2 6A2 2 0 0 1 16.8 20H7"/>',
+      tk:'<path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6z"/><path d="M8 10h8M8 14h5"/>'};
+    const tI=(ic,v,l,extra,cls)=>el("div",{class:"tile ti"},ico(ic),el("b",cls?{class:cls}:null,v),el("span",null,l),extra||null);
+    const dif=mv?v-mv:0, pill=mv?el("span",{class:"pc-selo "+(bateu?"ok":abaixo?"bad":"")},bateu?el("b",null,"+ "+brl0(dif)):el("b",null,brl0(-dif)),bateu?" excedente":" faltam"):null;
+    const mPos=mp?el("div",{class:"mini",title:`${num(p)} de ${num(mp)}`},el("i",{style:`width:${Math.min(100,p/mp*100)}%;background:var(${p>=mp?"--ok":"--info"})`})):null;
+    const t1=mesAtual&&mv&&!bateu&&restantes?tI(IC.rs,brl0(porDiaU),"por dia útil para bater a meta"):tI(IC.rs,passados&&v?brl0(v/passados):"—","média por dia útil");
+    put(a,head("Vendas do mês × meta · Site Lopes","metas.html",ateV?`até ${dm(ateV)}`:null,"Velocímetro: vendido ÷ meta do mês; o tracinho é o ritmo esperado até hoje. Curva: vendas somadas dia a dia; a linha tracejada é a meta e a pontilhada, a projeção. Projeção pelos dias úteis (seg a sex): vendido até o último dia lançado ÷ dias úteis até ali × dias úteis do mês."),
+      el("div",{class:"ven-top"+(gauge?"":" sem")},gauge,el("div",{class:"ven-v"},el("b",null,brl0(v)),el("span",null,mv?`Meta: ${brl0(mv)}`:"defina a meta de vendas do mês em Metas"),pill)),
+      curva,projEl,
+      el("div",{class:"tiles q3"},t1,tI(IC.pos,num(p),"positivações"+(mp?` (${pc(p,mp)}%)`:""),mPos),tI(IC.tk,p?brl0(v/p):"—","ticket médio")));
   }
   /* Alertas do mês (só no mês atual): verba acima do previsto, saldo da conta de anúncios, aprovações paradas
      e indicadores abaixo do ritmo. Cada alerta leva para a página onde se resolve. As contas são as mesmas das páginas. */
@@ -378,20 +474,22 @@ body .tile b,body .tile.duo b{font-size:18px}
   function renderFunilSite(){const m=$("mFunS");m.textContent="";
     const C=D.mensais["clarity-"+mk()],S=C&&C.atual?+C.atual.sessoes||0:null,W=D.mensais["whats-"+mk()],F=W&&W.vendas&&window.Whats?Whats.resumoFunil(W.vendas):null;
     const tx=(a,b)=>a!=null&&b>0?`${Central.pct1(a/b*100)}%`:"—",R=v=>Whats.brlC(v);
-    const CAN=[["site","Site","var(--accent)"],["cc","Callcenter","var(--cc)"],["fv","Força de vendas","var(--ok)"]],fe=F?F.fe:{site:0,cc:0,fv:0};
-    const etapa=(w,bar,v,l,sub)=>el("div",{class:"fnl-s"},el("div",{class:"fnl-a"},el("div",{class:"fnl-b",style:`width:${w}%`},...bar)),
-      el("div",{class:"fnl-t"},el("b",null,v),el("span",null,l),sub?el("small",null,sub):null));
-    const seta=(t,tt)=>el("div",{class:"fnl-x",title:tt},el("span",null,"↓ "+t));
+    // cores fixas (as mesmas no tema claro e no escuro), para o texto branco ficar legível dentro do funil
+    const CAN=[["site","Site","#F04F2C"],["cc","Callcenter","#7B3FE4"],["fv","Força de vendas","#1E8A5C"]],fe=F?F.fe:{site:0,cc:0,fv:0};
+    // fundo da última etapa dividido pelo valor fechado em cada canal
+    const tf=CAN.reduce((s,[k])=>s+(fe[k]||0),0);let acc=0;
+    const fundo=F&&tf?`linear-gradient(90deg,${CAN.filter(([k])=>fe[k]>0).map(([k,,c])=>{const a=acc/tf*100;acc+=fe[k];return `${c} ${a.toFixed(2)}% ${(acc/tf*100).toFixed(2)}%`;}).join(",")})`:"#1E8A5C";
+    const etapa=(n,bg,v,l,tt)=>el("div",{class:"fz-s fz-"+n,style:`background:${bg}`,title:tt||null},el("b",null,v),el("span",null,l));
+    const seta=(t,tt)=>el("div",{class:"fz-x",title:tt},el("span",null,"↓ "+t));
     const per=F&&W.vendas.periodo?Whats.perTx(W.vendas.periodo).replace(/\/\d{4}/g,""):C&&C.atual&&C.atual.fim?`até ${dm(C.atual.fim)}`:null;
-    m.append(head("Funil do site","whatsapp.html?mes="+mk()+"#funil",per,"Acessos = sessões no Microsoft Clarity. Orçamentos e pedidos contam clientes (planilha de conversão por canal, que pode cobrir outro período). Fecharam: a barra e a legenda mostram o valor fechado em cada canal; o número depois do valor são os clientes que fecharam mais naquele canal. Não fechados: clientes que orçaram no site e não fecharam nada."),
-      el("div",{class:"fnl"},
-        etapa(100,[el("i",{style:"background:var(--info)"})],S!=null?curto(S):"—","acessos ao site",C&&C.atual?"sessões no Clarity":"Clarity sem dados"),
+    put(m,head("Funil do site","whatsapp.html?mes="+mk()+"#funil",per,"Acessos = sessões no Microsoft Clarity. Orçamentos e pedidos contam clientes (planilha de conversão por canal, que pode cobrir outro período). Fecharam: as cores da última etapa e a legenda mostram o valor fechado em cada canal; o número depois do valor são os clientes que fecharam mais naquele canal. Não fechados: clientes que orçaram no site e não fecharam nada."),
+      el("div",{class:"fz"},
+        etapa(1,"#1F4E8C",S!=null?curto(S):"—","acessos ao site",C&&C.atual?"Sessões no Microsoft Clarity":"Clarity sem dados"),
         seta(tx(F&&F.clientes,S)+" orçaram","Clientes que orçaram ÷ acessos"),
-        etapa(72,[el("i",{style:"background:var(--warn)"})],F?num(F.clientes):"—","orçamentos",F?`clientes · ${R(F.orcado)}`:"planilha não enviada"),
+        etapa(2,"#9A6A0E",F?num(F.clientes):"—","orçamentos",F?`${num(F.clientes)} clientes orçaram ${R(F.orcado)}`:"planilha não enviada"),
         seta(tx(F&&F.fecharam,F&&F.clientes)+" fecharam","Clientes que fecharam pedido ÷ clientes que orçaram"),
-        etapa(48,F&&F.fechado?CAN.filter(([k])=>fe[k]>0).map(([k,n,c])=>el("i",{style:`background:${c};flex:${fe[k]} 1 0`,title:`${n}: ${brl0(fe[k])}`})):[el("i",{style:"background:var(--surface-2)"})],
-          F?num(F.fecharam):"—","fecharam",F?R(F.fechado):null)),
-      F?el("div",{class:"fnl-c"},...CAN.map(([k,n,c])=>el("span",null,el("i",{class:"dot",style:`--c:${c}`}),n+" ",el("b",null,R(fe[k])),` · ${num(F.prin[k])}`))):null,
+        etapa(3,fundo,F?num(F.fecharam):"—","fecharam",F?`${R(F.fechado)} fechados`:null)),
+      F?el("div",{class:"fnl-c"},...CAN.map(([k,n,c])=>el("span",null,el("i",{class:"dot",style:`--c:${c}`}),n+" ",el("b",null,R(fe[k])),` · ${num(F.prin[k])}`))):el("p",{class:"vz",style:"margin:0"},"A planilha de conversão deste mês ainda não foi enviada."),
       F?el("div",{class:"fnl-n"},el("span",null,"Orçamentos não fechados"),el("b",null,`${Central.pl(F.nada,"cliente","clientes")} · ${R(F.valorNada)}`)):null);}
   /* Minhas pendências: a mesma lista do sininho (notificacoes.js), então os números batem com ele e com a Agenda */
   let PEND=null;
@@ -401,18 +499,28 @@ body .tile b,body .tile.duo b{font-size:18px}
     if(!PEND||!PEND.pronto){m.append(el("p",{class:"foot"},"Carregando…"));return;}
     const h=PEND.hoje, venc=PEND.vencidas, hojeL=PEND.avencer.filter(x=>x.data===h), prox=PEND.avencer.filter(x=>x.data>h), ap=PEND.aprov.filter(x=>x.tipo==="pendente");
     const vAp=ap.reduce((t,x)=>t+(+x.valor||0),0), adm=window.Custos&&Custos.isAdmin();
-    const n=(href,k,cls,lab)=>el("a",{href,class:k?cls:""},el("b",null,String(k)),el("span",null,lab));
+    // faixa de contadores: fundo pela urgência (vermelho atrasada, âmbar hoje, roxo aprovação)
+    const n=(href,k,cls,lab,sub)=>el("a",{href,class:"pc-"+cls+(k?"":" zero")},el("b",null,String(k)),el("span",null,lab),sub?el("small",null,sub):null);
     m.append(el("div",{class:"pd-n"},
-      n("agenda.html?f=atrasadas",venc.length,"bad",venc.length===1?"atrasada":"atrasadas"),
-      n("agenda.html?f=hoje",hojeL.length,"warn",hojeL.length===1?"vence hoje":"vencem hoje"),
-      n("tarefas.html?f=minhas&r=eu",prox.length,"","nos próximos 3 dias"),
-      adm?n("aprovacoes.html",ap.length,"warn",ap.length?`aprovaç${ap.length===1?"ão":"ões"} · ${brl0(vAp)}`:"aprovações"):null,
-      PEND.coments.length?n("tarefas.html",PEND.coments.length,"",PEND.coments.length===1?"comentário novo":"comentários novos"):null));
-    const L=venc.concat(hojeL).slice(0,3);
-    if(L.length)m.append(el("div",{class:"pd-l"},...L.map(x=>el("a",{href:x.href,class:x.data<h?"":"hj"},el("span",null,x.titulo),el("small",null,x.data<h?x.sub.split(" · ").pop():"hoje")))));
-    else m.append(el("p",{class:"pd-ok"},"Nada atrasado nem vencendo hoje."));
+      n("agenda.html?f=atrasadas",venc.length,"bad",venc.length===1?"Atrasada":"Atrasadas"),
+      n("agenda.html?f=hoje",hojeL.length,"warn","Hoje"),
+      n("tarefas.html?f=minhas&r=eu",prox.length,"neu","Próx. 3 dias"),
+      adm?n("aprovacoes.html",ap.length,"cc",ap.length===1?"Aprovação":"Aprovações",vAp?brl0(vAp):null):null,
+      PEND.coments.length?n("tarefas.html",PEND.coments.length,"neu",PEND.coments.length===1?"Comentário":"Comentários"):null));
+    // lista do que pede ação: atrasadas, hoje, aprovações (cada uma vira um item) e os próximos dias
+    const dias=d=>Math.max(1,Math.round((new Date(h+"T12:00:00")-new Date(d+"T12:00:00"))/864e5));
+    const it=(href,cls,titulo,sub,tag)=>el("a",{href,class:"pi "+cls},el("i",{class:"ck","aria-hidden":"true"}),el("span",{class:"pt"},el("b",null,titulo),sub?el("small",null,sub):null),el("span",{class:"tg"},tag));
+    const L=[].concat(
+      venc.map(x=>it(x.href,"bad",x.titulo,x.sub.split(" · ")[0],(d=>`atrasada há ${d} dia${d>1?"s":""}`)(dias(x.data)))),
+      hojeL.map(x=>it(x.href,"warn",x.titulo,x.sub.split(" · ")[0],"hoje")),
+      adm?ap.map(x=>it(x.href,"cc","Aprovação pendente",x.sub||null,brl0(x.valor))):[],
+      prox.map(x=>it(x.href,"neu",x.titulo,x.sub.split(" · ")[0],dm(x.data))));
+    const MAX=6;
+    if(L.length){m.append(el("div",{class:"pd-l"},...L.slice(0,MAX)));
+      if(L.length>MAX)m.append(el("a",{class:"pd-mais",href:"agenda.html"},`+ ${L.length-MAX} na agenda ›`));}
+    else m.append(el("p",{class:"pd-ok"},"Nada atrasado, nada vencendo e nenhuma aprovação esperando."));
     renderAlertas();
-    if(adm&&PEND.equipe.length)m.append(el("p",{class:"foot"},el("a",{href:"tarefas.html?f=atrasadas",style:"color:var(--bad);font-weight:700"},`${PEND.equipe.length} atrasada${PEND.equipe.length===1?"":"s"} com a equipe ›`)));
+    if(adm&&PEND.equipe.length)m.append(el("a",{class:"pd-eq",href:"tarefas.html?f=atrasadas"},`${PEND.equipe.length} tarefa${PEND.equipe.length===1?" atrasada":"s atrasadas"} com a equipe`,el("b",null,"Ver ›")));
   }
   /* Selo "dados até": até quando vai cada fonte. Com o mês atual aberto, a fonte fica em vermelho se não trouxe
      o último dia útil antes de hoje (as rotinas rodam de manhã com os dados até a véspera). */
