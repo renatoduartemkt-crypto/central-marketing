@@ -15,15 +15,6 @@
 .monthbar{display:flex;align-items:center;gap:8px}
 .monthbar b{font-size:18px;min-width:160px;text-align:center;text-transform:capitalize}
 .icon{border:1px solid var(--line);background:var(--surface);border-radius:8px;width:34px;height:34px;font-size:18px;cursor:pointer}
-.apv{display:flex;align-items:center;gap:14px;background:var(--surface);border:1px solid var(--warn);border-left:6px solid var(--accent);border-radius:12px;padding:14px 18px;text-decoration:none;color:var(--fg)}
-.apv:hover{box-shadow:0 2px 10px -4px rgba(0,0,0,.2)}
-.apv .ic{width:34px;height:34px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px;flex:none}
-.apv .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.apv .tx b{font-size:16px}
-.apv .tx small{font-size:12.5px;color:var(--muted)}
-.apv .go{font-weight:700;color:var(--accent);white-space:nowrap;font-size:14px}
-.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.cols2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .mod{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:14px;min-width:0}
 .mod header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .mod h2{font-size:18px}
@@ -38,28 +29,8 @@
 .row b{font-family:var(--mono);font-weight:500;font-variant-numeric:tabular-nums}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:var(--c);vertical-align:0}
 .sub{font-family:var(--mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
-.agenda{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
-.agenda h2{font-size:18px}
-.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
-.dcol{background:var(--bg);border-radius:9px;padding:8px;display:flex;flex-direction:column;gap:6px;min-width:0;min-height:120px}
-.dcol .dh{font-family:var(--mono);font-size:12px;color:var(--muted)}
-.dcol.today{outline:2px solid var(--accent);outline-offset:-2px}
-.it{display:block;text-decoration:none;color:var(--fg);background:var(--surface);border-left:3px solid var(--c);border-radius:5px;padding:4px 6px;font-size:12px;line-height:1.25}
-.it small{display:block;color:var(--muted);font-size:10.5px;font-weight:600}
-.it span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
-.none{color:var(--muted);font-size:12px}
 .mod header .ttl{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;min-width:0}
 .per{font-size:11.5px;font-weight:700;background:var(--surface-2);color:var(--muted);border-radius:999px;padding:2px 9px;white-space:nowrap}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:8px}
-.tile{background:var(--bg);border-radius:9px;padding:9px 10px;min-width:0}
-.tile b{display:block;font-size:18px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tile span{display:block;font-size:11.5px;color:var(--muted);line-height:1.3}
-.tiles.q4{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.tiles.q4 .tile{padding:8px}
-body .tile b,body .tile.duo b{font-size:18px}
-@media (max-width:760px){body .tile b,body .tile.duo b{font-size:16px}}
-.tile small{display:block;font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tile b.up{color:var(--ok)}
 .leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--muted)}
 .leg b{color:var(--fg);font-family:var(--mono);font-weight:500}
 .foot{font-size:11.5px;color:var(--muted)}
@@ -69,19 +40,6 @@ body .tile b,body .tile.duo b{font-size:18px}
 .btn-s.pri{background:var(--accent);border-color:var(--accent);color:#fff}
 .sec{display:flex;flex-direction:column;gap:9px;border-top:1px solid var(--line);padding-top:12px}
 .sec .tile span,.sec .tile small{white-space:normal;overflow-wrap:anywhere}
-.tiles.q3{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.tiles.q3 .tile{padding:8px}.tiles.q3 .tile b{font-size:17px}
-.rdbox{display:flex;flex-direction:column;gap:9px;border-top:1px solid var(--line);padding-top:12px}
-.rdbox .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
-.rdbox .hd b{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
-.rdbox .hd span{font-size:12.5px;color:var(--muted)}
-.rdbox .est{background:var(--bg);border-radius:9px;padding:9px 11px;display:flex;flex-direction:column;gap:3px}
-.rdbox .est b{font-size:14px}
-.rdbox .est small{font-size:11.5px;color:var(--muted);line-height:1.35}
-.tile small.up{color:var(--ok)}.tile small.dn{color:var(--bad)}
-.rdf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.rdf label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);font-weight:600}
-.rdf input{border:1px solid var(--line);border-radius:7px;padding:7px 8px;font:inherit;font-size:14px;background:var(--surface);color:var(--fg);width:100%;min-width:0}
-.rdf .acts{grid-column:1/-1;display:flex;gap:8px;align-items:center}
 .wa-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
 .wa-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .wa-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px}
@@ -90,14 +48,6 @@ body .tile b,body .tile.duo b{font-size:18px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:700;cursor:pointer;color:var(--fg)}
 .chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
-.fun{display:flex;flex-direction:column;gap:9px}
-.fst{display:flex;flex-direction:column;gap:4px}
-.fst .fl{display:flex;justify-content:space-between;gap:8px;font-size:13px;flex-wrap:wrap}
-.fst .fl b{font-family:var(--mono);font-weight:500;font-variant-numeric:tabular-nums}
-.fst .bar{height:22px;border-radius:6px;background:var(--surface-2);overflow:hidden}
-.fst .bar i{display:block;height:100%;border-radius:6px;background:var(--c,var(--accent));min-width:3px}
-.fst.sub2{padding-left:16px}.fst.sub2 .bar{height:12px}
-.fst small{font-size:11.5px;color:var(--muted)}
 .wa-tb{width:100%;border-collapse:collapse;font-size:12.5px}
 .wa-tb th{font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
 .wa-tb td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -118,7 +68,83 @@ body .tile b,body .tile.duo b{font-size:18px}
 .wa-tb tr.tot td{font-weight:700;border-top:2px solid var(--line)}
 .wa-tb th.n{text-align:right}
 .eyebrow a{color:inherit;text-decoration:none}
-@media (max-width:980px){.cols,.cols2{grid-template-columns:1fr}.tiles.q4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* ===== Duas colunas: disparos à esquerda, jornada à direita ===== */
+.wa-cols{display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);gap:18px;align-items:start}
+.wa-col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.col-t{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:-6px}
+.col-t i{width:10px;height:10px;border-radius:3px;background:var(--c)}
+@media (max-width:1100px){.wa-cols{grid-template-columns:minmax(0,1fr)}}
+.mod header.hi{align-items:flex-start}
+.hi-l{display:flex;gap:12px;align-items:center;min-width:0}
+.hi-t{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
+.hico{display:flex;align-items:center;justify-content:center;flex:0 0 auto;width:44px;height:44px;border-radius:12px}
+.hico svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hico.wa{background:linear-gradient(135deg,#5BE38A,#1FAF5A);box-shadow:0 6px 16px rgba(37,211,102,.32)}
+.hico.fun{background:linear-gradient(135deg,#6BA6F0,#2F6FC0);box-shadow:0 6px 16px rgba(47,111,192,.30)}
+.c-wa,.c-jo{position:relative;overflow:hidden}
+.c-wa::before,.c-jo::before{content:"";position:absolute;left:0;right:0;top:0;height:4px}
+.c-wa::before{background:linear-gradient(90deg,#1FAF5A,#5BE38A)}.c-jo::before{background:linear-gradient(90deg,#2F6FC0,#6BA6F0)}
+.pill{font-size:12.5px;font-weight:700;border-radius:999px;padding:3px 11px;white-space:nowrap;background:var(--surface-2);color:var(--muted)}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}.pill.warn{background:var(--warn-bg);color:var(--warn)}.pill.info{background:var(--info-bg);color:var(--info)}
+.kbox{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;background:var(--bg);border-radius:12px;padding:14px 16px;align-items:center}
+.kb-v b{display:block;font-size:34px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.kb-v span{display:block;font-size:13px;color:var(--muted);margin-top:7px;font-weight:600}
+.kb-v span em{font-style:normal;color:var(--fg);font-weight:800}
+.kb-s{display:flex;flex-direction:column;gap:10px;border-left:1px solid var(--line);padding-left:16px}
+.kb-s div{display:flex;flex-direction:column}
+.kb-s b{font-size:20px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.kb-s span{font-size:12px;color:var(--muted)}
+.blk{display:flex;flex-direction:column;gap:9px}
+.blk-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:14px;font-weight:800}
+.blk-h small{font-size:12px;font-weight:600;color:var(--muted)}
+.meter.lg{height:14px;border-radius:7px;gap:2px;background:transparent}.meter.lg i{border-radius:3px;min-width:3px}
+.r3{display:grid;grid-template-columns:minmax(0,1fr) auto 54px;gap:10px;font-size:13.5px;align-items:center;padding:3px 0}
+.r3 b{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.r3 small{font-size:12px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.r3.tt{border-top:1px solid var(--line);padding-top:7px;font-weight:800}
+.ct{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ct.q4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ctile{border-radius:11px;padding:11px 12px;background:color-mix(in srgb,var(--c) 9%,var(--surface));border:1px solid color-mix(in srgb,var(--c) 22%,transparent);display:flex;flex-direction:column;gap:2px;min-width:0}
+.ctile b{font-size:21px;font-weight:800;line-height:1.15;color:var(--c);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctile span{font-size:12.5px;font-weight:700;line-height:1.25}
+.ctile small{font-size:11.5px;color:var(--muted);line-height:1.3}
+.fora{border:1px dashed var(--line);border-radius:11px;padding:11px 13px;display:flex;flex-direction:column;gap:4px}
+.fora .blk-h{font-size:13px;color:var(--muted)}
+.fora .r3{grid-template-columns:minmax(0,1fr) auto auto;color:var(--muted);font-size:13px}
+.fora .r3 b{color:var(--muted);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--muted) 60%,transparent)}
+.aviso{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:9px 12px;font-size:12.5px;font-weight:600;line-height:1.4}
+.ft{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:11px}
+.ft .cp{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+details.nota{border-top:1px solid var(--line);padding-top:10px}
+.ft details.nota{border-top:0;padding-top:0}
+details.nota summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--muted);list-style:none;user-select:none}
+details.nota summary::-webkit-details-marker{display:none}
+details.nota summary::before{content:"›";display:inline-block;margin-right:7px;transition:transform .15s}
+details.nota[open] summary::before{transform:rotate(90deg)}
+details.nota p{font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.45}
+.ft details.nota[open]{flex-basis:100%;order:2}
+.cn{display:inline-flex;align-items:center;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c);white-space:nowrap}
+.cn-ar{color:var(--muted);margin:0 3px;font-weight:700}
+.wa-tb tr.jor td{background:color-mix(in srgb,#F5C518 12%,transparent)}
+.wa-tb tr.sub td{background:color-mix(in srgb,#F5C518 26%,transparent);font-weight:800}
+.wa-tb tr.dir td{color:var(--muted)}.wa-tb tr.dir td.n{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--muted) 60%,transparent)}
+.wa-tb tr.dir .cn{opacity:.6}
+.wa-tb tr.tot td{background:var(--bg);font-weight:800}
+.wa-tb thead tr.grp th{border-bottom:0;padding-bottom:0;text-align:center;color:var(--fg)}
+.wa-tb td,.wa-tb th{padding:7px 6px}
+.wa-tb td .cp-nm{max-width:210px}
+.wa-col .wa-tb{font-size:12px}.wa-col .wa-tb th{white-space:normal;line-height:1.25;vertical-align:bottom}.wa-col .wa-tb td .nm{max-width:190px}
+.wa-col .wa-tb td.n{font-size:11.5px}
+.wa-col .wa-tb td small{overflow-wrap:anywhere}
+.st{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap;background:var(--surface-2);color:var(--muted)}
+.st.ok{background:var(--ok-bg);color:var(--ok)}.st.warn{background:var(--warn-bg);color:var(--warn)}
+/* rodapé: últimos envios de planilha */
+.wa-env{display:flex;gap:10px 26px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding:14px 2px 0;margin-top:6px}
+.wa-env>span{font-family:var(--mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;font-weight:700}
+.env-i{display:flex;align-items:center;gap:9px}
+.env-av{width:26px;height:26px;border-radius:50%;background:var(--surface-2);color:var(--fg);display:grid;place-items:center;font-weight:800;font-size:11.5px;flex:0 0 auto}
+.env-i b{color:var(--fg);font-weight:700}
+@media (max-width:620px){.kbox{grid-template-columns:minmax(0,1fr)}.kb-s{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:10px;flex-direction:row;gap:18px}
+  .ct.q4{grid-template-columns:repeat(2,minmax(0,1fr))}.ct{grid-template-columns:repeat(2,minmax(0,1fr))}.kb-v b{font-size:30px}}
 </style>
 </head>
 <body>
@@ -129,16 +155,21 @@ body .tile b,body .tile.duo b{font-size:18px}
     <div class="monthbar"><button class="icon" type="button" id="prevM" aria-label="Mês anterior">‹</button><b id="mTitle"></b><button class="icon" type="button" id="nextM" aria-label="Próximo mês">›</button></div>
   </div>
   <div class="wa-acts" id="acts"></div>
-  <section class="mod" id="mEnv" aria-label="Quem subiu as planilhas" hidden></section>
-  <div class="cols cols2">
-    <section class="mod" id="mWa" aria-label="WhatsApp: campanhas de disparo"></section>
-    <section class="mod" id="mFun" aria-label="Orçamentos iniciados no site"></section>
+  <div class="wa-cols">
+    <div class="wa-col" aria-label="Disparos de WhatsApp">
+      <div class="col-t"><i style="--c:#1FAF5A"></i>Disparos · nutrição de inativos</div>
+      <section class="mod c-wa" id="mWa" aria-label="WhatsApp: disparos e campanhas"></section>
+      <section class="mod" id="mVal" aria-label="Validação dos disparos"></section>
+      <section class="mod" id="mReg" aria-label="Clientes com influência do marketing"></section>
+    </div>
+    <div class="wa-col" aria-label="Jornada do site">
+      <div class="col-t"><i style="--c:#2F6FC0"></i>Jornada do site · começou no site</div>
+      <section class="mod c-jo" id="mFun" aria-label="Jornada do site: orçamentos iniciados no site"></section>
+      <section class="mod" id="mRes" aria-label="Conversão por canal: origem e destino" hidden></section>
+      <section class="mod" id="funil" aria-label="Jornada por canal: para onde foram os orçamentos"></section>
+    </div>
   </div>
-  <section class="mod" id="mCamp" aria-label="Campanhas de disparo"></section>
-  <section class="mod" id="mVal" aria-label="Validação dos disparos"></section>
-  <section class="mod" id="mRes" aria-label="Conversão por canal: origem e destino" hidden></section>
-  <section class="mod" id="funil" aria-label="Jornada do site: para onde foram os orçamentos"></section>
-  <section class="mod" id="mReg" aria-label="Clientes com influência do marketing"></section>
+  <footer class="wa-env" id="mEnv" aria-label="Últimos envios de planilhas" hidden></footer>
 </div>
 
 <script src="assets/js/config.js?v=20261202a" charset="utf-8"></script>
@@ -147,11 +178,11 @@ body .tile b,body .tile.duo b{font-size:18px}
 <script src="assets/js/auth.js?v=20261202d" charset="utf-8"></script>
 <script src="assets/js/layout.js?v=20261203c" charset="utf-8"></script>
 <script src="assets/js/custos.js?v=20261203c" charset="utf-8"></script>
-<script src="assets/js/whats.js?v=20261202f" charset="utf-8"></script>
+<script src="assets/js/whats.js?v=20261203a" charset="utf-8"></script>
 <script>
 (function(){
   const $=id=>document.getElementById(id);
-  const {el,num,brl,pp,dm,head,tile,CAN,nCan}=Whats;
+  const {el,num,brl,pp,dm,head,nCan,CAN}=Whats;
   const MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
   const pad=n=>String(n).padStart(2,"0");
   const q=(new URLSearchParams(location.search).get("mes")||"").match(/^(\d{4})-(\d{2})$/), now=new Date();
@@ -172,74 +203,156 @@ body .tile b,body .tile.duo b{font-size:18px}
       a.append(el("button",{type:"button",class:"btn-s pri",onclick:()=>inp.click()},"Enviar planilhas"),inp);}
     const t=WA.msg||(adm?"Envie o \"Disparos de Mensagens Meta\" e o \"Conversão de Pedido de Venda por Canal B2B\" (pode ser os dois juntos). As planilhas são lidas no seu navegador: o site guarda só os números e a lista de clientes por código e razão social.":"");
     if(t)a.append(el("span",{class:"wa-msg"},t));}
-  // quem subiu as planilhas do mês: última versão de cada uma + histórico (o mais recente primeiro)
-  function renderEnv(W){const m=$("mEnv");m.textContent="";const E=(W&&W.envios)||[];m.hidden=!W;if(!W)return;
-    const quem=e=>e?(window.Custos&&Custos.userName?Custos.userName(e):e):"não registrado";
-    const dh=s=>{if(!s)return "—";const d=new Date(s);return d.toLocaleDateString("pt-BR")+" "+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});};
-    const ult=(p,n)=>p?`${n}: ${quem(p.enviadoPor)} em ${dh(p.enviadoEm)}${p.arq?" · "+p.arq:""}`:`${n}: ainda não enviado`;
-    m.append(head("Quem subiu as planilhas",null,`${E.length} ${E.length===1?"envio":"envios"} no mês`),
-      el("p",{class:"foot"},ult(W.disparos,"Disparos")),el("p",{class:"foot"},ult(W.vendas,"Vendas por canal (detalhado)")),el("p",{class:"foot"},ult(W.resumido,"Vendas por canal (resumido)")),
-      el("p",{class:"foot"},`Última gravação confirmada pelo servidor: ${quem(W.atualizadoPor)} em ${dh(W.atualizadoEm)}.`));
-    if(E.length){const th=t=>el("th",null,t);
-      m.append(el("div",{class:"wa-scroll"},el("table",{class:"wa-tb"},el("thead",null,el("tr",null,th("Quando"),th("Quem"),th("O que"),th("Arquivos"))),
-        el("tbody",null,...E.slice().reverse().map(e=>el("tr",null,el("td",null,el("small",null,dh(e.em))),el("td",null,el("small",null,e.nome||quem(e.por))),
-          el("td",null,el("small",null,(e.tipos||[]).map(t=>t==="vendas"?"detalhado"+(e.periodo?" ("+e.periodo+")":""):t==="resumido"?"resumido":"disparos").join(" + "))),
-          el("td",null,el("small",null,(e.arq||[]).join(" · ")))))))));}
-    else m.append(el("p",{class:"foot"},"Os envios anteriores a esta versão não têm histórico. A partir de agora, cada envio fica registrado aqui."));}
-  function renderCamp(dis){const m=$("mCamp");m.textContent="";m.hidden=!dis;if(!dis)return;
-    const R=Whats.resumoDisparos(dis), th=(t,c)=>el("th",c?{class:c}:null,t);
-    m.append(head("Campanhas de disparo",null,`${R.ativas} de ${R.camps} ativas`),
-      el("div",{class:"wa-scroll",style:"max-height:none"},el("table",{class:"wa-tb"},el("thead",null,el("tr",null,th("Campanha (template)"),th("Envios"),th("Mensagens","n"),th("Responderam","n"),th("Orç./carrinho","n"),th("Compraram","n"),th("Valor 30 dias","n"))),
-        el("tbody",null,...dis.camps.map(c=>el("tr",null,el("td",null,el("span",{class:"nm"},c.t),c.fim>=R.lim?el("span",{class:"tag ok"},"ativa"):null),
-          el("td",null,c.ini===c.fim?dm(c.ini):`${dm(c.ini)} a ${dm(c.fim)}`),el("td",{class:"n"},num(c.msgs)),
-          el("td",{class:"n"},`${num(c.resp)} · ${c.msgs?pp(c.resp/c.msgs):"—"}`),el("td",{class:"n"},num(c.orc)),el("td",{class:"n"},num(c.compr)),el("td",{class:"n"},brl(c.valor))))))),
-      el("p",{class:"foot"},`Campanha ativa = teve disparo nos últimos 7 dias do relatório. Quem recebeu as duas campanhas aparece nas duas linhas. ${dis.semCad?num(dis.semCad)+" mensagens foram para números sem cadastro de cliente. ":""}As compras contam até 30 dias depois da mensagem: reenvie a planilha para atualizar.`));}
-  // mesma visão do relatório resumido (origem → destino) e contraprova com o detalhado
+  /* ícones e peças dos cartões (mesmo visual do Meu painel) */
+  const svgI=(d,cls)=>{const s=el("span",{class:cls,"aria-hidden":"true"});s.innerHTML=`<svg viewBox="0 0 24 24">${d}</svg>`;return s;};
+  const SV={wa:'<path d="M3.5 20.5 5 16a8.5 8.5 0 1 1 3.2 3.2z"/><path d="M9 8.5c0 3.5 2.8 6.5 6.5 6.5l1-1.6-2-1-1 .9c-1.3-.5-2.3-1.5-2.8-2.8l.9-1-1-2z"/>',
+    fun:'<path d="M3 4.5h18l-7 8.5v5.5l-4 2v-7.5z"/>'};
+  const headI=(ico,t,per,extra)=>el("header",{class:"hi"},el("div",{class:"hi-l"},ico,el("div",{class:"hi-t"},el("h2",null,t),per?el("span",{class:"per"},per):null)),extra||null);
+  const pct=(n,t)=>t?pp(n/t):"—";
+  const r3=(l,v,p,c,cls)=>el("div",{class:"r3"+(cls?" "+cls:"")},el("span",null,c?el("i",{class:"dot",style:`--c:${c}`}):null,l),el("b",null,v),el("small",null,p==null?"":p));
+  const ctile=(c,v,l,s)=>el("div",{class:"ctile",style:`--c:${c}`},el("b",null,v),el("span",null,l),s?el("small",null,s):null);
+  const blk=(t,s,...k)=>el("div",{class:"blk"},el("div",{class:"blk-h"},el("span",null,t),s?el("small",null,s):null),...k);
+  const nota=(t,ps,open)=>el("details",{class:"nota",...(open?{open:""}:{})},el("summary",null,t),...ps.filter(Boolean).map(p=>el("p",null,p)));
+  const barra=parts=>{const t=parts.reduce((s,p)=>s+p[0],0)||1;return el("div",{class:"meter lg"},...parts.filter(p=>p[0]>0).map(([n,c])=>el("i",{style:`width:${n/t*100}%;background:${c}`})));};
+  const COR={B2B:"var(--accent)",CALLCENTER:"var(--cc)",FORCA_VENDAS:"var(--ok)"};
+  const CURTO={B2B:"Site",CALLCENTER:"Callcenter",FORCA_VENDAS:"FV"};
+  const chip=k=>el("span",{class:"cn",style:`--c:${COR[k]||"var(--muted)"}`,title:nCan(k)},CURTO[k]||nCan(k));
+  const cam=(o,d)=>el("span",{style:"white-space:nowrap"},chip(o),el("span",{class:"cn-ar"},"→"),chip(d));
+  const th=(t,c,x)=>el("th",Object.assign(c?{class:c}:{},x||{}),t);
+  // valores nas tabelas das colunas: sem o "R$" (fica no cabeçalho) para caber lado a lado
+  const rs=v=>v===null||v===undefined?"—":(+v||0).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+
+  /* ESQUERDA · WhatsApp: valor reativado, status dos clientes, interações e as campanhas no mesmo bloco */
+  function renderDisparos(W){const m=$("mWa");m.textContent="";const dis=Whats.cruzar(W);
+    const R=dis?Whats.resumoDisparos(dis):null;
+    m.append(headI(svgI(SV.wa,"hico wa"),"WhatsApp · disparos",dis&&dis.ini?`${dm(dis.ini)} a ${dm(dis.ate)}`:`Mês · ${MESES[M]}`,
+      R?el("span",{class:"pill ok"},`${R.ativas} de ${R.camps} ${R.camps===1?"ativa":"ativas"}`):null));
+    if(!dis){m.append(el("p",{class:"foot"},"A planilha de disparos deste mês ainda não foi enviada."));return;}
+    const g=R.g,N=R.clientes;
+    m.append(el("div",{class:"kbox"},
+        el("div",{class:"kb-v"},el("b",null,Whats.brlC(R.valor)),el("span",null,el("em",null,num(g.comp))," clientes reativados (compraram até 30 dias depois)")),
+        el("div",{class:"kb-s"},el("div",null,el("b",null,num(R.msgs)),el("span",null,"mensagens enviadas")),el("div",null,el("b",null,num(N)),el("span",null,"clientes inativos (+90 dias)")))),
+      blk(`Status dos ${num(N)} clientes`,"cada cliente em um grupo",
+        barra([[g.comp,"var(--ok)"],[g.orc,"#E0A21B"],[g.resp,"var(--info)"],[g.sem,"var(--surface-2)"]]),
+        el("div",null,r3("Reativados (compraram)",num(g.comp),pct(g.comp,N),"var(--ok)"),r3("Voltaram ao site, sem comprar ainda",num(g.orc),pct(g.orc,N),"#E0A21B"),
+          r3("Só responderam",num(g.resp),pct(g.resp,N),"var(--info)"),r3("Sem retorno ainda",num(g.sem),pct(g.sem,N),"var(--muted)"))),
+      blk("Interações e canal da compra",null,el("div",{class:"ct"},
+        ctile("var(--info)",num(R.resp),"responderam",`${pct(R.resp,N)} dos clientes`),
+        ctile("#C98A0B",num(R.orcTot),"voltaram ao site","carrinho ou orçamento"),
+        ctile("var(--cc)",`${num(R.cc)} · ${num(R.fv)} · ${num(R.site)}`,"canal da compra","Callcenter · FV · Site"))));
+    // campanhas de disparo (antes era um bloco separado)
+    const lim=R.lim;
+    m.append(blk("Campanhas de disparo",`${R.ativas} de ${R.camps} ativas`,
+      el("div",{class:"wa-scroll",style:"max-height:none"},el("table",{class:"wa-tb"},el("thead",null,el("tr",null,th("Campanha"),th("Msgs","n"),th("Resp.","n"),th("Orç./carr.","n"),th("Compr.","n"),th("Valor 30d (R$)","n"))),
+        el("tbody",null,...dis.camps.map(c=>el("tr",null,el("td",null,el("span",{class:"nm cp-nm",title:c.t},c.t),
+            el("small",null,(c.ini===c.fim?dm(c.ini):`${dm(c.ini)} a ${dm(c.fim)}`)+" "),c.fim>=lim?el("span",{class:"st ok"},"ativa"):null),
+          el("td",{class:"n"},num(c.msgs)),
+          el("td",{class:"n"},num(c.resp),el("small",{style:"display:block"},c.msgs?pp(c.resp/c.msgs):"—")),el("td",{class:"n"},num(c.orc)),el("td",{class:"n"},num(c.compr)),el("td",{class:"n"},rs(c.valor)))))))),
+      nota("Notas de conferência e metodologia",[
+        `Os disparos vão só para clientes inativos há mais de 90 dias. Reativado = comprou em até 30 dias depois da mensagem. ${num(g.comp-R.respComp)} dos ${num(g.comp)} reativados não responderam: leram e compraram pelo canal de costume.`,
+        "Campanha ativa = teve disparo nos últimos 7 dias do relatório. Quem recebeu as duas campanhas aparece nas duas linhas da tabela."+(dis.semCad?` ${num(dis.semCad)} mensagens foram para números sem cadastro de cliente.`:""),
+        Whats.notaCruz(dis),"As compras contam até 30 dias depois da mensagem: envie a planilha de novo para atualizar."]));}
+
+  /* DIREITA · Jornada do site: só o que começou no site entra na soma; o direto no Callcenter/FV fica à parte */
+  function renderJornada(W){const m=$("mFun");m.textContent="";const ven=W&&W.vendas;
+    m.append(headI(svgI(SV.fun,"hico fun"),"Jornada do site",ven&&ven.periodo?Whats.perTx(ven.periodo):`Mês · ${MESES[M]}`,ven?el("span",{class:"pill info"},"começou no site"):null));
+    if(!ven){m.append(el("p",{class:"foot"},"A planilha de conversão por canal deste mês ainda não foi enviada."));return;}
+    const F=Whats.resumoFunil(ven,W.disparos), t=F.orcado||1, fo=F.fora, X=Whats.contraprova(W);
+    if(F.semSep)m.append(el("div",{class:"aviso"},F.legado?"Este detalhado foi enviado antes da separação por origem. Os valores já estão certos (vêm do resumo por caminho), mas a contagem de clientes ainda inclui quem comprou direto no Callcenter ou na Força de vendas. Envie o detalhado de novo para corrigir.":"Este detalhado foi enviado antes da separação por origem: os valores ainda misturam pedidos diretos. Envie o detalhado de novo."));
+    m.append(el("div",{class:"kbox"},
+        el("div",{class:"kb-v"},el("b",null,Central.pct1(F.fechado/t*100)+"%"),el("span",null,"viraram pedido · ",el("em",null,Whats.brlC(F.fechado)))),
+        el("div",{class:"kb-s"},el("div",null,el("b",null,Whats.brlC(F.orcado)),el("span",null,"orçados no site")),el("div",null,el("b",null,num(F.clientes)),el("span",null,"clientes orçaram no site")))),
+      blk("Destino do total orçado no site",brl(F.orcado),
+        barra([[F.fe.site,"var(--accent)"],[F.fe.cc,"var(--cc)"],[F.fe.fv,"var(--ok)"],[F.aberto,"var(--surface-2)"]]),
+        el("div",null,r3("Fechou no próprio site",brl(F.fe.site),pct(F.fe.site,t),"var(--accent)"),r3("Do site para o Callcenter",brl(F.fe.cc),pct(F.fe.cc,t),"var(--cc)"),
+          r3("Do site para a Força de vendas",brl(F.fe.fv),pct(F.fe.fv,t),"var(--ok)"),r3("Ainda em aberto no site",brl(F.aberto),pct(F.aberto,t),"var(--muted)"))),
+      blk(`Comportamento dos ${num(F.clientes)} clientes`,null,el("div",{class:"ct q4"},
+        ctile("var(--ok)",num(F.fecharam),"fecharam",`${pct(F.fecharam,F.clientes)} dos clientes`),
+        ctile("var(--bad)",num(F.nada),"não fecharam",Whats.brlC(F.valorNada)+" em aberto"),
+        ctile("var(--info)",num(F.migraram),"saíram do site","fecharam no Callcenter ou FV"),
+        ctile("var(--muted)",num(F.multi),"2+ canais","fecharam em mais de um"))),
+      el("div",{class:"fora"},el("div",{class:"blk-h"},el("span",null,"Fora da jornada · não começou no site"),el("small",null,"não entra na soma")),
+        r3("Pedido direto no Callcenter",brl(fo.cc),F.semSep?"":Central.pl(fo.cliCC,"cliente","clientes")),
+        r3("Pedido direto na Força de vendas",brl(fo.fv),F.semSep?"":Central.pl(fo.cliFV,"cliente","clientes")),
+        fo.abCC+fo.abFV>0?r3("Orçamento aberto direto no Callcenter / FV",brl(fo.abCC+fo.abFV),Central.pl(fo.cliAb,"cliente","clientes")):null));
+    const ok=X&&X.temDet&&X.confere&&X.mesmoPeriodo;
+    m.append(el("div",{class:"ft"},el("div",{class:"cp"},X&&X.temDet?el("span",{class:"st "+(ok?"ok":"warn")},ok?"✓ Confere":(Math.abs(X.tot.dif)>=0.01?"dif. "+brl(X.tot.dif):"períodos diferentes")):el("span",{class:"st"},"sem contraprova"),
+        X&&X.temDet?"resumido × detalhado":"envie o resumido para conferir"),
+      nota("Metodologia",[
+        "Jornada do site = tudo o que começou no site: pedido fechado no próprio site, orçamento do site enviado ao Callcenter ou à Força de vendas e fechado lá, e orçamento ainda em aberto no site. É a soma de cima.",
+        "Pedidos e orçamentos feitos direto no Callcenter ou na Força de vendas (sem passar pelo site) aparecem em \"Fora da jornada\" só como informação.",
+        `Clientes: ${num(F.fecharam)} fecharam + ${num(F.nada)} não fecharam = ${num(F.clientes)}. Saíram do site = fecharam só no Callcenter ou na Força de vendas. Opta fora. O relatório não traz datas nem o número do orçamento.`])));}
+
+  // conversão por canal (resumido × detalhado): caminhos que começaram no site em amarelo, diretos riscados
   function renderRes(W){const m=$("mRes");m.textContent="";const X=Whats.contraprova(W), f=W&&W.vendas&&W.vendas.fluxo;m.hidden=!X&&!f;if(m.hidden)return;
-    const th=(t,c)=>el("th",c?{class:c}:null,t), nm=(o,d)=>`${nCan(o)} → ${nCan(d)}`, v=x=>x===null||x===undefined?"—":brl(x);
-    const ok=X?X.confere&&X.mesmoPeriodo:false;
-    m.append(head("Conversão por canal · origem → destino",null,X?(ok?"resumido e detalhado conferem":"resumido e detalhado com diferença"):"só o detalhado"));
-    if(X){const st=x=>x.det===null?(x.v>0?el("span",{class:"tag warn"},"sem coluna no detalhado"):"—"):Math.abs(x.dif)<0.01?el("span",{class:"tag ok"},"confere"):el("span",{class:"tag warn"},"dif. "+brl(x.dif));
-      const L=X.L.filter(x=>x.v>0||x.q>0||(x.det||0)>0);
-      m.append(el("div",{class:"wa-scroll",style:"max-height:none"},el("table",{class:"wa-tb"},
-        el("thead",null,el("tr",null,th("Origem → destino"),th("Pedidos","n"),th("Resumido","n"),th("Detalhado","n"),th("Conferência"),th("Só Lopes (sem Opta)","n"))),
-        el("tbody",null,...L.map(x=>el("tr",null,el("td",null,nm(x.o,x.d)),el("td",{class:"n"},num(x.q)),el("td",{class:"n"},brl(x.v)),el("td",{class:"n"},v(x.det)),el("td",null,st(x)),el("td",{class:"n"},v(x.lopes)))),
-          el("tr",{class:"tot"},el("td",null,"Total"),el("td",{class:"n"},num(X.tot.q)),el("td",{class:"n"},brl(X.tot.v)),el("td",{class:"n"},v(X.tot.det)),
-            el("td",null,X.tot.dif===null?"—":Math.abs(X.tot.dif)<0.01?el("span",{class:"tag ok"},"confere"):el("span",{class:"tag warn"},"dif. "+brl(X.tot.dif))),el("td",{class:"n"},v(X.tot.lopes)))))),
-        el("p",{class:"foot"},`O resumido conta pedidos e valor por caminho (onde o pedido começou → onde foi finalizado). O detalhado traz os mesmos valores por cliente; somando, os dois precisam bater. Os dois incluem a Opta; a última coluna mostra só a Lopes, que é o que entra nos cartões.${X.mesmoPeriodo?"":` Atenção: períodos diferentes (resumido ${W.resumido.periodo} × detalhado ${W.vendas.periodo}).`}${X.temDet?"":" O detalhado deste mês foi enviado antes desta versão: envie de novo para conferir."}`));}
-    else{const k=Object.keys(f.todos);
-      m.append(el("div",{class:"wa-scroll",style:"max-height:none"},el("table",{class:"wa-tb"},el("thead",null,el("tr",null,th("Origem → destino"),th("Detalhado","n"),th("Só Lopes (sem Opta)","n"))),
-        el("tbody",null,...k.map(c=>{const p=c.split(" -> ");return el("tr",null,el("td",null,nm(p[0],p[1])),el("td",{class:"n"},brl(f.todos[c])),el("td",{class:"n"},brl(f.lopes[c])));})))),
-        el("p",{class:"foot"},"Suba também o relatório resumido para conferir os dois (contraprova)."));}}
+    const v=rs, st=d=>d===null?"—":Math.abs(d)<0.01?el("span",{class:"st ok"},"✓ Confere"):el("span",{class:"st warn"},"dif. "+brl(d));
+    const ok=X?X.confere&&X.mesmoPeriodo:false, sm=(L,k)=>L.some(x=>x[k]==null)?null:Math.round(L.reduce((s,x)=>s+x[k],0)*100)/100;
+    m.append(el("header",null,el("div",{class:"ttl"},el("h2",null,"Conversão por canal"),el("span",{class:"per"},"origem → destino")),
+      X?el("span",{class:"st "+(ok?"ok":"warn")},ok?"✓ Resumido e detalhado conferem":"com diferença"):el("span",{class:"st"},"só o detalhado")));
+    const L=X?X.L.filter(x=>x.v>0||x.q>0||(x.det||0)>0):Object.keys(f.todos).map(k=>{const p=k.split(" -> ");return {o:p[0],d:p[1],q:null,v:null,det:f.todos[k],lopes:f.lopes[k],dif:null};});
+    const J=L.filter(x=>x.o==="B2B"), D=L.filter(x=>x.o!=="B2B");
+    const ln=(x,cls)=>el("tr",{class:cls},el("td",null,cam(x.o,x.d)),X?el("td",{class:"n"},num(x.q)):null,el("td",{class:"n",title:"Detalhado: R$ "+v(x.det)},X?v(x.v):v(x.det)),X?el("td",null,st(x.dif)):null,el("td",{class:"n"},v(x.lopes)));
+    const tl=(l,A,cls)=>{const q=sm(A,"q"),vv=sm(A,"v"),det=sm(A,"det"),lo=sm(A,"lopes"),dif=vv!=null&&det!=null?Math.round((vv-det)*100)/100:null;
+      return el("tr",{class:cls},el("td",null,l),X?el("td",{class:"n"},num(q)):null,el("td",{class:"n",title:"Detalhado: R$ "+v(det)},X?v(vv):v(det)),X?el("td",null,st(dif)):null,el("td",{class:"n"},v(lo)));};
+    m.append(el("div",{class:"wa-scroll",style:"max-height:none"},el("table",{class:"wa-tb"},
+        el("thead",null,el("tr",null,th("Caminho"),X?th("Pedidos","n"):null,th(X?"Valor resumido (R$)":"Detalhado (R$)","n"),X?th("Conferência"):null,th("Só Lopes (R$)","n"))),
+        el("tbody",null,...J.map(x=>ln(x,"jor")),tl("Jornada do site",J,"sub"),...D.map(x=>ln(x,"dir")),tl("Total geral",L,"tot")))),
+      nota("Como ler esta tabela",[
+        "Amarelo = começou no site (entra na jornada). Riscado = pedido direto no Callcenter ou na Força de vendas: aparece para conferência, mas não entra na soma da jornada.",
+        X?"O resumido conta pedidos e valor por caminho; o detalhado traz os mesmos valores por cliente. Somando, os dois precisam bater. Os dois incluem a Opta; a coluna \"Só Lopes\" é a que vale nos cartões.":"Envie também o relatório resumido para conferir os dois (contraprova).",
+        X&&!X.mesmoPeriodo?`Atenção: períodos diferentes (resumido ${W.resumido.periodo} × detalhado ${W.vendas.periodo}).`:null,
+        X&&!X.temDet?"O detalhado deste mês foi enviado antes desta versão: envie de novo para conferir.":null]));}
+
+  // jornada por canal: para onde foram os orçamentos do site + lista dos que seguem em aberto
   function renderFunil(W){const m=$("funil");m.textContent="";const ven=W&&W.vendas, dis=W&&W.disparos;m.hidden=!ven;if(!ven)return;
-    const F=Whats.resumoFunil(ven,dis), C=ven.cli, wa=new Set(dis?dis.cli.map(r=>r[0]):[]);
-    const ln=(l,cf,vf,ca,va,cls)=>el("tr",cls?{class:cls}:null,el("td",null,l),el("td",{class:"n"},num(cf)),el("td",{class:"n"},brl(vf)),el("td",{class:"n"},num(ca)),el("td",{class:"n"},brl(va)),el("td",{class:"n"},brl(vf+va)));
-    m.append(head("Jornada do site · para onde foram os orçamentos",null,ven.periodo?Whats.perTx(ven.periodo):"período não informado"),
+    const F=Whats.resumoFunil(ven,dis), C=ven.cli, wa=new Set(dis?dis.cli.map(r=>r[0]):[]), X=Whats.contraprova(W);
+    const ped=k=>{const x=X&&X.L.find(y=>y.o+" -> "+y.d===k);return x?x.q:null;}, pq=(k,c)=>{const p=ped(k);return p==null?num(c):`${num(p)} / ${num(c)}`;};
+    const ln=(o,d,k,cf,vf,ca,va)=>el("tr",{class:"jor"},el("td",null,cam(o,d)),el("td",{class:"n"},pq(k,cf)),el("td",{class:"n"},rs(vf)),el("td",{class:"n"},ca?num(ca):"—"),el("td",{class:"n"},va?rs(va):"—"),el("td",{class:"n"},rs(vf+va)));
+    const pT=X?["B2B -> B2B","B2B -> CALLCENTER","B2B -> FORCA_VENDAS"].map(ped):[];
+    m.append(el("header",null,el("div",{class:"ttl"},el("h2",null,"Jornada por canal"),el("span",{class:"per"},ven.periodo?Whats.perTx(ven.periodo):"período não informado"))),
       el("div",{class:"wa-scroll",style:"max-height:none"},el("table",{class:"wa-tb"},
-        el("thead",null,el("tr",null,el("th",null,"Canal"),el("th",{class:"n"},"Fecharam (clientes)"),el("th",{class:"n"},"Valor fechado"),el("th",{class:"n"},"Em aberto (clientes)"),el("th",{class:"n"},"Valor em aberto"),el("th",{class:"n"},"Total"))),
-        el("tbody",null,...CAN.map(c=>ln(c[1],F.cliFe[c[0]],F.fe[c[0]],F.cliAb[c[0]],F.ab[c[0]])),ln("Total (cada cliente uma vez)",F.fecharam,F.fechado,F.abertos,F.aberto,"tot")))),
-      el("p",{class:"foot"},`Os valores somam: ${brl(F.fechado)} fechado + ${brl(F.aberto)} em aberto = ${brl(F.orcado)} orçado no site. Os clientes por canal passam do total porque ${num(F.multi)} clientes fecharam em mais de um canal, e muitos têm uma parte fechada e outra ainda em aberto. Clientes: ${num(F.fecharam)} fecharam pedido + ${num(F.nada)} não fecharam nada = ${num(F.clientes)}. ${num(F.migraram)} saíram do site: fecharam só pelo Callcenter ou pela Força de vendas.`),
-      el("p",{class:"foot"},`Como a operação funciona: o cliente pode montar o orçamento no site e enviar ao Callcenter ou à Força de vendas para fechar lá (o relatório não traz datas nem o número do orçamento, então não dá para ver cada caminho). ${num(F.multiAb)} clientes têm orçamento aberto em mais de um canal. Se for o mesmo pedido cotado duas vezes, o valor em aberto real fica perto de ${brl(F.abMin)} (só o maior orçamento de cada cliente). Se forem pedidos diferentes, vale ${brl(F.aberto)}.`));
-    const I={site:3,cc:4,fv:5}, sel=WA.canal==="todos"?["site","cc","fv"]:[WA.canal], ab=r=>sel.reduce((s,k)=>s+r[I[k]],0), feT=r=>r[6]+r[7]+r[8];
-    const top=C.filter(r=>ab(r)>0).sort((a,b)=>ab(b)-ab(a)), cn=CAN.find(c=>c[0]===WA.canal);
-    m.append(el("div",{class:"sub"},`Orçamentos em aberto${cn?" · "+cn[1]:""} · ${num(top.length)} clientes · ${brl(top.reduce((s,r)=>s+ab(r),0))}`),
-      el("div",{class:"chips"},...[["todos","Todos os canais"]].concat(CAN.map(c=>[c[0],c[1]])).map(([k,l])=>el("button",{type:"button",class:"chip","aria-pressed":String(WA.canal===k),onclick:()=>{WA.canal=k;renderFunil(W);}},l))),
-      el("div",{class:"wa-scroll",style:"max-height:360px"},el("table",{class:"wa-tb"},el("thead",null,el("tr",null,el("th",null,"Cliente"),el("th",null,"Representante"),el("th",{class:"n"},"Em aberto"),el("th",{class:"n"},"Já fechou"))),
-        el("tbody",null,...top.slice(0,100).map(r=>el("tr",null,el("td",null,el("span",{class:"nm",title:r[1]},r[1]),el("small",null,r[0]),wa.has(r[0])?el("span",{class:"tag wa",style:"margin-left:6px"},"WhatsApp"):null),
-          el("td",null,el("small",null,r[2])),el("td",{class:"n"},brl(ab(r))),el("td",{class:"n"},feT(r)?brl(feT(r)):"—")))))),
-      el("div",{class:"wa-acts"},el("button",{type:"button",class:"btn-s",onclick:()=>baixarCSV(`orcamentos-abertos-${mk()}.csv`,[["codigo","cliente","representante","aberto site","aberto callcenter","aberto forca vendas","fechado site","fechado callcenter","fechado forca vendas","recebeu whatsapp"]].concat(top.map(r=>r.slice(0,3).concat(r.slice(3).map(dec),wa.has(r[0])?"sim":"não"))))},"Baixar lista (Excel)"),
-        el("span",{class:"foot"},`${top.length>100?"Mostrando os 100 maiores; a lista completa vai no Excel. ":""}${ven.fora?num(ven.fora)+" clientes da Opta fora":""}${ven.repetidos?" · "+num(ven.repetidos)+" repetidos em duas carteiras contados uma vez":""}`)));}
+        el("thead",null,el("tr",{class:"grp"},th(""),th("Fecharam",null,{colspan:"2"}),th("Em aberto",null,{colspan:"2"}),th("")),
+          el("tr",null,th("Caminho"),th(X?"Ped. / cli.":"Clientes","n"),th("R$","n"),th("Clientes","n"),th("R$","n"),th("Total (R$)","n"))),
+        el("tbody",null,ln("B2B","B2B","B2B -> B2B",F.cliFe.site,F.fe.site,F.cliAb.site,F.ab.site),ln("B2B","CALLCENTER","B2B -> CALLCENTER",F.cliFe.cc,F.fe.cc,0,0),
+          ln("B2B","FORCA_VENDAS","B2B -> FORCA_VENDAS",F.cliFe.fv,F.fe.fv,F.cliAb.fv,F.ab.fv),
+          el("tr",{class:"tot"},el("td",{title:"Cada cliente conta uma vez"},"Total"),el("td",{class:"n"},X&&pT.every(p=>p!=null)?`${num(pT.reduce((s,p)=>s+p,0))} / ${num(F.fecharam)}`:num(F.fecharam)),el("td",{class:"n"},rs(F.fechado)),
+            el("td",{class:"n"},num(F.abertos)),el("td",{class:"n"},rs(F.aberto)),el("td",{class:"n"},rs(F.orcado)))))),
+      nota("Notas da jornada",[
+        `Os valores somam: ${brl(F.fechado)} fechado + ${brl(F.aberto)} em aberto = ${brl(F.orcado)} orçado no site. Os clientes por caminho passam do total porque ${num(F.multi)} clientes fecharam em mais de um canal, e alguns têm uma parte fechada e outra em aberto.`,
+        "O cliente monta o orçamento no site e pode fechar ali mesmo ou enviar ao Callcenter ou à Força de vendas para fechar lá. O relatório não traz datas nem o número do orçamento, então não dá para ver cada pedido.",
+        F.semSep?"Este mês foi enviado antes da separação por origem: a contagem de clientes do Callcenter e da Força de vendas ainda inclui pedidos diretos. Envie o detalhado de novo.":null]));
+    // orçamentos em aberto: no site (jornada) ou direto no Callcenter/FV (fora da jornada)
+    const OP=[["site","No site (jornada)"],["cc","Direto no Callcenter"],["fv","Direto na Força de vendas"]];
+    const abK={site:r=>Whats.jor(r).ab,cc:r=>r[4],fv:r=>Whats.jor(r).abFVd}, sel=WA.canal==="todos"?["site","cc","fv"]:[WA.canal];
+    const ab=r=>sel.reduce((s,k)=>s+abK[k](r),0), feT=r=>r[6]+r[7]+r[8];
+    const top=C.filter(r=>ab(r)>0.004).sort((a,b)=>ab(b)-ab(a)), cn=OP.find(c=>c[0]===WA.canal);
+    m.append(blk(`Orçamentos em aberto${cn?" · "+cn[1]:""}`,`${num(top.length)} clientes · ${brl(top.reduce((s,r)=>s+ab(r),0))}`,
+      el("div",{class:"chips"},...[["todos","Todos"]].concat(OP).map(([k,l])=>el("button",{type:"button",class:"chip","aria-pressed":String(WA.canal===k),onclick:()=>{WA.canal=k;renderFunil(W);}},l))),
+      el("div",{class:"wa-scroll",style:"max-height:360px"},el("table",{class:"wa-tb"},el("thead",null,el("tr",null,th("Cliente"),th("Em aberto","n"),th("Já fechou","n"))),
+        el("tbody",null,...top.slice(0,100).map(r=>el("tr",null,el("td",null,el("span",{class:"nm",title:r[1]},r[1]),el("small",null,r[0]+(r[2]?" · "+r[2]:"")),wa.has(r[0])?el("span",{class:"tag wa",style:"margin-left:6px"},"WhatsApp"):null),
+          el("td",{class:"n"},brl(ab(r))),el("td",{class:"n"},feT(r)?brl(feT(r)):"—")))))),
+      el("div",{class:"wa-acts"},el("button",{type:"button",class:"btn-s",onclick:()=>baixarCSV(`orcamentos-abertos-${mk()}.csv`,[["codigo","cliente","representante","aberto no site","aberto direto callcenter","aberto direto forca vendas","fechado site","fechado callcenter (total)","fechado forca vendas (total)","recebeu whatsapp"]].concat(top.map(r=>{const j=Whats.jor(r);return r.slice(0,3).concat([j.ab,r[4],j.abFVd,r[6],r[7],r[8]].map(dec),wa.has(r[0])?"sim":"não");})))},"Baixar lista (Excel)"),
+        el("span",{class:"foot"},`${top.length>100?"Mostrando os 100 maiores; a lista completa vai no Excel. ":""}${ven.fora?num(ven.fora)+" clientes da Opta fora":""}${ven.repetidos?" · "+num(ven.repetidos)+" repetidos em duas carteiras contados uma vez":""}`))));}
+
+  // rodapé: só os dois últimos envios de planilha (quem, quando, quantos relatórios)
+  function renderEnv(W){const m=$("mEnv");m.textContent="";const E=((W&&W.envios)||[]).slice(-2).reverse();m.hidden=!W;if(!W)return;
+    const quem=e=>e?(window.Custos&&Custos.userName?Custos.userName(e):e):"não registrado";
+    const dh=s=>{if(!s)return "—";const d=new Date(s);return d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})+" às "+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});};
+    const item=(nome,em,n,arq)=>el("div",{class:"env-i",title:arq||""},el("span",{class:"env-av"},String(nome||"?").trim().charAt(0).toUpperCase()),
+      el("div",null,el("b",null,nome)," · ",dh(em),n?` · ${n} ${n===1?"relatório":"relatórios"}`:""));
+    m.append(el("span",null,"Últimos envios"),...(E.length?E.map(e=>item(e.nome||quem(e.por),e.em,(e.tipos||[]).length||(e.arq||[]).length,(e.arq||[]).join(" · ")))
+      :[item(quem(W.atualizadoPor),W.atualizadoEm,0,"")]));}
   function renderVal(W){const m=$("mVal");m.textContent="";const X=Whats.validacao(W);m.hidden=!X;if(!X)return;
     const th=(t,c)=>el("th",c?{class:c}:null,t), can=v=>CAN.map((c,i)=>v[6+i]>0?`${c[1]} ${brl(v[6+i])}`:null).filter(Boolean).join(" · ")||"nenhum pedido";
     m.append(head("Validação dos disparos · clientes nas duas planilhas",null,`${num(X.completo)} de ${num(X.total)} com caminho completo`),
       el("p",{class:"foot"},"Os disparos vão só para clientes inativos há mais de 90 dias, e o relatório de disparos só conta carrinho, orçamento e compra depois do envio. A jornada do site inclui todos os clientes que passaram pelo site. Por isso a validação vale só para quem está nas duas planilhas."),
-      el("div",{class:"wa-scroll",style:"max-height:none"},el("table",{class:"wa-tb"},el("thead",null,el("tr",null,th("Cliente"),th("Mensagem"),th("Depois da mensagem"),th("No relatório do site"),th("Resultado"))),
+      el("details",{class:"nota"},el("summary",null,`Ver os ${num(X.total)} clientes`),el("div",{class:"wa-scroll",style:"max-height:520px;margin-top:8px"},el("table",{class:"wa-tb"},el("thead",null,el("tr",null,th("Cliente"),th("Mensagem"),th("Depois da mensagem"),th("No relatório do site"),th("Resultado"))),
         el("tbody",null,...X.L.map(x=>{const r=x.r,v=x.v;return el("tr",null,
           el("td",null,el("span",{class:"nm",title:r[1]},r[1]),el("small",null,r[0])),
           el("td",null,el("small",null,`${dm(r[3])}${r[4]?" · respondeu":" · não respondeu"}`)),
           el("td",null,el("small",null,[(r[9]==="orc"?r[5].replace(/orçamento$/,"orçamento no site (relatório de vendas)"):r[5])||"—",r[7]>0?`comprou ${brl(r[7])} (${r[6].split(", ").map(nCan).join(", ")})${r[8]==="vendas"?" pelo relatório de vendas":""}`:null].filter(Boolean).join(" · "))),
           el("td",null,el("small",null,`orçou ${brl(v[3]+v[4]+v[5]+v[6]+v[7]+v[8])} · fechou: ${can(v)}`)),
-          el("td",null,el("span",{class:"tag "+x.st[2]},x.st[1])));})))),
+          el("td",null,el("span",{class:"tag "+x.st[2]},x.st[1])));}))))),
       el("p",{class:"foot"},Whats.notaCruz(Whats.cruzar(W))+" Clientes que só deixaram carrinho no site não aparecem no relatório de vendas, que conta orçamento e pedido."));}
   function renderReg(W){const m=$("mReg");m.textContent="";const dis=Whats.cruzar(W), ven=W&&W.vendas;m.hidden=!dis;if(!dis)return;
     const VC=ven?new Map(ven.cli.map(r=>[r[0],r])):new Map(), th=(t,c)=>el("th",c?{class:c}:null,t);
@@ -254,22 +367,20 @@ body .tile b,body .tile.duo b{font-size:18px}
     const tdSite=r=>{const v=VC.get(r[0]);if(!v)return "";const fe=v[6]+v[7]+v[8];return el("span",{class:"tag "+(fe?"ok":"warn")},fe?"orçou e fechou":"orçou, em aberto");};
     m.append(head("Clientes com influência do marketing",null,`${num(dis.cli.length)} registrados`),el("div",{class:"wa-f"},busca,selF),
       el("div",{class:"wa-msg"},`${num(L.length)} de ${num(dis.cli.length)} clientes (com código de cliente)`),
-      el("div",{class:"wa-scroll"},el("table",{class:"wa-tb"},el("thead",null,el("tr",null,th("Cliente"),th("Mensagem"),th("Retorno"),th("Comprou em 30 dias","n"))),
+      el("div",{class:"wa-scroll"},el("table",{class:"wa-tb"},el("thead",null,el("tr",null,th("Cliente · mensagem"),th("Retorno"),th("Comprou em 30 dias (R$)","n"))),
         el("tbody",null,...L.slice(0,WA.lim).map(r=>el("tr",null,
-          el("td",null,el("span",{class:"nm",title:r[1]},r[1]||"(sem nome)"),el("small",null,r[0])),
-          el("td",null,el("small",null,`${dm(r[3])} · ${r[2]}`)),
+          el("td",null,el("span",{class:"nm",title:r[1]},r[1]||"(sem nome)"),el("small",{style:"display:block"},`${r[0]} · ${dm(r[3])} · ${r[2].split(" + ").join(", ")}`)),
           el("td",null,r[4]?el("span",{class:"tag ok"},"respondeu"):null," ",r[5]?el("small",null,r[5]):null," ",tdSite(r)),
-          el("td",{class:"n"},r[7]>0?brl(r[7]):"—",r[6]?el("small",{style:"display:block"},r[6].split(", ").map(nCan).join(", ")+(r[8]==="vendas"?" · relatório de vendas":"")):null)))))),
+          el("td",{class:"n"},r[7]>0?rs(r[7]):"—",r[6]?el("small",{style:"display:block"},r[6].split(", ").map(nCan).join(", ")+(r[8]==="vendas"?" · relatório de vendas":"")):null)))))),
       el("div",{class:"wa-acts"},L.length>WA.lim?el("button",{type:"button",class:"btn-s",onclick:()=>{WA.lim+=200;renderReg(W);}},`Mostrar mais (${num(L.length-WA.lim)})`):null,
         el("button",{type:"button",class:"btn-s",onclick:()=>baixarCSV(`clientes-whatsapp-${mk()}.csv`,[["codigo","cliente","campanha","data envio","respondeu","situacao pedido","canal da compra","valor 30 dias","orcou no site","aberto no site/canais","fechado nos canais"]].concat(L.map(r=>{const v=VC.get(r[0]);return [r[0],r[1],r[2],r[3],r[4]?"sim":"não",r[5],r[6].split(", ").map(nCan).join(", "),dec(r[7]),v?"sim":"não",v?dec(v[3]+v[4]+v[5]):"",v?dec(v[6]+v[7]+v[8]):""];})))},"Baixar lista (Excel)")),
       el("p",{class:"foot"},`Disparos ${dis.arq?"de \""+dis.arq+"\"":""}${W.atualizadoEm?" · atualizado em "+dm(W.atualizadoEm.slice(0,10)):""}. ${num(dis.iniciadasCliente)} conversas começaram pelo cliente (sem disparo) e também estão na lista.`));}
   function render(){$("mTitle").textContent=`${MESES[M]} ${Y}`;history.replaceState(null,"",`?mes=${mk()}${location.hash}`);
     const W=D.mensais["whats-"+mk()], per=`Mês · ${MESES[M]}`;
     renderActs();
-    const a=$("mWa");a.textContent="";a.append(...Whats.cardDisparos(W,{per}));
-    const b=$("mFun");b.textContent="";b.append(...Whats.cardFunil(W,{per}));
+    renderDisparos(W);renderJornada(W);
     // regra do site: tudo de disparos usa o cruzamento com o relatório de vendas (Whats.cruzar)
-    renderEnv(W);renderCamp(Whats.cruzar(W));renderVal(W);renderRes(W);renderFunil(W);renderReg(W);}
+    renderEnv(W);renderVal(W);renderRes(W);renderFunil(W);renderReg(W);}
   $("prevM").onclick=()=>{M--;if(M<0){M=11;Y--;}render();};
   $("nextM").onclick=()=>{M++;if(M>11){M=0;Y++;}render();};
   let rolou=false;

@@ -10,7 +10,13 @@
         valor_orcado_total da planilha = soma das 8 colunas (conferido em 18/11/2026).
    Opta fica de fora (template com "opta", gerente Thiago Neves, supervisor Luiz Couto, carteiras 1994 e 2322).
    Formato gravado: disparos.cli = [cod, nome, templates, dataEnvio, respondeu 0/1, situações, canais, valor30d]
-                    vendas.cli   = [cod, cliente, representante, abSite, abCC, abFV, feSite, feCC, feFV] */
+                    vendas.cli   = [cod, cliente, representante, abSite, abCC, abFV, feSite, feCC, feFV, dirCC, dirFV, abSiteFV]
+     JORNADA DO SITE (Renato, 03/12/2026): só conta o que COMEÇOU no site — B2B→B2B, B2B→CALLCENTER, B2B→FORCA_VENDAS e o
+     orçamento ainda aberto no site (orcamento_b2b, orcamento_b2b_forcavendas). Pedido direto no Callcenter (callcenter) ou na
+     Força de vendas (forcavendas) e orçamento aberto direto nesses canais (orcamento_callcenter / _forcavendas) aparecem só
+     como informação ("fora da jornada"), nunca na soma. feCC/feFV continuam com o total do canal (o cruzamento com os
+     disparos usa a compra em qualquer canal); dirCC/dirFV separam o direto. Linhas antigas (9 colunas) não separam por
+     cliente: os valores fechados vêm de vendas.fluxo.lopes até o detalhado ser enviado de novo. */
 (function(){
   const pad=n=>String(n).padStart(2,"0");
   const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -74,14 +80,15 @@
     const cli=L.filter(x=>!optaV(x)).map(x=>{const g=k=>Math.round(nv(x[k])*100)/100;
       return [String(x.codigo_cliente||"").trim(),String(x.cliente||"").trim().slice(0,60),String(x.representante||"").trim().slice(0,40),
         // destino do pedido: site→Callcenter (b2b_callcenter) conta no Callcenter; site→representante (b2b_forcavendas) na Força de vendas
-        g("orcamento_b2b"),g("orcamento_callcenter"),g("orcamento_forcavendas")+g("orcamento_b2b_forcavendas"),g("b2b"),g("callcenter")+g("b2b_callcenter"),g("forcavendas")+g("b2b_forcavendas")];})
+        g("orcamento_b2b"),g("orcamento_callcenter"),g("orcamento_forcavendas")+g("orcamento_b2b_forcavendas"),g("b2b"),g("callcenter")+g("b2b_callcenter"),g("forcavendas")+g("b2b_forcavendas"),
+        g("callcenter"),g("forcavendas"),g("orcamento_b2b_forcavendas")];})
       .filter(r=>r[0]&&r.slice(3).some(v=>v>0));
     // relatório antigo: o mesmo cliente vinha em duas carteiras com valores idênticos (conta uma vez só).
     // relatório novo (TI, 18/11): duas linhas = representantes diferentes, cada uma com o seu valor (soma).
     const u=new Map();let rep=0;cli.forEach(r=>{const a=u.get(r[0]);if(!a){u.set(r[0],r.slice());return;}
       if(r[2]&&a[2].indexOf(r[2])<0)a[2]=(a[2]+" / "+r[2]).slice(0,80);
       if(r.slice(3).join()===a.slice(3).join()){rep++;return;}
-      for(let i=3;i<9;i++)a[i]=Math.round((a[i]+r[i])*100)/100;});
+      for(let i=3;i<r.length;i++)a[i]=Math.round((a[i]+r[i])*100)/100;});
     // fluxos origem → destino, no mesmo formato do relatório resumido (contraprova). "todos" inclui a Opta, como o resumido.
     const FX={"B2B -> B2B":"b2b","B2B -> CALLCENTER":"b2b_callcenter","B2B -> FORCA_VENDAS":"b2b_forcavendas","CALLCENTER -> CALLCENTER":"callcenter","FORCA_VENDAS -> FORCA_VENDAS":"forcavendas"};
     const soma=(A,k)=>Math.round(A.reduce((s,x)=>s+nv(x[k]),0)*100)/100, fx=A=>{const o={};Object.keys(FX).forEach(k=>o[k]=soma(A,FX[k]));return o;};
@@ -133,22 +140,33 @@
     return {msgs:dis.msgs,contatos:dis.contatos,camps:dis.camps.length,ativas:ativas.length,lim,clientes:L.length,g,
       resp:L.filter(r=>r[4]).length,respConv:dis.respConv,orcTot:L.filter(orc).length,valor:comp.reduce((s,r)=>s+r[7],0),
       respComp:comp.filter(r=>r[4]).length,cc:can("CALLCENTER"),fv:can("FORCA_VENDAS"),site:comp.filter(r=>/B2B|WEB|SITE/i.test(r[6])).length};}
-  // orçado no site = já virou pedido (por canal) + ainda em aberto. Os valores somam; os clientes: fecharam + nada fechado = orçaram.
+  /* Jornada de um cliente: só o que começou no site + o que ficou fora (direto no Callcenter/Força de vendas) */
+  const r2=v=>Math.round(v*100)/100;
+  function jor(r){const n=r.length>9, abFV=n?r[11]:0;
+    return {ab:r2(r[3]+abFV),abFV,site:r[6],cc:r2(n?r[7]-r[9]:r[7]),fv:r2(n?r[8]-r[10]:r[8]),dCC:n?r[9]:0,dFV:n?r[10]:0,abCC:r[4],abFVd:r2(r[5]-abFV)};}
+  // orçado no site = já virou pedido (site, site→Callcenter, site→Força de vendas) + ainda em aberto no site.
+  // Os valores somam; os clientes: fecharam + nada fechado = orçaram no site. "fora" = não começou no site (não soma).
   function resumoFunil(ven,dis){
-    const C=ven.cli, wa=new Set(dis?dis.cli.map(r=>r[0]):[]), s=(a,f)=>a.reduce((t,r)=>t+f(r),0);
-    const feT=r=>r[6]+r[7]+r[8], abT=r=>r[3]+r[4]+r[5];
-    const fech=C.filter(r=>feT(r)>0), nada=C.filter(r=>feT(r)===0);
-    // canal principal de quem fechou: onde fechou mais valor (assim cada cliente conta uma vez)
+    const wa=new Set(dis?dis.cli.map(r=>r[0]):[]), s=(a,f)=>r2(a.reduce((t,x)=>t+f(x),0));
+    const legado=!!ven.cli.length&&ven.cli.every(r=>r.length<=9), fl=ven.fluxo&&ven.fluxo.lopes;
+    const T=ven.cli.map(r=>Object.assign({r},jor(r))), feT=j=>j.site+j.cc+j.fv;
+    const J=T.filter(j=>j.ab+feT(j)>0), fech=J.filter(j=>feT(j)>0), nada=J.filter(j=>feT(j)===0);
     const prin={site:0,cc:0,fv:0}, k3=["site","cc","fv"];
-    fech.forEach(r=>{const i=[6,7,8].reduce((b,j)=>r[j]>r[b]?j:b,6);prin[k3[i-6]]++;});
-    return {clientes:C.length,orcado:s(C,r=>abT(r)+feT(r)),fechado:s(C,feT),aberto:s(C,abT),
-      fe:{site:s(C,r=>r[6]),cc:s(C,r=>r[7]),fv:s(C,r=>r[8])},ab:{site:s(C,r=>r[3]),cc:s(C,r=>r[4]),fv:s(C,r=>r[5])},
-      cliFe:{site:C.filter(r=>r[6]>0).length,cc:C.filter(r=>r[7]>0).length,fv:C.filter(r=>r[8]>0).length},
-      cliAb:{site:C.filter(r=>r[3]>0).length,cc:C.filter(r=>r[4]>0).length,fv:C.filter(r=>r[5]>0).length},
-      fecharam:fech.length,nada:nada.length,abertos:C.filter(r=>abT(r)>0).length,prin,
-      migraram:C.filter(r=>!(r[6]>0)&&(r[7]+r[8])>0).length,multi:fech.filter(r=>[6,7,8].filter(j=>r[j]>0).length>1).length,
-      wa:C.filter(r=>wa.has(r[0])).length,valorNada:s(nada,abT),multiAb:C.filter(r=>[3,4,5].filter(j=>r[j]>0).length>1).length,
-      abMin:s(C,r=>Math.max(r[3],r[4],r[5]))}; // em aberto se os orçamentos em dois canais forem o mesmo pedido
+    fech.forEach(j=>{prin[k3.reduce((b,k)=>j[k]>j[b]?k:b,"site")]++;});
+    let fe={site:s(J,j=>j.site),cc:s(J,j=>j.cc),fv:s(J,j=>j.fv)}, fora={cc:s(T,j=>j.dCC),fv:s(T,j=>j.dFV)};
+    // relatório gravado antes da separação: o valor por caminho vem do fluxo (mesma conta do resumido)
+    if(legado&&fl){fe={site:fl["B2B -> B2B"]||0,cc:fl["B2B -> CALLCENTER"]||0,fv:fl["B2B -> FORCA_VENDAS"]||0};fora={cc:fl["CALLCENTER -> CALLCENTER"]||0,fv:fl["FORCA_VENDAS -> FORCA_VENDAS"]||0};}
+    const fechado=r2(fe.site+fe.cc+fe.fv), aberto=s(J,j=>j.ab);
+    Object.assign(fora,{abCC:s(T,j=>j.abCC),abFV:s(T,j=>j.abFVd),cliCC:T.filter(j=>j.dCC>0).length,cliFV:T.filter(j=>j.dFV>0).length,
+      cliAb:T.filter(j=>j.abCC+j.abFVd>0).length,so:T.length-J.length});
+    fora.total=r2(fora.cc+fora.fv+fora.abCC+fora.abFV);
+    return {legado:legado&&!!fl,semSep:legado,clientes:J.length,orcado:r2(fechado+aberto),fechado,aberto,fe,
+      ab:{site:s(J,j=>j.r[3]),cc:0,fv:s(J,j=>j.abFV)},
+      cliFe:{site:J.filter(j=>j.site>0).length,cc:J.filter(j=>j.cc>0).length,fv:J.filter(j=>j.fv>0).length},
+      cliAb:{site:J.filter(j=>j.r[3]>0).length,cc:0,fv:J.filter(j=>j.abFV>0).length},
+      fecharam:fech.length,nada:nada.length,abertos:J.filter(j=>j.ab>0).length,prin,fora,
+      migraram:fech.filter(j=>!(j.site>0)).length,multi:fech.filter(j=>k3.filter(k=>j[k]>0).length>1).length,
+      wa:J.filter(j=>wa.has(j.r[0])).length,valorNada:s(nada,j=>j.ab)};
   }
 
   /* ---------- cartões no mesmo formato do E-mail: número grande, barra, linhas e quadrinhos ---------- */
@@ -159,21 +177,6 @@
   const head=(t,href,per,lab)=>el("header",null,el("div",{class:"ttl"},el("h2",null,t),per?el("span",{class:"per"},per):null),href?el("a",{href},lab||"Abrir ›"):null);
   const plural=(n,s,p)=>n===1?s:p;
 
-  /* Disparos = nutrição e reativação: a mensagem vai só para clientes inativos há mais de 90 dias, e o relatório
-     só conta orçamento, carrinho e compra que aconteceram DEPOIS do envio. Reativado = comprou em até 30 dias. */
-  function cardDisparos(W,o){o=o||{};const dis=cruzar(W), out=[head("WhatsApp · disparos",o.link,dis&&dis.ini?`Disparos de ${dm(dis.ini)} a ${dm(dis.ate)}`:o.per,o.lab)];
-    if(!dis){out.push(el("p",{class:"foot"},o.vazio||"A planilha de disparos deste mês ainda não foi enviada."));return out;}
-    const R=resumoDisparos(dis), g=R.g;
-    out.push(el("div",{class:"kpi"},el("b",null,num(R.msgs)),el("span",null,`mensagens para inativos há +90 dias · ${R.ativas} de ${R.camps} ${plural(R.camps,"campanha ativa","campanhas ativas")}`)),
-      meter([[g.comp,"var(--ok)"],[g.orc,"var(--warn)"],[g.resp,"var(--info)"],[g.sem,"var(--surface-2)"]]),
-      el("div",{class:"rows"},row("Reativados (compraram em até 30 dias)",num(g.comp),"var(--ok)"),row("Voltaram ao site, ainda sem comprar",num(g.orc),"var(--warn)"),
-        row("Só responderam",num(g.resp),"var(--info)"),row("Sem retorno ainda",num(g.sem),"var(--muted)"),row("Clientes que receberam (soma)",num(R.clientes))),
-      el("div",{class:"sec"},el("div",{class:"sub"},"Nutrição e reativação · depois da mensagem"),
-        el("div",{class:"tiles q4"},tile(num(R.resp),"responderam",`${pp(R.resp/(R.clientes||1))} dos clientes`),tile(num(R.orcTot),"voltaram ao site","carrinho ou orçamento"),
-          tile(brlC(R.valor),"reativados",`${num(g.comp)} clientes`),tile(`${num(R.cc)} · ${num(R.fv)}`,"Callcenter · FV","canal da compra")),
-        el("p",{class:"foot"},`${num(g.comp-R.respComp)} dos ${num(g.comp)} reativados não responderam: leram e compraram pelo canal de costume.${R.site?` ${num(R.site)} compraram pelo site.`:""}`),
-        el("p",{class:"foot"},notaCruz(dis))));
-    return out;}
   // nota geral da regra de cruzamento (cartão e página)
   const notaCruz=dis=>{const z=dis&&dis.cruz;if(!z)return "Conferência: as compras dos disparos são cruzadas com o relatório de vendas por canal assim que ele é enviado.";
     const c=z.cf, p=(n,s,pl)=>`${num(n)} ${n===1?s:pl}`;
@@ -184,24 +187,6 @@
       `${c.orc?` e ${p(c.orc,"orçamento no site","orçamentos no site")} que o de disparos não registrou`:""}, todos dentro dos 30 dias após o disparo`+
       `${c.fora30?` (${p(c.fora30,"cliente ficou","clientes ficaram")} de fora: o período do relatório de vendas passa de 30 dias depois do disparo)`:""}. `+
       "O de disparos conta compras até a data dele, e quem recebe a mensagem tende a comprar pelo canal de costume, sem passar pelo site.";};
-  /* Jornada do site = todos os clientes que passaram pelo site no período (ativos ou não, com RCA ou não).
-     Objetivo diferente dos disparos: aqui não entra WhatsApp. O cruzamento fica só na validação (validacao()). */
-  function cardFunil(W,o){o=o||{};const ven=W&&W.vendas, out=[head("Jornada do site · orçamentos",o.link,ven&&ven.periodo?perTx(ven.periodo):o.per,o.lab)];
-    if(!ven){out.push(el("p",{class:"foot"},o.vazio||"A planilha de vendas por canal deste mês ainda não foi enviada."));return out;}
-    const F=resumoFunil(ven), t=F.orcado||1;
-    out.push(el("div",{class:"kpi"},el("b",null,`${Central.pct1(F.fechado/t*100)}%`),el("span",null,`dos ${brlC(F.orcado)} orçados no site já viraram pedido`)),
-      meter([[F.fe.site,"var(--accent)"],[F.fe.cc,"var(--cc)"],[F.fe.fv,"var(--ok)"],[F.aberto,"var(--surface-2)"]]),
-      el("div",{class:"rows"},row("Fechado pelo site",brl(F.fe.site),"var(--accent)"),row("Fechado pelo Callcenter",brl(F.fe.cc),"var(--cc)"),
-        row("Fechado pela Força de vendas",brl(F.fe.fv),"var(--ok)"),row("Ainda em aberto",brl(F.aberto),"var(--muted)"),row("Total orçado no site (soma)",brl(F.orcado))),
-      el("div",{class:"sec"},el("div",{class:"sub"},`Clientes · ${num(F.clientes)} orçaram no site`),
-        el("div",{class:"tiles q4"},tile(num(F.fecharam),"fecharam pedido","em algum canal"),tile(num(F.nada),"não fecharam nada",brlC(F.valorNada)),
-          tile(num(F.migraram),"saíram do site","fecharam fora"),tile(num(F.multiAb),"aberto em 2+ canais","pode ser o mesmo")),
-        el("p",{class:"foot"},`${num(F.fecharam)} + ${num(F.nada)} = ${num(F.clientes)} clientes. Os valores das linhas somam o total orçado. Inclui todos os clientes que passaram pelo site, ativos ou não.`)));
-    const X=contraprova(W);
-    if(X&&X.temDet)out.push(el("p",{class:"foot"},el("span",{class:"tag "+(X.confere&&X.mesmoPeriodo?"ok":"warn")},X.confere&&X.mesmoPeriodo?"Contraprova ok":"Contraprova com diferença"),
-      ` Resumido ${brl(X.tot.v)} × detalhado ${brl(X.tot.det)}${Math.abs(X.tot.dif)>=0.01?` (diferença de ${brl(X.tot.dif)})`:""}${X.mesmoPeriodo?"":" · períodos diferentes"}. Os dois contam a Opta; o cartão acima não conta.`));
-    else if(ven)out.push(el("p",{class:"foot"},"Suba também o relatório resumido para conferir o detalhado (contraprova)."));
-    return out;}
   /* REGRA DO SITE — cruzamento disparos × vendas (Renato, 01/12/2026; seguir ao pé da letra):
      sempre que houver as duas planilhas do mês, os dados de disparos são cruzados com os de vendas, cliente a cliente.
      - Base = TODOS os clientes da planilha de disparos (todas as linhas de cada cliente já entram em procDisparos).
@@ -247,5 +232,5 @@
       return {r,v,st};});
     const ord={completo:0,site:1,foi:2,semsite:3,nada:4};L.sort((a,b)=>ord[a.st[0]]-ord[b.st[0]]||b.r[7]-a.r[7]);
     return {L,total:L.length,completo:L.filter(x=>x.st[0]==="completo"||x.st[0]==="site").length};}
-  window.Whats={procDisparos,procVendas,procResumo,contraprova,subir,resumoDisparos,resumoFunil,cardDisparos,cardFunil,validacao,cruzar,notaCruz,perTx,CAN,nCan,num,brl,brlC,pp,dm,el,row,meter,tile,head};
+  window.Whats={procDisparos,procVendas,procResumo,contraprova,subir,resumoDisparos,resumoFunil,jor,validacao,cruzar,notaCruz,perTx,CAN,nCan,num,brl,brlC,pp,dm,el,row,meter,tile,head};
 })();
