@@ -93,7 +93,8 @@
   // leituras e gravações têm filas separadas: uma gravação nunca espera uma leitura lenta
   const filas = { leitura: Promise.resolve(), escrita: Promise.resolve() };
   const espera = ms => new Promise(r => setTimeout(r, ms));
-  const ehEscrita = (fn, args) => fn === "salvarRelatorio" || (fn === "api" && args[0] && !/^(listar|listarVarias|me)$/.test(args[0].acao));
+  // leituras não mostram "Salvando…" (antes a PDL, o cofre e o download de anexo apareciam como gravação ao abrir)
+  const ehEscrita = (fn, args) => fn === "salvarRelatorio" || (fn === "api" && args[0] && !/^(listar|listarVarias|me|pdlListar|cofreListar|cofreAbrir|anexoBaixar)$/.test(args[0].acao));
   function viaFetch(fn, args){
     const corpo = JSON.stringify({ fn, args });
     const qual = ehEscrita(fn, args) ? "escrita" : "leitura";
