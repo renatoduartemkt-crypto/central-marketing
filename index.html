@@ -30,13 +30,19 @@
 /* Painel em grade de dashboard: quadros de larguras diferentes, cada linha com a mesma altura */
 .dash{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;grid-template-areas:
   "ven ven ven ven ven ven ven rec rec rec rec rec"
-  "pen pen pen trf trf trf trf fun fun fun fun fun"
+  "pen pen pen trf trf trf trf trf fun fun fun fun"
   "mail mail mail mail wa wa wa wa wa red red red"
   "age age age age age age age age age age age age"}
 .a-ven{grid-area:ven}.a-rec{grid-area:rec}.a-pen{grid-area:pen}.a-trf{grid-area:trf}.a-fun{grid-area:fun}
 .a-mail{grid-area:mail}.a-wa{grid-area:wa}.a-red{grid-area:red}.a-age{grid-area:age}
 .dash>.mod>.tiles:last-child{margin-top:auto}
 .kpi.big b{font-size:40px}.kpi b.bad{color:var(--bad)}
+.trf-g{display:flex;flex-direction:column;gap:6px}
+.tiles.q3.meta3{grid-template-columns:minmax(0,.8fr) minmax(0,1.1fr) minmax(0,1.1fr)}
+.tile.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.tile.duo>div{min-width:0}.tile.duo>div+div{border-left:1px solid var(--line);padding-left:6px}
+.tiles.q3 .tile.duo b{font-size:15px}
+@media (max-width:760px){.tiles.q3.meta3{grid-template-columns:repeat(2,minmax(0,1fr))}.tiles.q3.meta3>.tile:first-child{grid-column:1/-1}}.tile b.bad{color:var(--bad)}
 .inf{font-size:13px;font-weight:700;color:var(--muted);cursor:help;align-self:center}
 .vz{font-size:13.5px;color:var(--muted);margin:auto 0}.vz a{color:var(--accent);font-weight:700;text-decoration:none}
 .rdd{border-top:1px solid var(--line);padding-top:10px}
@@ -47,11 +53,15 @@
 @media (max-width:760px){.dash{grid-template-columns:minmax(0,1fr);grid-template-areas:"ven" "pen" "rec" "trf" "fun" "mail" "wa" "red" "age"}.tiles.q3 .tile b{font-size:15px}.tiles.q3 .tile small{white-space:normal}}
 /* receita por canal e funil do site */
 .row .dl{font-size:11.5px;font-weight:700;margin-left:6px;color:var(--muted)}.row .dl.up{color:var(--ok)}.row .dl.dn{color:var(--bad)}
-.fun{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:6px;align-items:center}
-.fun{margin:auto 0}.fun .tile{padding:10px 8px}.fun .tile b{font-size:20px}.fun .tile small,.fun .tile span{white-space:normal}
-.fun .fa{display:flex;flex-direction:column;align-items:center;font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.2;text-align:center}
-.fun .fa::before{content:"→";font-size:18px;color:var(--accent)}
-@media (max-width:560px){.fun{grid-template-columns:1fr}.fun .fa::before{content:"↓"}}
+.fnl{display:flex;flex-direction:column;gap:3px;margin:auto 0}
+.fnl-s,.fnl-x{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px;align-items:center}
+.fnl-a{display:flex;justify-content:center}
+.fnl-b{display:flex;gap:2px;height:34px;border-radius:6px;overflow:hidden}.fnl-b i{display:block;flex:1 1 0;min-width:3px}
+.fnl-t{min-width:0}.fnl-t b{display:block;font-size:20px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.fnl-t span{font-size:12.5px;font-weight:700;color:var(--muted)}.fnl-t small{display:block;font-size:11.5px;color:var(--muted)}
+.fnl-x span{text-align:center;font-size:11.5px;font-weight:700;color:var(--muted)}
+.fnl-c{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted)}.fnl-c b{color:var(--fg)}.fnl-c .dot{margin-right:5px}
+.fnl-n{display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;flex-wrap:wrap;font-size:13px;font-weight:600;background:var(--warn-bg);border-radius:8px;padding:7px 10px}.fnl-n b{font-variant-numeric:tabular-nums}
 .vz-proj{border-radius:10px;padding:10px 12px;background:var(--bg);font-size:14px;line-height:1.35}
 .vz-proj.bad{background:var(--bad-bg);color:var(--bad)}.vz-proj.ok{background:var(--ok-bg);color:var(--ok)}
 .vz-proj b{font-weight:800}
@@ -212,17 +222,28 @@
         tile(TB?Central.pct1((+RB.ativos||0)/TB*100)+"%":"—","base RD ativa")),
       el("details",fica?{class:"rdd",open:""}:{class:"rdd"},el("summary",null,"Base do RD Station"),rd));
     if(!fica)renderRD();}
+  /* Tráfego pago: sem número em destaque; 3 quadrinhos do Meta Ads e 3 do Google Ads.
+     O aviso de verba acima do previsto fica na barra de alertas. */
   function renderTraf(){const m=$("mTraf");m.textContent="";
     const ini=`${mk()}-01`,fim=fimMes(),L=D.camps.filter(c=>!c.inicio||!c.fim?true:(c.inicio<=fim&&c.fim>=ini)),vp=L.reduce((s,c)=>s+(+c.verba||0),0);
-    const A=D.mensais["metaads-"+mk()],t=(A&&A.totais)||{},rp=Central.roasPago(D.mensais,mk());
+    const A=D.mensais["metaads-"+mk()],t=(A&&A.totais)||{},G=D.mensais["gads-"+mk()],g=(G&&G.totais)||null;
     const inv=A?+t.gasto||0:L.reduce((s,c)=>s+(+c.verbaInvestida||0),0),leads=A?(+t.leads||0)+(+t.conversas||0):null;
-    const ativas=A?(A.campanhas||[]).filter(c=>c.status==="ACTIVE").length:L.filter(c=>stc(c)==="ativa").length,est=vp&&inv>vp;
-    m.append(head("Tráfego pago","trafego.html",perMes(A&&A.ate),(A?"Investido no Meta Ads":"Sem números do Meta Ads neste mês: investido lançado nas campanhas")+" contra a verba prevista nas campanhas do mês. Leads = formulário + WhatsApp. ROAS pago = conversões do Meta e do Google ÷ investido nos dois."),
-      el("div",{class:"kpi"},el("b",est?{class:"bad"}:null,brl0(inv)),el("span",null,vp?`de ${brl0(vp)} previstos · ${Math.round(inv/vp*100)}%`:"investidos no mês")),
-      meter(vp?[[Math.min(inv,vp),est?"var(--bad)":"var(--ok)"],[Math.max(0,vp-inv),"var(--surface-2)"]]:[[1,"var(--ok)"]]),
-      el("div",{class:"tiles q3"},tile(leads!=null?num(leads):"—","leads",leads?`${brl0(inv/leads)} cada`:null),
-        tile(rp&&rp.roas!=null?Central.pct1(rp.roas)+"x":"—","ROAS pago",rp&&rp.receita?`receita ${brl0(rp.receita)}`:null),
-        tile(num(ativas),"campanhas ativas")));}
+    const ativas=A?(A.campanhas||[]).filter(c=>c.status==="ACTIVE").length:0;
+    // acessos ao site vindos do Google Ads: sessões da busca paga no Microsoft Clarity
+    const CL=D.mensais["clarity-"+mk()],pq=CL&&CL.atual&&(CL.atual.canais||[]).find(c=>c.n==="PaidSearch"),gAc=CL&&CL.atual?(pq?+pq.v||0:0):null;
+    // quadrinho duplo: dois números lado a lado (rótulo curto embaixo; o significado fica no title)
+    const duo=(...P)=>el("div",{class:"tile duo"},...P.map(([v,l,tt])=>el("div",{title:tt},el("b",null,v),el("span",null,l))));
+    const x=v=>Central.pct1(v)+"x",ate=[A&&A.ate,G&&G.ate].filter(Boolean).sort()[0];
+    m.append(head("Tráfego pago","trafego.html",perMes(ate),"Meta Ads: campanhas ativas; CPL = investido ÷ leads (formulário + WhatsApp); CPC = investido ÷ cliques no link; alcance = pessoas alcançadas; CPM = custo por mil impressões. Verba acima do previsto aparece na barra de alertas. Google Ads: acessos ao site = sessões da busca paga no Microsoft Clarity; cliques e CPC (custo por clique) do Google Ads; vendas no site = valor das conversões que o Google Ads atribui aos anúncios."),
+      el("div",{class:"trf-g"},el("div",{class:"sub"},"Meta Ads"),
+        el("div",{class:"tiles q3 meta3"},tile(A?num(ativas):"—","campanhas ativas"),
+          duo([leads?brl(inv/leads):"—","CPL",`custo por lead · ${leads!=null?num(leads)+" leads":"sem leads"}`],[t.cliquesLink?brl(inv/t.cliquesLink):"—","CPC","custo por clique no link"]),
+          duo([t.alcance?curto(t.alcance):"—","alcance","pessoas alcançadas"],[t.impressoes?brl(inv/t.impressoes*1000):"—","CPM","custo por mil impressões"]))),
+      el("div",{class:"trf-g"},el("div",{class:"sub"},"Google Ads"),
+        g?el("div",{class:"tiles q3 meta3"},tile(gAc!=null?num(gAc):"—","acessos ao site",gAc!=null?"pelo Clarity":"Clarity sem dados"),
+          duo([num(g.cliques),"cliques","cliques nos anúncios"],[g.cpc!=null?brl(g.cpc):"—","CPC","custo por clique"]),
+          tile(g.valorConversoes?brl0(g.valorConversoes):"—","vendas no site",`${num(Math.round(+g.conversoes||0))} pelos anúncios`))
+        :el("p",{class:"vz",style:"margin:0"},"Os números do Google Ads deste mês ainda não chegaram.")));}
   function renderRedes(){const m=$("mRedes");m.textContent="";
     const L=D.posts.filter(p=>(p.data||"").slice(0,7)===mk()),c=k=>L.filter(p=>(p.status||"ideia")===k).length;
     const R=D.mensais["social-"+mk()],ig=R&&R.redes&&R.redes.instagram,al=(D.mensais["alcance-"+mk()]||{}).ig_lopes||{};
@@ -366,17 +387,26 @@
         el("span",null,inv>0?`ROI · ${brl0(tot)} de receita ÷ ${brl0(inv)} investidos`:`ROI · ${brl0(tot)} de receita; sem custos aprovados no mês`)),
       meter(L.map(([k,,c])=>[+A[k]||0,c])),
       el("div",{class:"rows"},...L.map(([k,n,c])=>row(n,A[k]==null?el("span",{class:"hint"},"sem dados"):el("span",null,brl0(A[k]),varTag(A[k],Pe[k])),c))));}
+  /* Funil do site em 3 etapas: acessos (Clarity) → orçamentos → fecharam, com a barra da última etapa dividida pelo canal
+     em que a venda fechou (site, Callcenter, Força de vendas). Embaixo, os orçamentos que não fecharam. */
   function renderFunilSite(){const m=$("mFunS");m.textContent="";
     const C=D.mensais["clarity-"+mk()],S=C&&C.atual?+C.atual.sessoes||0:null,W=D.mensais["whats-"+mk()],F=W&&W.vendas&&window.Whats?Whats.resumoFunil(W.vendas):null;
-    D.vazio.mFunS=S==null&&!F;
-    const tx=(a,b)=>a!=null&&b>0?`${Central.pct1(a/b*100)}%`:"—";
-    m.append(head("Funil do site","whatsapp.html?mes="+mk()+"#funil",C&&C.atual&&C.atual.fim?`até ${dm(C.atual.fim)}`:null,"Sessões (Microsoft Clarity) contam visitas; orçamentos e pedidos contam clientes (planilha de conversão por canal, que pode cobrir outro período). O pedido pode fechar no site, no Callcenter ou com o representante."),
-      el("div",{class:"fun"},
-        tile(S!=null?curto(S):"—","sessões no site",C&&C.atual?"Microsoft Clarity":"Clarity sem dados"),
-        el("span",{class:"fa",title:"Clientes que orçaram ÷ sessões"},tx(F&&F.clientes,S)),
-        tile(F?num(F.clientes):"—","clientes orçaram",F?brl0(F.orcado):"planilha não enviada"),
-        el("span",{class:"fa",title:"Clientes que fecharam pedido ÷ clientes que orçaram"},tx(F&&F.fecharam,F&&F.clientes)),
-        tile(F?num(F.fecharam):"—","fecharam pedido",F?brl0(F.fechado):null)));}
+    const tx=(a,b)=>a!=null&&b>0?`${Central.pct1(a/b*100)}%`:"—",R=v=>Whats.brlC(v);
+    const CAN=[["site","Site","var(--accent)"],["cc","Callcenter","var(--cc)"],["fv","Força de vendas","var(--ok)"]],fe=F?F.fe:{site:0,cc:0,fv:0};
+    const etapa=(w,bar,v,l,sub)=>el("div",{class:"fnl-s"},el("div",{class:"fnl-a"},el("div",{class:"fnl-b",style:`width:${w}%`},...bar)),
+      el("div",{class:"fnl-t"},el("b",null,v),el("span",null,l),sub?el("small",null,sub):null));
+    const seta=(t,tt)=>el("div",{class:"fnl-x",title:tt},el("span",null,"↓ "+t));
+    const per=F&&W.vendas.periodo?Whats.perTx(W.vendas.periodo).replace(/\/\d{4}/g,""):C&&C.atual&&C.atual.fim?`até ${dm(C.atual.fim)}`:null;
+    m.append(head("Funil do site","whatsapp.html?mes="+mk()+"#funil",per,"Acessos = sessões no Microsoft Clarity. Orçamentos e pedidos contam clientes (planilha de conversão por canal, que pode cobrir outro período). Fecharam: a barra e a legenda mostram o valor fechado em cada canal; o número depois do valor são os clientes que fecharam mais naquele canal. Não fechados: clientes que orçaram no site e não fecharam nada."),
+      el("div",{class:"fnl"},
+        etapa(100,[el("i",{style:"background:var(--info)"})],S!=null?curto(S):"—","acessos ao site",C&&C.atual?"sessões no Clarity":"Clarity sem dados"),
+        seta(tx(F&&F.clientes,S)+" orçaram","Clientes que orçaram ÷ acessos"),
+        etapa(72,[el("i",{style:"background:var(--warn)"})],F?num(F.clientes):"—","orçamentos",F?`clientes · ${R(F.orcado)}`:"planilha não enviada"),
+        seta(tx(F&&F.fecharam,F&&F.clientes)+" fecharam","Clientes que fecharam pedido ÷ clientes que orçaram"),
+        etapa(48,F&&F.fechado?CAN.filter(([k])=>fe[k]>0).map(([k,n,c])=>el("i",{style:`background:${c};flex:${fe[k]} 1 0`,title:`${n}: ${brl0(fe[k])}`})):[el("i",{style:"background:var(--surface-2)"})],
+          F?num(F.fecharam):"—","fecharam",F?R(F.fechado):null)),
+      F?el("div",{class:"fnl-c"},...CAN.map(([k,n,c])=>el("span",null,el("i",{class:"dot",style:`--c:${c}`}),n+" ",el("b",null,R(fe[k])),` · ${num(F.prin[k])}`))):null,
+      F?el("div",{class:"fnl-n"},el("span",null,"Orçamentos não fechados"),el("b",null,`${Central.pl(F.nada,"cliente","clientes")} · ${R(F.valorNada)}`)):null);}
   /* Minhas pendências: a mesma lista do sininho (notificacoes.js), então os números batem com ele e com a Agenda */
   let PEND=null;
   document.addEventListener("notificacoes:lista",e=>{PEND=e.detail;renderPend();});
