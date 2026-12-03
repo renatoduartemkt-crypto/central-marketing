@@ -86,8 +86,8 @@
       const desc = curto([i.descricao, i.fornecedor, i.refNome].filter(Boolean).join(" · ") || "Lançamento", 80);
       const valor = (+i.valor || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
       if (i.status === "pendente" && admin()) aprov.push({ tipo: "pendente", valor: +i.valor || 0, em: i.raw && (i.raw.criadoEm || i.raw.atualizadoEm) || "", novo: true, titulo: "Aguardando sua aprovação: " + valor, sub: desc, href: url("aprovacoes.html") });
-      else if ((i.status === "aprovado" || i.status === "recusado") && i.solicitadoPor === eu && i.aprovadoPor !== eu && i.aprovadoEm && i.aprovadoEm >= desde)
-        aprov.push({ tipo: i.status, em: i.aprovadoEm, novo: !v || i.aprovadoEm > v, titulo: `${i.status === "aprovado" ? "Aprovado" : "Recusado"} por ${nome(i.aprovadoPor)}: ${valor}`, sub: desc + (i.status === "recusado" && i.motivoRecusa ? ` · motivo: ${curto(i.motivoRecusa, 60)}` : ""),
+      else if ((i.status === "aprovado" || i.status === "recusado" || i.status === "alteracao") && i.solicitadoPor === eu && i.aprovadoPor !== eu && i.aprovadoEm && i.aprovadoEm >= desde)
+        aprov.push({ tipo: i.status, em: i.aprovadoEm, novo: !v || i.aprovadoEm > v, titulo: `${i.status === "aprovado" ? "Aprovado" : i.status === "alteracao" ? "Alteração pedida" : "Recusado"} por ${nome(i.aprovadoPor)}: ${valor}`, sub: desc + (i.status !== "aprovado" && i.motivoRecusa ? ` · ${i.status === "alteracao" ? "mudar" : "motivo"}: ${curto(i.motivoRecusa, 60)}` : ""),
           href: url(i.src === "producao" ? "producao.html" : i.src === "eventos" || i.src === "aditivo" ? "eventos.html" : "metas.html") });
     });
     prazos.sort((a, b) => a.data.localeCompare(b.data));

@@ -9,7 +9,7 @@
 <title>Produção de material · Central de Marketing</title>
 <link rel="preconnect" href="https://use.typekit.net" crossorigin>
 <link rel="stylesheet" href="https://use.typekit.net/qnr0hwt.css">
-<link rel="stylesheet" href="assets/css/base.css?v=20261203a">
+<link rel="stylesheet" href="assets/css/base.css?v=20261203c">
 <style>
 /* Layout: painel (indicadores + por centro de custo + pedidos aguardando aprovação) → lista de pedidos → pedido abre em painel lateral com 1 a 3 orçamentos (só o 1º é obrigatório), cada um com mockups e arquivos */
 .top{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between}
@@ -40,7 +40,7 @@ tfoot td{font-weight:800;border-top:2px solid var(--line);border-bottom:0}
 tr.click{cursor:pointer}tr.click:hover td{background:var(--bg)}
 .st{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:800;white-space:nowrap}
 .st.rascunho{background:var(--surface-2);color:var(--muted)}.st.aguardando{background:var(--warn-bg);color:var(--warn)}.st.aprovado{background:var(--ok-bg);color:var(--ok)}
-.st.recusado{background:var(--bad-bg);color:var(--bad)}.st.produzindo{background:var(--info-bg);color:var(--info)}.st.entregue{background:var(--ok);color:#fff}
+.st.recusado{background:var(--bad-bg);color:var(--bad)}.st.alteracao{background:transparent;color:var(--warn);box-shadow:inset 0 0 0 1.5px var(--warn)}.st.produzindo{background:var(--info-bg);color:var(--info)}.st.entregue{background:var(--ok);color:#fff}
 .seg{display:inline-flex;background:var(--surface-2);border-radius:8px;padding:3px;gap:2px;flex-wrap:wrap}
 .seg button{border:0;background:transparent;border-radius:6px;padding:6px 11px;font-size:12.5px;font-weight:700;color:var(--muted);cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.08)}
@@ -144,8 +144,8 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--bg)}
 <script src="assets/js/marca.js" charset="utf-8"></script>
 <script src="assets/js/store.js?v=20261203b" charset="utf-8"></script>
 <script src="assets/js/auth.js?v=20261202d" charset="utf-8"></script>
-<script src="assets/js/layout.js?v=20261203a" charset="utf-8"></script>
-<script src="assets/js/custos.js?v=20261202f" charset="utf-8"></script>
+<script src="assets/js/layout.js?v=20261203c" charset="utf-8"></script>
+<script src="assets/js/custos.js?v=20261203c" charset="utf-8"></script>
 <script src="assets/js/anexos.js" charset="utf-8"></script>
 <script>
 (function(){
@@ -156,7 +156,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--bg)}
   const MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
   function el(tag,attrs,...kids){const e=document.createElement(tag);if(attrs)for(const[k,v]of Object.entries(attrs)){if(k==="class")e.className=v;else if(k==="style")e.setAttribute("style",v);else if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else if(k==="value")e.value=v;else if(v!=null&&v!==false)e.setAttribute(k,v===true?"":v);}kids.flat().forEach(c=>{if(c!=null&&c!==false)e.append(c.nodeType?c:document.createTextNode(String(c)));});return e;}
   let tt;const toast=m=>{const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600);};
-  const ST={rascunho:"Rascunho",aguardando:"Aguardando aprovação",aprovado:"Aprovado",recusado:"Recusado",produzindo:"Em produção",entregue:"Entregue"};
+  const ST={rascunho:"Rascunho",aguardando:"Aguardando aprovação",aprovado:"Aprovado",recusado:"Recusado",alteracao:"Alteração pedida",produzindo:"Em produção",entregue:"Entregue"};
   const stPill=s=>el("span",{class:"st "+s},ST[s]||s);
 
   let me=null,pedidos=[],users=[],eventos=[],centros=Custos.centros([]),Y=new Date().getFullYear(),M=new Date().getMonth(),fst="",editing=null,draft=null;
@@ -195,7 +195,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--bg)}
 
   // LISTA
   function renderList(){const f=$("fSt");f.textContent="";
-    [["","Todos"],["aguardando","Aguardando"],["aprovado","Aprovados"],["produzindo","Em produção"],["entregue","Entregues"],["recusado","Recusados"],["rascunho","Rascunhos"]].forEach(([k,n])=>f.append(el("button",{type:"button","aria-pressed":String(fst===k),onclick:()=>{fst=k;renderList();}},n)));
+    [["","Todos"],["aguardando","Aguardando"],["alteracao","Alteração pedida"],["aprovado","Aprovados"],["produzindo","Em produção"],["entregue","Entregues"],["recusado","Recusados"],["rascunho","Rascunhos"]].forEach(([k,n])=>f.append(el("button",{type:"button","aria-pressed":String(fst===k),onclick:()=>{fst=k;renderList();}},n)));
     const L=pedidos.filter(p=>!fst||p.status===fst).sort((a,b)=>(b.dataPedido||"").localeCompare(a.dataPedido||""));
     const box=$("list");box.textContent="";
     if(!L.length){box.append(el("div",{class:"empty"},el("strong",null,pedidos.length?"Nenhum pedido neste filtro":"Nenhum pedido de produção"),pedidos.length?"":"Clique em “+ Novo pedido”. Todo pedido precisa de pelo menos 2 orçamentos."));return;}
@@ -272,17 +272,17 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--bg)}
     $("pTit").value=draft.titulo||"";$("pTipo").value=draft.tipo||"";$("pQtd").value=draft.quantidade||"";$("pCentro").value=draft.centro||"terceirizado";$("pEvento").value=draft.eventoId||"";
     $("pData").value=draft.dataPedido||hoje();$("pPrazo").value=draft.prazo||"";$("pSol").value=draft.solicitante||me.email;$("pDesc").value=draft.descricao||"";$("pJust").value=draft.justificativa||"";$("pNF").value=draft.nf||"";
     ["pTit","pTipo","pQtd","pCentro","pEvento","pData","pPrazo","pSol","pDesc","pJust"].forEach(id=>$(id).disabled=locked());
-    const lb=$("lockBox");lb.hidden=!locked()&&draft.status!=="recusado"&&draft.status!=="aguardando";lb.className="lock full";
-    lb.textContent=locked()?`Aprovado por ${userName(draft.aprovadoPor)} em ${fdt(draft.aprovadoEm)}. Orçamentos e valores não podem mais ser alterados; mockups e arquivos ainda podem ser trocados.`:draft.status==="recusado"?`Recusado por ${userName(draft.aprovadoPor)}${draft.motivoRecusa?": “"+draft.motivoRecusa+"”":""}. Ajuste e envie de novo.`:draft.status==="aguardando"?"Aguardando aprovação de um administrador. Se alterar, o pedido continua aguardando.":"";
+    const lb=$("lockBox");lb.hidden=!locked()&&!["recusado","aguardando","alteracao"].includes(draft.status);lb.className="lock full";
+    lb.textContent=locked()?`Aprovado por ${userName(draft.aprovadoPor)} em ${fdt(draft.aprovadoEm)}. Orçamentos e valores não podem mais ser alterados; mockups e arquivos ainda podem ser trocados.`:draft.status==="recusado"?`Recusado por ${userName(draft.aprovadoPor)}${draft.motivoRecusa?": “"+draft.motivoRecusa+"”":""}. Ajuste e envie de novo.`:draft.status==="alteracao"?`Alteração pedida por ${userName(draft.aprovadoPor)}${draft.motivoAlteracao?": “"+draft.motivoAlteracao+"”":""}. Ajuste o pedido e reenvie para aprovação.`:draft.status==="aguardando"?"Aguardando aprovação de um administrador. Se alterar, o pedido continua aguardando.":"";
     $("nfBox").hidden=!locked();drawQs();
     desenhaHist();
     drawActions();$("overlay").hidden=false;setTimeout(()=>{if(!locked())$("pTit").focus();},40);}
   function desenhaHist(){const h=$("pHist");h.textContent="";(draft.historico||[]).slice().reverse().forEach(x=>h.append(el("div",null,el("b",null,x.acao)," · ",userName(x.por)," · ",fdt(x.em),x.nota?` · “${x.nota}”`:"")));}
   function drawActions(){const L=$("pLeft"),R=$("pRight");L.textContent="";R.textContent="";const st=draft.status||"rascunho";
-    if(editing&&["rascunho","recusado"].includes(st))L.append(delBtn());
+    if(editing&&["rascunho","recusado","alteracao"].includes(st))L.append(delBtn());
     if(editing&&st==="aguardando"&&Custos.isAdmin())L.append(Custos.acoes(asItem(Object.assign({id:editing},draft)),msg=>{toast(msg);closeForm();}));
-    if(!locked()){R.append(el("button",{class:"btn",type:"button",onclick:()=>save(st==="aguardando"?"aguardando":"rascunho")},st==="aguardando"?"Salvar alterações":"Salvar rascunho"));
-      if(st!=="aguardando")R.append(el("button",{class:"btn primary",type:"button",onclick:()=>save("aguardando")},"Enviar para aprovação"));}
+    if(!locked()){R.append(el("button",{class:"btn",type:"button",onclick:()=>save(st==="aguardando"||st==="alteracao"?st:"rascunho")},st==="aguardando"||st==="alteracao"?"Salvar alterações":"Salvar rascunho"));
+      if(st!=="aguardando")R.append(el("button",{class:"btn primary",type:"button",onclick:()=>save("aguardando")},st==="alteracao"||st==="recusado"?"Reenviar para aprovação":"Enviar para aprovação"));}
     else{if(st==="aprovado")R.append(el("button",{class:"btn primary",type:"button",onclick:()=>save("produzindo")},"Marcar em produção"));
       if(st==="aprovado"||st==="produzindo")R.append(el("button",{class:"btn primary",type:"button",onclick:()=>save("entregue")},"Marcar como entregue"));
       if(st==="entregue")R.append(el("button",{class:"btn",type:"button",onclick:()=>save("entregue")},"Salvar NF"));}}
@@ -306,9 +306,9 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--bg)}
       if((draft.escolhido==null||vazio(os[draft.escolhido]||{}))&&usados.length===1)draft.escolhido=os.indexOf(usados[0]);
       if(draft.escolhido==null||vazio(os[draft.escolhido]||{}))return err("Marque qual orçamento foi escolhido.");
       const ci=cheapest(os);if(draft.escolhido!==ci&&!draft.justificativa)return err("Explique por que o escolhido não é o mais barato.");}
-    const acao=novo!==prev?{aguardando:prev==="recusado"?"Reenviado para aprovação":"Enviado para aprovação",produzindo:"Em produção",entregue:"Entregue",rascunho:"Rascunho salvo"}[novo]:"";
+    const acao=novo!==prev?{aguardando:prev==="recusado"||prev==="alteracao"?"Reenviado para aprovação":"Enviado para aprovação",produzindo:"Em produção",entregue:"Entregue",rascunho:"Rascunho salvo"}[novo]:"";
     if(acao)draft.historico=(draft.historico||[]).concat([{em:new Date().toISOString(),por:me.email,acao}]);
-    draft.status=novo;if(novo==="aguardando"&&prev==="recusado"){draft.motivoRecusa="";}
+    draft.status=novo;if(novo==="aguardando"&&(prev==="recusado"||prev==="alteracao")){draft.motivoRecusa="";draft.motivoAlteracao="";}
     const body=Object.assign({},draft);delete body.id;
     try{if(editing)await col().doc(editing).set(body);else{body.criadoPor=me.email;const r=await col().add(body);editing=r.id;}
       toast(novo==="aguardando"?"Pedido enviado para aprovação":novo==="produzindo"?"Pedido em produção":novo==="entregue"?"Pedido entregue":"Pedido salvo");closeForm();}

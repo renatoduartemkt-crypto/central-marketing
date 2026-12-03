@@ -25,7 +25,7 @@
   const CENTRO_SUGERIDO = { impulsionamento: "propaganda", producao: "terceirizado", compra: "brindes", redes: "terceirizado", trafego: "propaganda", brindes: "brindes", eventos: "eventos", manual: "propaganda" };
   const sugerido = (origem, tipo) => CENTRO_SUGERIDO[tipo] || CENTRO_SUGERIDO[origem] || "propaganda";
   const ORIGENS = { aditivo: "Aditivo de contrato", custos: "Lançamento", manual: "Lançamento manual", redes: "Redes sociais", trafego: "Tráfego pago", brindes: "Brindes", eventos: "Eventos", producao: "Produção de material" };
-  const STATUS = { pendente: "Aguardando aprovação", aprovado: "Aprovado", recusado: "Recusado" };
+  const STATUS = { pendente: "Aguardando aprovação", aprovado: "Aprovado", recusado: "Recusado", alteracao: "Alteração pedida" };
 
   const pad = n => String(n).padStart(2, "0");
   const hoje = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
@@ -60,7 +60,7 @@
   const centroRotulo = (id, list) => { const c = (list || CENTROS_PADRAO).find(x => x.id === id); return c ? (c.codigo ? c.codigo + " · " : "") + c.nome : (id || "Sem centro de custo"); };
 
   // status de um pedido de produção -> status de custo
-  const prodStatus = s => s === "aguardando" ? "pendente" : (s === "aprovado" || s === "produzindo" || s === "entregue") ? "aprovado" : s === "recusado" ? "recusado" : null;
+  const prodStatus = s => s === "aguardando" ? "pendente" : (s === "aprovado" || s === "produzindo" || s === "entregue") ? "aprovado" : s === "recusado" ? "recusado" : s === "alteracao" ? "alteracao" : null;
   const prodEscolhido = p => { const o = (p.orcamentos || [])[p.escolhido]; return o || null; };
 
   // transforma as três fontes numa lista única de itens de custo
@@ -86,7 +86,7 @@
         data: p.dataPedido || (p.criadoEm || "").slice(0, 10), centro: p.centro || "terceirizado",
         descricao: (p.titulo || "Pedido de produção") + (p.quantidade ? ` · ${p.quantidade} un.` : ""),
         fornecedor: o ? o.fornecedor : "", nf: p.nf || "", valor: o ? (+o.valor || 0) : 0, status: st, refNome: p.titulo || "",
-        solicitadoPor: p.solicitante || p.criadoPor || "", aprovadoPor: p.aprovadoPor || "", aprovadoEm: p.aprovadoEm || "", motivoRecusa: p.motivoRecusa || "", raw: p
+        solicitadoPor: p.solicitante || p.criadoPor || "", aprovadoPor: p.aprovadoPor || "", aprovadoEm: p.aprovadoEm || "", motivoRecusa: (p.status === "alteracao" ? p.motivoAlteracao : p.motivoRecusa) || "", raw: p
       });
     });
     return out;
@@ -120,7 +120,14 @@
     if (!isAdmin()) throw { message: "Só administradores podem aprovar ou recusar custos." };
     const stamp = { status, aprovadoPor: meEmail(), aprovadoEm: new Date().toISOString(), motivoRecusa: status === "recusado" ? (motivo || "") : "" };
     if (item.src === "custos") return Store.collection("custos").doc(item.docId).update(stamp);
-    if (item.src === "producao") return Store.collection("producao").doc(item.docId).update(Object.assign({}, stamp, { status: status === "aprovado" ? "aprovado" : "recusado" }));
+    if (item.src === "producao") {
+      // pedir alteração devolve o pedido para quem pediu, com o que precisa mudar; fica no histórico do pedido
+      const acao = { aprovado: "Aprovado", recusado: "Recusado", alteracao: "Alteração pedida" }[status];
+      const nota = status === "aprovado" ? "" : (motivo || "");
+      const historico = ((item.raw && item.raw.historico) || []).concat([{ em: stamp.aprovadoEm, por: stamp.aprovadoPor, acao, nota }]);
+      return Store.collection("producao").doc(item.docId).update(Object.assign({}, stamp, { status, historico, motivoAlteracao: status === "alteracao" ? (motivo || "") : "" }));
+    }
+    if (status === "alteracao") throw { message: "Pedir alteração só vale para pedidos de produção." };
     if (item.src === "aditivo") {
       const snap = await Store.collection("eventos").doc(item.docId).get(); if (!snap.exists) throw { message: "Evento não encontrado." };
       const ev = snap.data();
@@ -141,7 +148,14 @@
       box.textContent = "";
       if (item.status === "aprovado") { box.append(el("span", { class: "cx-who" }, item.aprovadoPor ? "por " + userName(item.aprovadoPor) : "")); return; }
       if (item.status === "recusado") { box.append(el("span", { class: "cx-who" }, (item.motivoRecusa ? "“" + item.motivoRecusa + "” · " : "") + (item.aprovadoPor ? userName(item.aprovadoPor) : ""))); if (!isAdmin()) return; }
+      if (item.status === "alteracao") { box.append(el("span", { class: "cx-who" }, "Alteração pedida" + (item.motivoRecusa ? ": “" + item.motivoRecusa + "”" : "") + (item.aprovadoPor ? " · " + userName(item.aprovadoPor) : ""))); return; }
       if (!isAdmin()) { box.append(el("span", { class: "cx-who" }, "aguarda um administrador")); return; }
+      if (mode === "alterar") {
+        const inp = el("input", { type: "text", class: "cx-in", placeholder: "O que precisa mudar?", maxlength: "300", style: "width:min(320px,60vw)", "aria-label": "O que precisa mudar" });
+        box.append(inp, el("button", { type: "button", class: "cx-btn cx-alt", onclick: async () => { const t = inp.value.trim(); if (!t) { inp.focus(); onDone && onDone("Escreva o que precisa mudar."); return; } try { await decidir(item, "alteracao", t); onDone && onDone("Alteração pedida"); } catch (e) { onDone && onDone(e.message || "Erro"); } } }, "Enviar"),
+          el("button", { type: "button", class: "cx-btn", onclick: () => draw() }, "Voltar"));
+        setTimeout(() => inp.focus(), 20); return;
+      }
       if (mode === "recusar") {
         const inp = el("input", { type: "text", class: "cx-in", placeholder: "Motivo da recusa", maxlength: "200", "aria-label": "Motivo da recusa" });
         box.append(inp, el("button", { type: "button", class: "cx-btn cx-bad", onclick: async () => { try { await decidir(item, "recusado", inp.value.trim()); onDone && onDone("Custo recusado"); } catch (e) { onDone && onDone(e.message || "Erro"); } } }, "Confirmar"),
@@ -149,6 +163,7 @@
         setTimeout(() => inp.focus(), 20); return;
       }
       if (item.status !== "aprovado") box.append(el("button", { type: "button", class: "cx-btn cx-ok", onclick: async () => { try { await decidir(item, "aprovado"); onDone && onDone("Custo aprovado"); } catch (e) { onDone && onDone(e.message || "Erro"); } } }, "Aprovar"));
+      if (item.status === "pendente" && item.src === "producao") box.append(el("button", { type: "button", class: "cx-btn cx-alt", onclick: () => draw("alterar") }, "Pedir alteração"));
       if (item.status === "pendente") box.append(el("button", { type: "button", class: "cx-btn cx-bad", onclick: () => draw("recusar") }, "Recusar"));
     };
     draw(); return box;
