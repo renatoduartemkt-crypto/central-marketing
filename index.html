@@ -231,15 +231,16 @@ body .tile b,body .tile.duo b{font-size:18px}
     const ini=`${mk()}-01`,fim=fimMes(),L=D.camps.filter(c=>!c.inicio||!c.fim?true:(c.inicio<=fim&&c.fim>=ini)),vp=L.reduce((s,c)=>s+(+c.verba||0),0);
     const A=D.mensais["metaads-"+mk()],t=(A&&A.totais)||{},G=D.mensais["gads-"+mk()],g=(G&&G.totais)||null;
     const inv=A?+t.gasto||0:L.reduce((s,c)=>s+(+c.verbaInvestida||0),0),leads=A?(+t.leads||0)+(+t.conversas||0):null;
-    const ativas=A?(A.campanhas||[]).filter(c=>c.status==="ACTIVE").length:0;
+    // campanhas do mês = as mesmas da página Tráfego pago em "Todas com valor investido no mês" (gastaram no mês ou estão ativas)
+    const CA=A?(A.campanhas||[]):[],nMes=CA.filter(c=>+c.gasto>0||c.status==="ACTIVE").length,ativas=CA.filter(c=>c.status==="ACTIVE").length;
     // acessos ao site vindos do Google Ads: sessões da busca paga no Microsoft Clarity
     const CL=D.mensais["clarity-"+mk()],pq=CL&&CL.atual&&(CL.atual.canais||[]).find(c=>c.n==="PaidSearch"),gAc=CL&&CL.atual?(pq?+pq.v||0:0):null;
     // quadrinho duplo: dois números lado a lado (rótulo curto embaixo; o significado fica no title)
     const duo=(...P)=>el("div",{class:"tile duo"},...P.map(([v,l,tt])=>el("div",{title:tt},el("b",null,v),el("span",null,l))));
     const x=v=>Central.pct1(v)+"x",ate=[A&&A.ate,G&&G.ate].filter(Boolean).sort()[0];
-    m.append(head("Tráfego pago","trafego.html",perMes(ate),"Meta Ads: campanhas ativas; CPL = investido ÷ leads (formulário + WhatsApp); CPC = investido ÷ cliques no link; alcance = pessoas alcançadas; CPM = custo por mil impressões. Verba acima do previsto aparece na barra de alertas. Google Ads: acessos pelo Google Ads = visitas ao site que chegaram pelos anúncios do Google (busca paga no Microsoft Clarity), com a parte que elas representam no total de visitas do site; cliques e CPC (custo por clique) do Google Ads; vendas no site = valor das conversões que o Google Ads atribui aos anúncios."),
+    m.append(head("Tráfego pago","trafego.html",perMes(ate),"Meta Ads: campanhas no mês = campanhas com valor investido no mês (as mesmas da página Tráfego pago), com quantas seguem ativas agora; CPL = investido ÷ leads (formulário + WhatsApp); CPC = investido ÷ cliques no link; alcance = pessoas alcançadas; CPM = custo por mil impressões. Verba acima do previsto aparece na barra de alertas. Google Ads: acessos pelo Google Ads = visitas ao site que chegaram pelos anúncios do Google (busca paga no Microsoft Clarity), com a parte que elas representam no total de visitas do site; cliques e CPC (custo por clique) do Google Ads; vendas no site = valor das conversões que o Google Ads atribui aos anúncios."),
       el("div",{class:"trf-g"},el("div",{class:"sub"},"Meta Ads"),
-        el("div",{class:"tiles q3 meta3"},tile(A?num(ativas):"—","campanhas ativas"),
+        el("div",{class:"tiles q3 meta3"},tile(A?num(nMes):"—",nMes===1?"campanha no mês":"campanhas no mês",A?(ativas===1?"1 ativa agora":`${ativas} ativas agora`):null),
           duo([leads?brl(inv/leads):"—","CPL",`custo por lead · ${leads!=null?num(leads)+" leads":"sem leads"}`],[t.cliquesLink?brl(inv/t.cliquesLink):"—","CPC","custo por clique no link"]),
           duo([t.alcance?curto(t.alcance):"—","alcance","pessoas alcançadas"],[t.impressoes?brl(inv/t.impressoes*1000):"—","CPM","custo por mil impressões"]))),
       el("div",{class:"trf-g"},el("div",{class:"sub"},"Google Ads"),
