@@ -218,7 +218,7 @@ table.cc{min-width:760px}
   const fmtG=(g,v)=>g.dec?(+v||0).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})+"x":num(Math.round(+v||0));
   const EMP=[{k:"lopes",n:"Distribuidora Lopes",c:"--lopes",b:"--lopes-bg",sub:"Meta · LinkedIn"},{k:"roas",n:"ROAS",c:"--accent",b:"--accent-soft",sub:"E-mail · Pago"}];
   const now=new Date(); let Y=now.getFullYear(), M=now.getMonth(), tab="ecom";
-  try{const t=localStorage.getItem("metas-tab");if(t==="alc"||t==="ecom"||t==="custos")tab=t;}catch(_){}
+  try{const t=new URLSearchParams(location.search).get("aba")||localStorage.getItem("metas-tab");if(t==="alc"||t==="ecom"||t==="custos")tab=t;}catch(_){}
   let site="lopes";
   const SITES={lopes:"Site Lopes",opta:"Site Opta",total:"Lopes + Opta"};
   let dias={}, mensais={}; const colD=Store.collection("metas_ecommerce"), colM=Store.collection("metas_mensais");
@@ -308,7 +308,10 @@ table.cc{min-width:760px}
   const periodoTx=p=>p&&p.ini?`${fdC(p.ini)} a ${fdC(p.fim)}${p.ini.slice(0,4)!==String(Y)?"/"+p.ini.slice(0,4):""}`:"";
   const tempo=s=>{s=Math.round(+s||0);const m=Math.floor(s/60);return m?`${m}min ${pad(s%60)}s`:`${s}s`;};
   // variação: "menor é melhor" inverte a cor (cliques mortos, retorno rápido, raiva)
+  // base pequena (menos de 3 dias no período ou menos de 30 no número de comparação): mostra "n/a" em vez de +500%
+  let clPoucos=false;const diasP=p=>p&&p.ini&&p.fim?Math.round((new Date(p.fim+"T12:00:00")-new Date(p.ini+"T12:00:00"))/864e5)+1:0;
   function delta(a,b,rotulo,menorMelhor,pontos){if(b==null||!isFinite(+b)||a==null)return el("span",{title:"Sem dados do período"},rotulo+" —");
+    if(clPoucos||(!pontos&&Math.abs(+b)<30))return el("span",{title:"Poucos dados para comparar (menos de 3 dias ou menos de 30 no período anterior)"},rotulo+" n/a");
     const d=pontos?(+a-+b):(+b?((+a-+b)/+b*100):null);if(d==null)return el("span",null,rotulo+" —");
     const bom=menorMelhor?d<0:d>0,tx=(d>0?"+":"")+d.toLocaleString("pt-BR",{maximumFractionDigits:1})+(pontos?" p.p.":"%");
     return el("span",{class:Math.abs(d)<0.05?"":bom?"up":"dn",title:pontos?"Diferença em pontos percentuais":"Variação"},`${rotulo} ${tx}`);}
@@ -319,7 +322,7 @@ table.cc{min-width:760px}
       el("h2",null,"Site Lopes no Clarity",el("small",null,c&&c.atual?`· ${periodoTx(c.atual)}`:"")),
       c?el("span",{class:"hint"},`Comparado com ${periodoTx(c.mesAnt)||"—"} e ${periodoTx(c.anoAnt)||"—"} · atualizado em ${new Date(c.atualizadoEm||c.ate).toLocaleDateString("pt-BR")}`):null));
     if(!c||!c.atual){box.append(el("p",{class:"hint"},"Os números do Microsoft Clarity deste mês ainda não chegaram. Eles vêm pela rotina diária."));return;}
-    const A=c.atual,P=c.mesAnt||{},Q=c.anoAnt||{};
+    const A=c.atual,P=c.mesAnt||{},Q=c.anoAnt||{};clPoucos=diasP(A)>0&&diasP(A)<3;
     const KP=[["sessoes","Sessões",v=>num(v)],["usuarios","Usuários",v=>num(v)],["pageviews","Páginas vistas",v=>num(v)],
       ["paginasSessao","Páginas por sessão",v=>(+v).toLocaleString("pt-BR",{maximumFractionDigits:2})],["tempoAtivo","Tempo ativo médio",tempo],
       ["rolagem","Rolagem média da página",v=>pct(v)],["dead","Sessões com clique sem resposta",v=>pct(v),1],["quickback","Saíram logo em seguida",v=>pct(v),1],["rage","Cliques de irritação",v=>pct(v),1]];
@@ -339,7 +342,7 @@ table.cc{min-width:760px}
     box.append(el("div",{class:"cl-l"},lista("De onde vieram (sessões)",canais(A),canais(P),canais(Q),k=>CANAL[k]||k),
       lista("Aparelho (sessões)",disps(A),disps(P),disps(Q),k=>DISP[k]||k),
       lista("Páginas mais vistas",pags(A),pags(P),pags(Q),k=>k==="/"?"Página inicial":k)));
-    box.append(el("p",{class:"hint",style:"margin:0"},"Fonte: Microsoft Clarity, sem robôs. Cada número compara os mesmos dias do mês anterior e do mesmo mês do ano passado. Verde = melhorou; vermelho = piorou (em cliques sem resposta, saídas rápidas e irritação, cair é bom)."));}
+    box.append(el("p",{class:"hint",style:"margin:0"},"Fonte: Microsoft Clarity, sem robôs. Cada número compara os mesmos dias do mês anterior e do mesmo mês do ano passado (n/a = poucos dados para comparar, como nos primeiros dias do mês). Verde = melhorou; vermelho = piorou (em cliques sem resposta, saídas rápidas e irritação, cair é bom)."));}
   function renderChart(rows,mv){
     const host=$("chart"); host.textContent=""; const W=1000,H=240,L=64,R=10,T=12,B=26, N=rows.length;
     const NU=rows.filter(r=>r.util).length, daily=mv&&NU?mv/NU:0, max=Math.max(daily*1.25,...rows.map(r=>r.v),1);

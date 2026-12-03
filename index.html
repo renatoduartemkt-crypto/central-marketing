@@ -19,6 +19,20 @@
 .hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
 .selo{margin:-4px 0 0;font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 12px}
 .selo b{color:var(--fg);font-weight:700}.selo .atr{color:var(--bad);font-weight:700}
+/* barra de alertas: o que precisa de ação agora (só no mês atual) */
+.alertas{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:13px}
+.alertas>span{font-weight:800;color:var(--bad);margin-right:2px}
+.alertas a{display:inline-flex;gap:7px;align-items:center;color:var(--fg);text-decoration:none;font-weight:600;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 12px}
+.alertas a::before{content:"";flex:0 0 8px;height:8px;border-radius:50%;background:var(--warn)}
+.alertas a.bad{border-color:var(--bad)}.alertas a.bad::before{background:var(--bad)}
+.alertas a:hover{color:var(--accent)}
+/* receita por canal e funil do site */
+.row .dl{font-size:11.5px;font-weight:700;margin-left:6px;color:var(--muted)}.row .dl.up{color:var(--ok)}.row .dl.dn{color:var(--bad)}
+.fun{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:6px;align-items:center}
+.fun .tile{padding:10px 8px}.fun .tile b{font-size:20px}
+.fun .fa{display:flex;flex-direction:column;align-items:center;font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.2;text-align:center}
+.fun .fa::before{content:"→";font-size:18px;color:var(--accent)}
+@media (max-width:560px){.fun{grid-template-columns:1fr}.fun .fa::before{content:"↓"}}
 .vz-proj{border-radius:10px;padding:10px 12px;background:var(--bg);font-size:14px;line-height:1.35}
 .vz-proj.bad{background:var(--bad-bg);color:var(--bad)}.vz-proj.ok{background:var(--ok-bg);color:var(--ok)}
 .vz-proj b{font-weight:800}
@@ -112,10 +126,16 @@
   </div>
 
   <p class="selo" id="selo" aria-label="Até quando vão os dados de cada fonte"></p>
+  <div class="alertas" id="alertas" role="status" aria-label="Alertas do mês" hidden></div>
 
   <div class="hero">
     <section class="mod" id="mMetaE" aria-label="Vendas do mês e meta"></section>
     <section class="mod" id="mPend" aria-label="Minhas pendências"></section>
+  </div>
+
+  <div class="cols cols2">
+    <section class="mod" id="mRec" aria-label="Receita do marketing por canal e ROI"></section>
+    <section class="mod" id="mFunS" aria-label="Funil do site: sessões, orçamentos e pedidos"></section>
   </div>
 
   <section class="agenda">
@@ -144,7 +164,7 @@
 <script src="assets/js/store.js?v=20261202a" charset="utf-8"></script>
 <script src="assets/js/auth.js?v=20261202d" charset="utf-8"></script>
 <script src="assets/js/layout.js?v=20261202f" charset="utf-8"></script>
-<script src="assets/js/resultados.js?v=20261202f" charset="utf-8"></script>
+<script src="assets/js/resultados.js?v=20261202g" charset="utf-8"></script>
 <script src="assets/js/custos.js?v=20261202f" charset="utf-8"></script>
 <script src="assets/js/whats.js?v=20261202f" charset="utf-8"></script>
 <script>
@@ -295,7 +315,7 @@
     const mA=rp&&rp.custo?Object.assign({},mA0,{roas_pago:Object.assign({},mA0.roas_pago,{realizado:Math.round(rp.roas*100)/100})}):mA0;
     const mE={metaVendas:+eL.metaVendas||0,metaPositivacoes:+eL.metaPositivacoes||0};
     let v=0,p=0,ateV=""; Object.entries(D.dias).forEach(([id,x])=>{if((x.data||"").slice(0,7)===mk()){if(id.indexOf("opta-")===0||x.site==="opta")return;v+=+x.vendido||0;p+=+x.positivacoes||0;if(x.vendido!=null&&x.data>ateV)ateV=x.data;}});
-    D.ateVendas=ateV;
+    D.ateVendas=ateV;D.vendasRitmo="";
     const pc=(r,m)=>Central.pct1(m?r/m*100:0);
     const a=$("mMetaE"); a.textContent="";
     const mv=+mE.metaVendas||0, mp=+mE.metaPositivacoes||0;
@@ -306,6 +326,7 @@
     const ref=ateV||(mesAtual?addD(hj,-1):fimMes()), passados=DS.filter(d=>util(d)&&`${mk()}-${pad(d)}`<=ref).length;
     const proj=passados?v/passados*NU:0, esperado=NU?mv*passados/NU:0, abaixo=!!(mv&&mesAtual&&ateV&&passados&&v<esperado);
     const restantes=Math.max(0,NU-passados), porDia=restantes?Math.max(0,mv-v)/restantes:0;
+    if(abaixo)D.vendasRitmo=`${pc(v,mv)}% da meta; o esperado até ${dm(ref)} era ${brl0(esperado)}`;
     const barra=mv?el("div",{class:"meter alvo",title:mesAtual&&passados?`Linha = ritmo esperado até ${dm(ref)}: ${brl(esperado)}`:null},
       el("i",{style:`width:${Math.min(100,v/mv*100)}%;background:var(${abaixo?"--bad":"--ok"})`}),
       mesAtual&&passados?el("span",{class:"mk",style:`left:${Math.min(100,esperado/mv*100)}%`}):null):null;
@@ -325,6 +346,71 @@
       el("div",{class:"rows"},...G.map(g=>{const x=mA[g[0]]||{};return row(g[1],+x.meta?`${pc(+x.realizado||0,+x.meta)}%`:"—");})));
     D.vazio.mMetaA=!def.length;
   }
+  /* Alertas do mês (só no mês atual): verba acima do previsto, saldo da conta de anúncios, aprovações paradas
+     e indicadores abaixo do ritmo. Cada alerta leva para a página onde se resolve. As contas são as mesmas das páginas. */
+  const X={rec:[],rels:[],cus:null,centros:null};
+  function renderAlertas(){const box=$("alertas");if(!box)return;box.textContent="";const hj=iso(new Date());
+    if(mk()!==hj.slice(0,7)){box.hidden=true;return;}
+    const A=[],add=(nivel,txt,href)=>A.push(el("a",{class:nivel,href},txt)),Mn=D.mensais,ini=`${mk()}-01`,fim=fimMes(),pr=v=>Math.round(v)+"%";
+    // 1) tráfego pago: investido no Meta Ads acima da verba prevista nas campanhas do mês (a conta do cartão Tráfego pago)
+    const C=D.camps.filter(c=>!c.inicio||!c.fim?true:(c.inicio<=fim&&c.fim>=ini)),vp=C.reduce((s,c)=>s+(+c.verba||0),0);
+    const MA=Mn["metaads-"+mk()],inv=MA?+(MA.totais||{}).gasto||0:C.reduce((s,c)=>s+(+c.verbaInvestida||0),0);
+    if(vp&&inv>vp)add("bad",`Tráfego pago: ${brl0(inv)} investidos, ${pr(inv/vp*100)} da verba prevista (${brl0(vp)})`,"trafego.html");
+    // 2) custos do setor: centro de custo com aprovado acima do previsto no mês (administradores; a conta de Metas › Custos)
+    if(X.cus){const pj=(Mn["custos-"+mk()]||{}).projetado||{},real={};
+      X.cus.filter(i=>i.status==="aprovado"&&(i.data||"").slice(0,7)===mk()).forEach(i=>{real[i.centro]=(real[i.centro]||0)+(+i.valor||0);});
+      const E=Object.keys(pj).filter(k=>+pj[k]>0&&real[k]>+pj[k]).map(k=>({k,p:real[k]/+pj[k]*100})).sort((a,b)=>b.p-a.p);
+      if(E.length)add("bad",`Custos: ${E.length===1?"1 centro de custo acima":E.length+" centros de custo acima"} do previsto (${Custos.centroNome(E[0].k,X.centros)} em ${pr(E[0].p)})`,"metas.html?aba=custos");}
+    // 3) saldo da conta de anúncios Lopes = recargas registradas − investido (a conta de Tráfego pago › Contas de anúncio)
+    const R=X.rec.filter(r=>r.empresa==="lopes").reduce((s,r)=>s+(+r.valor||0),0);
+    if(R){const S=R-X.rels.filter(r=>r.empresa==="lopes").reduce((s,r)=>s+(+r.gasto||0),0);
+      const dd=MA&&MA.ate&&MA.ate.slice(0,7)===mk()?+MA.ate.slice(8,10):0,porDia=dd?(+(MA.totais||{}).gasto||0)/dd:0,cobre=porDia?S/porDia:null;
+      if(S<0)add("bad",`Conta de anúncios Lopes com saldo negativo (${brl0(S)}): registre a recarga`,"trafego.html#contasPanel");
+      else if(cobre!=null&&cobre<7)add("warn",`Saldo da conta de anúncios Lopes: ${brl0(S)}, dá para ${cobre<1?"menos de 1 dia":Central.pl(Math.floor(cobre),"dia","dias")} no ritmo do mês`,"trafego.html#contasPanel");}
+    // 4) aprovações esperando há 3 dias ou mais (administradores; a lista do sininho)
+    if(PEND&&PEND.pronto){const velho=x=>x.em&&(Date.now()-new Date(String(x.em).length<=10?x.em+"T12:00:00":x.em))/864e5>=3;
+      const V=PEND.aprov.filter(x=>x.tipo==="pendente"&&velho(x));
+      if(V.length)add("warn",`${V.length===1?"1 aprovação esperando":V.length+" aprovações esperando"} há 3 dias ou mais (${brl0(V.reduce((s,x)=>s+(+x.valor||0),0))})`,"aprovacoes.html");}
+    // 5) abaixo do ritmo: vendas (a conta do cartão de vendas) e metas de alcance (realizado < 90% do proporcional aos dias)
+    if(D.vendasRitmo)add("warn",`Vendas abaixo do ritmo: ${D.vendasRitmo}`,"metas.html?aba=ecom");
+    const al=Mn["alcance-"+mk()]||{},nd=new Date(Y,M+1,0).getDate();
+    [["ig_lopes","Alcance do Meta Lopes"],["in_lopes","Impressões do LinkedIn Lopes"]].forEach(([k,n])=>{const x=al[k]||{},meta=+x.meta;if(!meta)return;
+      const sp=(al.serie||[]).filter(p=>p&&p[k]!=null&&(p.ate||"").slice(0,7)===mk()).pop(),ate=sp?sp.ate:(x.auto&&x.auto.ate)||"";
+      if(ate.slice(0,7)!==mk())return;const d=+ate.slice(8,10),r=+x.realizado||0;
+      if(r<meta*d/nd*0.9)add("warn",`${n} abaixo do ritmo: ${pr(r/meta*100)} da meta com ${pr(d/nd*100)} do mês`,"metas.html?aba=alc");});
+    if(A.length)box.append(el("span",null,"Atenção:"),...A);box.hidden=!A.length;}
+  /* Receita do marketing por canal (mês × mês anterior) e ROI. Fontes: vendas do site lançadas em Metas,
+     compras de clientes reativados pelo WhatsApp (planilha de disparos), receita do e-mail lançada em Metas (ROAS E-mail)
+     e conversões do Meta Ads + Google Ads (a mesma conta do ROAS Pago). Investimento = custos aprovados do mês (Metas › Custos). */
+  const vendasSite=(k,ateDia)=>{let v=0;Object.entries(D.dias).forEach(([id,x])=>{const d=x.data||"";if(d.slice(0,7)!==k||id.indexOf("opta-")===0||x.site==="opta")return;if(ateDia&&+d.slice(8,10)>ateDia)return;v+=+x.vendido||0;});return v;};
+  const varTag=(a,b)=>{if(!(b>0)||a==null)return el("span",{class:"dl",title:"Sem número do mês anterior para comparar"},"n/a");
+    const d=(a-b)/b*100;return el("span",{class:"dl"+(Math.abs(d)<0.5?"":d>0?" up":" dn"),title:"Comparado com o mês anterior"},`${d>0?"+":""}${Math.round(d)}%`);};
+  function canais(k,ateDia){const Mn=D.mensais,W=Mn["whats-"+k],dis=W&&window.Whats?Whats.cruzar(W):null,rp=Central.roasPago(Mn,k),em=((Mn["alcance-"+k]||{}).roas_email)||{};
+    return {site:vendasSite(k,ateDia),wa:dis?Whats.resumoDisparos(dis).valor:null,email:em.receita!=null?+em.receita:null,pago:rp?rp.receita:null};}
+  function renderReceita(){const m=$("mRec");m.textContent="";
+    const hj=iso(new Date()),atual=mk()===hj.slice(0,7),ateDia=atual&&D.ateVendas?+D.ateVendas.slice(8,10):0;
+    const A=canais(mk(),0),P=canais(mkAnt(),ateDia),Pe=ateDia?{...canais(mkAnt(),0),site:P.site}:canais(mkAnt(),0);
+    const tot=["site","wa","email","pago"].reduce((s,k)=>s+(+A[k]||0),0);
+    const inv=X.cus?X.cus.filter(i=>i.status==="aprovado"&&(i.data||"").slice(0,7)===mk()).reduce((s,i)=>s+(+i.valor||0),0):null;
+    const L=[["site","Site Lopes (vendas lançadas)","var(--accent)"],["wa","WhatsApp · clientes reativados","var(--ok)"],["email","E-mail (receita lançada em Metas)","var(--info)"],["pago","Mídia paga (conversões Meta + Google)","var(--warn)"]];
+    m.append(head("Receita do marketing por canal","metas.html",perMes(atual?D.ateVendas:null)),
+      el("div",{class:"kpi"},el("b",{title:"ROI = receita dos canais ÷ custos aprovados do mês"},inv>0&&tot?`${Central.pct1(tot/inv)}x`:"—"),
+        el("span",null,inv>0?`ROI do marketing · ${brl0(tot)} de receita ÷ ${brl0(inv)} investidos (custos aprovados)`:`ROI do marketing · ${brl0(tot)} de receita; ainda sem custos aprovados no mês`)),
+      meter(L.map(([k,,c])=>[+A[k]||0,c])),
+      el("div",{class:"rows"},...L.map(([k,n,c])=>row(n,A[k]==null?el("span",{class:"hint"},"sem dados"):el("span",null,brl0(A[k]),varTag(A[k],Pe[k])),c))),
+      el("p",{class:"foot"},`Variação contra o mês anterior${ateDia?` (no site, os mesmos dias: até ${pad(ateDia)})`:""}. O WhatsApp conta compras em até 30 dias depois da mensagem; um mesmo pedido pode aparecer em mais de um canal.`));}
+  function renderFunilSite(){const m=$("mFunS");m.textContent="";
+    const C=D.mensais["clarity-"+mk()],S=C&&C.atual?+C.atual.sessoes||0:null,W=D.mensais["whats-"+mk()],F=W&&W.vendas&&window.Whats?Whats.resumoFunil(W.vendas):null;
+    D.vazio.mFunS=S==null&&!F;
+    const tx=(a,b)=>a!=null&&b>0?`${Central.pct1(a/b*100)}%`:"—";
+    m.append(head("Funil do site","whatsapp.html?mes="+mk()+"#funil",C&&C.atual&&C.atual.fim?`Mês · até ${dm(C.atual.fim)}`:perMes()),
+      el("div",{class:"fun"},
+        tile(S!=null?curto(S):"—","sessões no site",C&&C.atual?"Microsoft Clarity":"Clarity sem dados"),
+        el("span",{class:"fa",title:"Clientes que orçaram ÷ sessões"},tx(F&&F.clientes,S)),
+        tile(F?num(F.clientes):"—","clientes orçaram",F?brl0(F.orcado):"planilha não enviada"),
+        el("span",{class:"fa",title:"Clientes que fecharam pedido ÷ clientes que orçaram"},tx(F&&F.fecharam,F&&F.clientes)),
+        tile(F?num(F.fecharam):"—","fecharam pedido",F?brl0(F.fechado):null)),
+      el("p",{class:"foot"},"Sessões contam visitas; orçamentos e pedidos contam clientes (planilha de conversão por canal, que pode cobrir outro período). O pedido pode fechar no site, no Callcenter ou com o representante."));}
   /* Minhas pendências: a mesma lista do sininho (notificacoes.js), então os números batem com ele e com a Agenda */
   let PEND=null;
   document.addEventListener("notificacoes:lista",e=>{PEND=e.detail;renderPend();});
@@ -343,6 +429,7 @@
     const L=venc.concat(hojeL).slice(0,4);
     if(L.length)m.append(el("div",{class:"pd-l"},...L.map(x=>el("a",{href:x.href,class:x.data<h?"":"hj"},el("span",null,x.titulo),el("small",null,x.data<h?x.sub.split(" · ").pop():"hoje")))));
     else m.append(el("p",{class:"pd-ok"},"Nada atrasado nem vencendo hoje."));
+    renderAlertas();
     if(adm&&PEND.equipe.length)m.append(el("p",{class:"foot"},el("a",{href:"tarefas.html?f=atrasadas",style:"color:var(--bad);font-weight:700"},`${PEND.equipe.length} atrasada${PEND.equipe.length===1?"":"s"} com a equipe ›`)));
   }
   /* Selo "dados até": até quando vai cada fonte. Com o mês atual aberto, a fonte fica em vermelho se não trouxe
@@ -355,7 +442,7 @@
       return el("span",{class:atr?"atr":"",title:atr?`Esperado: dados até ${dm(lim)}. Confira a rotina dessa fonte.`:null},`${n} `,el("b",null,dm(d)),atr?" ⚠ atrasado":"");}));}
   /* cartões sem dados no mês viram uma faixa de 1 linha no fim, com link para onde se envia o dado */
   function renderVazios(){const Z=[["mMetaA","Metas de redes e ROAS","sem metas definidas","metas.html"],["mResR","Desempenho das redes","aguardando o mLabs","redes.html"],
-      ["mResE","Resultados dos e-mails","aguardando dados do RD","emails.html"],["mWa","WhatsApp · disparos","planilha não enviada",`whatsapp.html?mes=${mk()}`],["mFun","Jornada do site","planilha não enviada",`whatsapp.html?mes=${mk()}#funil`]];
+      ["mResE","Resultados dos e-mails","aguardando dados do RD","emails.html"],["mWa","WhatsApp · disparos","planilha não enviada",`whatsapp.html?mes=${mk()}`],["mFun","Jornada do site","planilha não enviada",`whatsapp.html?mes=${mk()}#funil`],["mFunS","Funil do site","sem Clarity e sem planilha",`whatsapp.html?mes=${mk()}#funil`]];
     const box=$("vazios");box.textContent="";let k=0;
     Z.forEach(([id,n,why,href])=>{const vz=!!D.vazio[id];$(id).hidden=vz;if(vz){k++;box.append(el("a",{href},n+" ",el("small",null,"· "+why)));}});
     if(k)box.prepend(el("span",null,"Ainda sem dados neste mês:"));box.hidden=!k;}
@@ -380,7 +467,7 @@
     const vz="Envie as planilhas em Ver detalhes.";
     const a=$("mWa");a.textContent="";a.append(...Whats.cardDisparos(W,{link:`whatsapp.html?mes=${mk()}`,lab:"Ver detalhes ›",per,vazio:vz&&"A planilha de disparos deste mês ainda não foi enviada. "+vz}));
     const b=$("mFun");b.textContent="";b.append(...Whats.cardFunil(W,{link:`whatsapp.html?mes=${mk()}#funil`,lab:"Ver detalhes ›",per,vazio:vz&&"A planilha de vendas por canal deste mês ainda não foi enviada. "+vz}));}
-  function render(){$("mTitle").textContent=`${MESES[M]} ${Y}`;D.vazio={};renderEmail();renderTraf();renderRedes();renderWhats();renderMetas();renderRes();renderAgenda();renderSelo();renderVazios();renderPend();}
+  function render(){$("mTitle").textContent=`${MESES[M]} ${Y}`;D.vazio={};renderEmail();renderTraf();renderRedes();renderWhats();renderMetas();renderReceita();renderFunilSite();renderRes();renderAgenda();renderSelo();renderVazios();renderPend();renderAlertas();}
   $("prevM").onclick=()=>{rdEdit=false;M--;if(M<0){M=11;Y--;}render();};
   $("nextM").onclick=()=>{rdEdit=false;M++;if(M>11){M=0;Y++;}render();};
   Central.boot("painel",user=>{
@@ -389,6 +476,10 @@
     sub("emails","emails"); sub("trafego_campanhas","camps"); sub("posts","posts");
     const subMap=(name,key)=>Store.collection(name).onSnapshot(sn=>{D[key]={};sn.docs.forEach(d=>D[key][d.id]=d.data());render();});
     subMap("metas_ecommerce","dias"); subMap("metas_mensais","mensais"); render();
+    // para os alertas e o ROI: saldo da conta de anúncios e custos do setor
+    Store.collection("trafego_recargas").onSnapshot(sn=>{X.rec=sn.docs.map(d=>d.data());renderAlertas();},()=>{});
+    Store.collection("trafego_relatorios").onSnapshot(sn=>{X.rels=sn.docs.map(d=>d.data());renderAlertas();},()=>{});
+    if(window.Custos)Custos.watch(s=>{X.cus=s.itens;X.centros=s.centros;renderReceita();renderAlertas();});
     // "Minhas pendências" chega pelo sininho; se ele já carregou antes desta página montar, pega a lista atual
     const pe=window.Notificacoes&&Notificacoes.atual&&Notificacoes.atual();if(pe){PEND=pe;renderPend();}
   });
