@@ -131,6 +131,10 @@ details.nota p{font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.45
 .cn{display:inline-flex;align-items:center;font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c);white-space:nowrap}
 .cn-ar{color:var(--muted);margin:0 3px;font-weight:700}
 .wa-tb tr.sub td{background:var(--bg);font-weight:800}
+.wa-notas{border-top:1px solid var(--line);padding:16px 2px 0;margin-top:6px;color:var(--muted);font-size:12px;line-height:1.5}
+.wa-notas h3{font-size:12px;font-family:var(--mono);letter-spacing:.07em;text-transform:uppercase;margin:0 0 8px;color:var(--muted)}
+.nt-c{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:6px 28px}
+.nt-c b{color:var(--fg);font-size:12.5px}.nt-c ul{margin:4px 0 0;padding-left:16px}.nt-c li{margin:2px 0}
 .nbox{background:var(--bg);border-left:3px solid var(--line);border-radius:8px;padding:10px 12px;font-size:12.5px;line-height:1.45;color:var(--muted)}
 .nbox b{color:var(--fg)}.nbox.ok{border-left-color:var(--ok)}.nbox.warn{border-left-color:var(--warn)}
 .wa-tb tr.dir td{color:var(--muted)}.wa-tb tr.dir td.n{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--muted) 60%,transparent)}
@@ -171,9 +175,10 @@ details.nota p{font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.45
     <div class="wa-col c-jo" aria-label="Jornada do site">
       <section class="mod" id="mFun" aria-label="Jornada do site: orçamentos iniciados no site"></section>
       <section class="mod" id="mRes" aria-label="Conversão por canal: origem e destino" hidden></section>
-      <section class="mod" id="funil" aria-label="Jornada por canal: para onde foram os orçamentos"></section>
+      <section class="mod" id="funil" aria-label="Orçamentos em aberto"></section>
     </div>
   </div>
+  <section class="wa-notas" id="mNotas" aria-label="Notas e metodologia" hidden></section>
   <footer class="wa-env" id="mEnv" aria-label="Últimos envios de planilhas" hidden></footer>
 </div>
 
@@ -252,11 +257,8 @@ details.nota p{font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.45
         el("tbody",null,...dis.camps.map(c=>el("tr",null,el("td",null,el("span",{class:"nm cp-nm",title:c.t},c.t),
             el("small",null,(c.ini===c.fim?dm(c.ini):`${dm(c.ini)} a ${dm(c.fim)}`)+" "),c.fim>=lim?el("span",{class:"st ok"},"ativa"):null),
           el("td",{class:"n"},num(c.msgs)),
-          el("td",{class:"n"},num(c.resp),el("small",{style:"display:block"},c.msgs?pp(c.resp/c.msgs):"—")),el("td",{class:"n"},num(c.orc)),el("td",{class:"n"},num(c.compr)),el("td",{class:"n"},rs(c.valor)))))))),
-      nota("Notas de conferência e metodologia",[
-        `Os disparos vão só para clientes inativos há mais de 90 dias. Reativado = comprou em até 30 dias depois da mensagem. ${num(g.comp-R.respComp)} dos ${num(g.comp)} reativados não responderam: leram e compraram pelo canal de costume.`,
-        "Campanha ativa = teve disparo nos últimos 7 dias do relatório. Quem recebeu as duas campanhas aparece nas duas linhas da tabela."+(dis.semCad?` ${num(dis.semCad)} mensagens foram para números sem cadastro de cliente.`:""),
-        Whats.notaCruz(dis),"As compras contam até 30 dias depois da mensagem: envie a planilha de novo para atualizar."]));}
+          el("td",{class:"n"},num(c.resp),el("small",{style:"display:block"},c.msgs?pp(c.resp/c.msgs):"—")),el("td",{class:"n"},num(c.orc)),el("td",{class:"n"},num(c.compr)),el("td",{class:"n"},rs(c.valor)))))))));}
+
 
   /* DIREITA · Jornada do site: só o que começou no site entra na soma; o direto no Callcenter/FV fica à parte */
   function renderJornada(W){const m=$("mFun");m.textContent="";const ven=W&&W.vendas;
@@ -275,35 +277,23 @@ details.nota p{font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.45
         ctile("var(--ok)",num(F.fecharam),"fecharam",`${pct(F.fecharam,F.clientes)} dos clientes`),
         ctile("var(--bad)",num(F.nada),"não fecharam",Whats.brlC(F.valorNada)+" em aberto"),
         ctile("var(--info)",num(F.migraram),"saíram do site","fecharam no Callcenter ou FV"),
-        ctile("var(--muted)",num(F.multi),"2+ canais","fecharam em mais de um"))),
-      el("div",{class:"fora"},el("div",{class:"blk-h"},el("span",null,"Fora da jornada · não começou no site"),el("small",null,"não entra na soma")),
-        r3("Pedido direto no Callcenter",brl(fo.cc),F.semSep?"":Central.pl(fo.cliCC,"cliente","clientes")),
-        r3("Pedido direto na Força de vendas",brl(fo.fv),F.semSep?"":Central.pl(fo.cliFV,"cliente","clientes")),
-        fo.abCC+fo.abFV>0?r3("Orçamento aberto direto no Callcenter / FV",brl(fo.abCC+fo.abFV),Central.pl(fo.cliAb,"cliente","clientes")):null));
-    m.append(el("div",{class:"ft"},
-      nota("Metodologia",[
-        "Jornada do site = tudo o que começou no site: pedido fechado no próprio site, orçamento do site enviado ao Callcenter ou à Força de vendas e fechado lá, e orçamento ainda em aberto no site. É a soma de cima.",
-        "Pedidos e orçamentos feitos direto no Callcenter ou na Força de vendas (sem passar pelo site) aparecem em \"Fora da jornada\" só como informação.",
-        `Clientes: ${num(F.fecharam)} fecharam + ${num(F.nada)} não fecharam = ${num(F.clientes)}. Saíram do site = fecharam só no Callcenter ou na Força de vendas. Opta fora. O relatório não traz datas nem o número do orçamento.`])));}
+        ctile("var(--muted)",num(F.multi),"2+ canais","fecharam em mais de um"))));}
 
-  // conversão por canal (resumido × detalhado): caminhos que começaram no site em amarelo, diretos riscados
-  function renderRes(W){const m=$("mRes");m.textContent="";const X=Whats.contraprova(W), f=W&&W.vendas&&W.vendas.fluxo;m.hidden=!X&&!f;if(m.hidden)return;
-    const v=rs, sm=(L,k)=>L.some(x=>x[k]==null)?null:Math.round(L.reduce((s,x)=>s+x[k],0)*100)/100;
-    m.append(el("header",null,el("div",{class:"ttl"},el("h2",null,"Conversão por canal"),el("span",{class:"per"},"origem → destino")),
-      null));
-    const L=X?X.L.filter(x=>x.v>0||x.q>0||(x.det||0)>0):Object.keys(f.todos).map(k=>{const p=k.split(" -> ");return {o:p[0],d:p[1],q:null,v:null,det:f.todos[k],lopes:f.lopes[k],dif:null};});
-    const J=L.filter(x=>x.o==="B2B"), D=L.filter(x=>x.o!=="B2B");
-    const ln=(x,cls)=>el("tr",{class:cls},el("td",null,cam(x.o,x.d)),X?el("td",{class:"n"},num(x.q)):null,el("td",{class:"n",title:"Detalhado: R$ "+v(x.det)},X?v(x.v):v(x.det)),el("td",{class:"n"},v(x.lopes)));
-    const tl=(l,A,cls)=>{const q=sm(A,"q"),vv=sm(A,"v"),det=sm(A,"det"),lo=sm(A,"lopes");
-      return el("tr",{class:cls},el("td",null,l),X?el("td",{class:"n"},num(q)):null,el("td",{class:"n",title:"Detalhado: R$ "+v(det)},X?v(vv):v(det)),el("td",{class:"n"},v(lo)));};
-    m.append(el("div",{class:"wa-scroll",style:"max-height:none"},el("table",{class:"wa-tb"},
-        el("thead",null,el("tr",null,th("Caminho"),X?th("Pedidos","n"):null,th(X?"Valor (R$)":"Detalhado (R$)","n"),th("Só Lopes (R$)","n"))),
-        el("tbody",null,...J.map(x=>ln(x,"")),tl("Jornada do site",J,"sub"),...D.map(x=>ln(x,"dir")),tl("Total geral",L,"tot")))),
-      conf(X,W),
-      nota("Como ler esta tabela",[
-        "As três primeiras linhas começaram no site e formam a jornada. Riscado = pedido direto no Callcenter ou na Força de vendas: aparece para conferência, mas não entra na soma da jornada.",
-        X?"O resumido conta pedidos e valor por caminho; o detalhado traz os mesmos valores por cliente. Somando, os dois precisam bater. Os dois incluem a Opta; a coluna \"Só Lopes\" é a que vale nos cartões.":null,
-        ]));}
+
+  // conversão por canal: um painel só (caminho, clientes que fecharam, fechado, em aberto, total). Diretos riscados, fora da soma.
+  function renderRes(W){const m=$("mRes");m.textContent="";const ven=W&&W.vendas;m.hidden=!ven;if(!ven)return;
+    const F=Whats.resumoFunil(ven,W.disparos), fo=F.fora, X=Whats.contraprova(W), C=ven.cli;
+    const ln=(o,d,cli,fe,ab,cls)=>el("tr",cls?{class:cls}:null,el("td",null,cam(o,d)),el("td",{class:"n"},cli==null?"—":num(cli)),el("td",{class:"n"},rs(fe)),el("td",{class:"n"},ab?rs(ab):"—"),el("td",{class:"n"},rs(fe+ab)));
+    const tl=(l,cli,fe,ab,cls)=>el("tr",{class:cls},el("td",null,l),el("td",{class:"n"},num(cli)),el("td",{class:"n"},rs(fe)),el("td",{class:"n"},rs(ab)),el("td",{class:"n"},rs(fe+ab)));
+    const cliTot=C.filter(r=>r[6]+r[7]+r[8]>0).length;
+    m.append(el("header",null,el("div",{class:"ttl"},el("h2",null,"Conversão por canal"),el("span",{class:"per"},ven.periodo?Whats.perTx(ven.periodo):"origem → destino"))),
+      el("div",{class:"wa-scroll",style:"max-height:none"},el("table",{class:"wa-tb"},
+        el("thead",null,el("tr",null,th("Caminho"),th("Clientes que fecharam","n"),th("Fechado (R$)","n"),th("Em aberto (R$)","n"),th("Total (R$)","n"))),
+        el("tbody",null,ln("B2B","B2B",F.cliFe.site,F.fe.site,F.ab.site),ln("B2B","CALLCENTER",F.cliFe.cc,F.fe.cc,0),ln("B2B","FORCA_VENDAS",F.cliFe.fv,F.fe.fv,F.ab.fv),
+          tl("Jornada do site",F.fecharam,F.fechado,F.aberto,"sub"),
+          ln("CALLCENTER","CALLCENTER",F.semSep?null:fo.cliCC,fo.cc,fo.abCC,"dir"),ln("FORCA_VENDAS","FORCA_VENDAS",F.semSep?null:fo.cliFV,fo.fv,fo.abFV,"dir"),
+          tl("Total geral",cliTot,F.fechado+fo.cc+fo.fv,F.aberto+fo.abCC+fo.abFV,"tot")))),
+      conf(X,W));}
 
   // nota única da contraprova (resumido × detalhado): onde está a diferença, se houver
   function conf(X,W){if(!X)return el("div",{class:"nbox"},"Envie também o relatório resumido para conferir os valores (contraprova).");
@@ -316,36 +306,20 @@ details.nota p{font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.45
       (X.semCol.length?`${dif.length?"; ":""}${X.semCol.map(x=>`${nCan(x.o)} → ${nCan(x.d)} não tem coluna no detalhado`).join("; ")}`:"")+
       `. ${dif.length&&X.L.length>dif.length?"Os demais caminhos conferem. ":""}${Math.abs(X.tot.dif||0)<X.tot.v*0.001?"A diferença é pequena e não muda a análise. ":""}Os cartões usam o detalhado.`+per);}
 
-  // jornada por canal: para onde foram os orçamentos do site + lista dos que seguem em aberto
+  // orçamentos em aberto: os 10 maiores (no site = jornada; direto no Callcenter/FV = fora da jornada). A lista completa vai no Excel.
   function renderFunil(W){const m=$("funil");m.textContent="";const ven=W&&W.vendas, dis=W&&W.disparos;m.hidden=!ven;if(!ven)return;
-    const F=Whats.resumoFunil(ven,dis), C=ven.cli, wa=new Set(dis?dis.cli.map(r=>r[0]):[]), X=Whats.contraprova(W);
-    const ped=k=>{const x=X&&X.L.find(y=>y.o+" -> "+y.d===k);return x?x.q:null;}, pq=(k,c)=>{const p=ped(k);return p==null?num(c):`${num(p)} / ${num(c)}`;};
-    const ln=(o,d,k,cf,vf,ca,va)=>el("tr",null,el("td",null,cam(o,d)),el("td",{class:"n"},pq(k,cf)),el("td",{class:"n"},rs(vf)),el("td",{class:"n"},ca?num(ca):"—"),el("td",{class:"n"},va?rs(va):"—"),el("td",{class:"n"},rs(vf+va)));
-    const pT=X?["B2B -> B2B","B2B -> CALLCENTER","B2B -> FORCA_VENDAS"].map(ped):[];
-    m.append(el("header",null,el("div",{class:"ttl"},el("h2",null,"Jornada por canal"),el("span",{class:"per"},ven.periodo?Whats.perTx(ven.periodo):"período não informado"))),
-      el("div",{class:"wa-scroll",style:"max-height:none"},el("table",{class:"wa-tb"},
-        el("thead",null,el("tr",{class:"grp"},th(""),th("Fecharam",null,{colspan:"2"}),th("Em aberto",null,{colspan:"2"}),th("")),
-          el("tr",null,th("Caminho"),th(X?"Ped. / cli.":"Clientes","n"),th("R$","n"),th("Clientes","n"),th("R$","n"),th("Total (R$)","n"))),
-        el("tbody",null,ln("B2B","B2B","B2B -> B2B",F.cliFe.site,F.fe.site,F.cliAb.site,F.ab.site),ln("B2B","CALLCENTER","B2B -> CALLCENTER",F.cliFe.cc,F.fe.cc,0,0),
-          ln("B2B","FORCA_VENDAS","B2B -> FORCA_VENDAS",F.cliFe.fv,F.fe.fv,F.cliAb.fv,F.ab.fv),
-          el("tr",{class:"tot"},el("td",{title:"Cada cliente conta uma vez"},"Total"),el("td",{class:"n"},X&&pT.every(p=>p!=null)?`${num(pT.reduce((s,p)=>s+p,0))} / ${num(F.fecharam)}`:num(F.fecharam)),el("td",{class:"n"},rs(F.fechado)),
-            el("td",{class:"n"},num(F.abertos)),el("td",{class:"n"},rs(F.aberto)),el("td",{class:"n"},rs(F.orcado)))))),
-      nota("Notas da jornada",[
-        `Os valores somam: ${brl(F.fechado)} fechado + ${brl(F.aberto)} em aberto = ${brl(F.orcado)} orçado no site. Os clientes por caminho passam do total porque ${num(F.multi)} clientes fecharam em mais de um canal, e alguns têm uma parte fechada e outra em aberto.`,
-        "O cliente monta o orçamento no site e pode fechar ali mesmo ou enviar ao Callcenter ou à Força de vendas para fechar lá. O relatório não traz datas nem o número do orçamento, então não dá para ver cada pedido.",
-        F.semSep?"Este mês foi enviado antes da separação por origem: a contagem de clientes do Callcenter e da Força de vendas ainda inclui pedidos diretos. Envie o detalhado de novo.":null]));
-    // orçamentos em aberto: no site (jornada) ou direto no Callcenter/FV (fora da jornada)
-    const OP=[["site","No site (jornada)"],["cc","Direto no Callcenter"],["fv","Direto na Força de vendas"]];
+    const C=ven.cli, wa=new Set(dis?dis.cli.map(r=>r[0]):[]);
+    const OP=[["site","No site"],["cc","Direto no Callcenter"],["fv","Direto na FV"]];
     const abK={site:r=>Whats.jor(r).ab,cc:r=>r[4],fv:r=>Whats.jor(r).abFVd}, sel=WA.canal==="todos"?["site","cc","fv"]:[WA.canal];
     const ab=r=>sel.reduce((s,k)=>s+abK[k](r),0), feT=r=>r[6]+r[7]+r[8];
-    const top=C.filter(r=>ab(r)>0.004).sort((a,b)=>ab(b)-ab(a)), cn=OP.find(c=>c[0]===WA.canal);
-    m.append(blk(`Orçamentos em aberto${cn?" · "+cn[1]:""}`,`${num(top.length)} clientes · ${brl(top.reduce((s,r)=>s+ab(r),0))}`,
+    const top=C.filter(r=>ab(r)>0.004).sort((a,b)=>ab(b)-ab(a));
+    m.append(el("header",null,el("div",{class:"ttl"},el("h2",null,"Orçamentos em aberto"),el("span",{class:"per"},"os 10 maiores")),
+        el("span",{class:"st"},`${num(top.length)} clientes · ${Whats.brlC(top.reduce((s,r)=>s+ab(r),0))}`)),
       el("div",{class:"chips"},...[["todos","Todos"]].concat(OP).map(([k,l])=>el("button",{type:"button",class:"chip","aria-pressed":String(WA.canal===k),onclick:()=>{WA.canal=k;renderFunil(W);}},l))),
-      el("div",{class:"wa-scroll",style:"max-height:360px"},el("table",{class:"wa-tb"},el("thead",null,el("tr",null,th("Cliente"),th("Em aberto","n"),th("Já fechou","n"))),
-        el("tbody",null,...top.slice(0,100).map(r=>el("tr",null,el("td",null,el("span",{class:"nm",title:r[1]},r[1]),el("small",null,r[0]+(r[2]?" · "+r[2]:"")),wa.has(r[0])?el("span",{class:"tag wa",style:"margin-left:6px"},"WhatsApp"):null),
-          el("td",{class:"n"},brl(ab(r))),el("td",{class:"n"},feT(r)?brl(feT(r)):"—")))))),
-      el("div",{class:"wa-acts"},el("button",{type:"button",class:"btn-s",onclick:()=>baixarCSV(`orcamentos-abertos-${mk()}.csv`,[["codigo","cliente","representante","aberto no site","aberto direto callcenter","aberto direto forca vendas","fechado site","fechado callcenter (total)","fechado forca vendas (total)","recebeu whatsapp"]].concat(top.map(r=>{const j=Whats.jor(r);return r.slice(0,3).concat([j.ab,r[4],j.abFVd,r[6],r[7],r[8]].map(dec),wa.has(r[0])?"sim":"não");})))},"Baixar lista (Excel)"),
-        el("span",{class:"foot"},`${top.length>100?"Mostrando os 100 maiores; a lista completa vai no Excel. ":""}${ven.fora?num(ven.fora)+" clientes da Opta fora":""}${ven.repetidos?" · "+num(ven.repetidos)+" repetidos em duas carteiras contados uma vez":""}`))));}
+      el("div",{class:"wa-scroll",style:"max-height:none"},el("table",{class:"wa-tb"},el("thead",null,el("tr",null,th("Cliente"),th("Em aberto (R$)","n"),th("Já fechou (R$)","n"))),
+        el("tbody",null,...top.slice(0,10).map(r=>el("tr",null,el("td",null,el("span",{class:"nm",title:r[1]},r[1]),el("small",null,r[0]+(r[2]?" · "+r[2]:"")),wa.has(r[0])?el("span",{class:"tag wa",style:"margin-left:6px"},"WhatsApp"):null),
+          el("td",{class:"n"},rs(ab(r))),el("td",{class:"n"},feT(r)?rs(feT(r)):"—")))))),
+      el("div",{class:"wa-acts"},el("button",{type:"button",class:"btn-s",onclick:()=>baixarCSV(`orcamentos-abertos-${mk()}.csv`,[["codigo","cliente","representante","aberto no site","aberto direto callcenter","aberto direto forca vendas","fechado site","fechado callcenter (total)","fechado forca vendas (total)","recebeu whatsapp"]].concat(top.map(r=>{const j=Whats.jor(r);return r.slice(0,3).concat([j.ab,r[4],j.abFVd,r[6],r[7],r[8]].map(dec),wa.has(r[0])?"sim":"não");})))},`Baixar os ${num(top.length)} (Excel)`)));}
 
   // rodapé: só os dois últimos envios de planilha (quem, quando, quantos relatórios)
   function renderEnv(W){const m=$("mEnv");m.textContent="";const E=((W&&W.envios)||[]).slice(-2).reverse();m.hidden=!W;if(!W)return;
@@ -355,45 +329,55 @@ details.nota p{font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.45
       el("div",null,el("b",null,nome)," · ",dh(em),n?` · ${n} ${n===1?"relatório":"relatórios"}`:""));
     m.append(el("span",null,"Últimos envios"),...(E.length?E.map(e=>item(e.nome||quem(e.por),e.em,(e.tipos||[]).length||(e.arq||[]).length,(e.arq||[]).join(" · ")))
       :[item(quem(W.atualizadoPor),W.atualizadoEm,0,"")]));}
+  // validação: resumo por caminho + lista recolhida (só clientes que estão nas duas planilhas)
   function renderVal(W){const m=$("mVal");m.textContent="";const X=Whats.validacao(W);m.hidden=!X;if(!X)return;
-    const th=(t,c)=>el("th",c?{class:c}:null,t), can=v=>CAN.map((c,i)=>v[6+i]>0?`${c[1]} ${brl(v[6+i])}`:null).filter(Boolean).join(" · ")||"nenhum pedido";
-    m.append(head("Validação dos disparos · clientes nas duas planilhas",null,`${num(X.completo)} de ${num(X.total)} com caminho completo`),
-      el("p",{class:"foot"},"Os disparos vão só para clientes inativos há mais de 90 dias, e o relatório de disparos só conta carrinho, orçamento e compra depois do envio. A jornada do site inclui todos os clientes que passaram pelo site. Por isso a validação vale só para quem está nas duas planilhas."),
-      el("details",{class:"nota"},el("summary",null,`Ver os ${num(X.total)} clientes`),el("div",{class:"wa-scroll",style:"max-height:520px;margin-top:8px"},el("table",{class:"wa-tb"},el("thead",null,el("tr",null,th("Cliente"),th("Mensagem"),th("Depois da mensagem"),th("No relatório do site"),th("Resultado"))),
-        el("tbody",null,...X.L.map(x=>{const r=x.r,v=x.v;return el("tr",null,
-          el("td",null,el("span",{class:"nm",title:r[1]},r[1]),el("small",null,r[0])),
-          el("td",null,el("small",null,`${dm(r[3])}${r[4]?" · respondeu":" · não respondeu"}`)),
-          el("td",null,el("small",null,[(r[9]==="orc"?r[5].replace(/orçamento$/,"orçamento no site (relatório de vendas)"):r[5])||"—",r[7]>0?`comprou ${brl(r[7])} (${r[6].split(", ").map(nCan).join(", ")})${r[8]==="vendas"?" pelo relatório de vendas":""}`:null].filter(Boolean).join(" · "))),
-          el("td",null,el("small",null,`orçou ${brl(v[3]+v[4]+v[5]+v[6]+v[7]+v[8])} · fechou: ${can(v)}`)),
-          el("td",null,el("span",{class:"tag "+x.st[2]},x.st[1])));}))))),
-      el("p",{class:"foot"},Whats.notaCruz(Whats.cruzar(W))+" Clientes que só deixaram carrinho no site não aparecem no relatório de vendas, que conta orçamento e pedido."));}
+    const n=k=>X.L.filter(x=>k.indexOf(x.st[0])>=0).length, T=X.total, G=[["Mensagem → site → pedido",n(["completo","site"]),"var(--ok)"],
+      ["Foi ao site, ainda não fechou",n(["foi"]),"#E0A21B"],["Comprou sem passar pelo site",n(["semsite"]),"var(--info)"],["Sem retorno",n(["nada"]),"var(--muted)"]];
+    m.append(el("header",null,el("div",{class:"ttl"},el("h2",null,"Validação dos disparos"),el("span",{class:"per"},`${num(T)} clientes nas duas planilhas`))),
+      barra(G.map(g=>[g[1],g[2]==="var(--muted)"?"var(--surface-2)":g[2]])),
+      el("div",null,...G.map(g=>r3(g[0],num(g[1]),pct(g[1],T),g[2]))),
+      el("details",{class:"nota"},el("summary",null,`Ver os ${num(T)} clientes`),el("div",{class:"wa-scroll",style:"max-height:420px;margin-top:8px"},el("table",{class:"wa-tb"},
+        el("thead",null,el("tr",null,th("Cliente"),th("Caminho"),th("Comprou (R$)","n"))),
+        el("tbody",null,...X.L.map(x=>{const r=x.r;return el("tr",null,el("td",null,el("span",{class:"nm",title:r[1]},r[1]),el("small",null,`${r[0]} · msg ${dm(r[3])}`)),
+          el("td",null,el("span",{class:"tag "+x.st[2]},x.st[1])),el("td",{class:"n"},r[7]>0?rs(r[7]):"—"));}))))));}
+  // clientes com influência do marketing: os 10 de maior valor (compra em 30 dias ou orçamento no site). A lista completa vai no Excel.
   function renderReg(W){const m=$("mReg");m.textContent="";const dis=Whats.cruzar(W), ven=W&&W.vendas;m.hidden=!dis;if(!dis)return;
-    const VC=ven?new Map(ven.cli.map(r=>[r[0],r])):new Map(), th=(t,c)=>el("th",c?{class:c}:null,t);
-    const F=[["todos","Todos"],["resp","Responderam"],["comp","Compraram em 30 dias"],["orc","Orçamento ou carrinho"],["site","Orçaram no site"],["sem","Sem retorno ainda"]];
-    const passa=r=>{const f=WA.filtro, v=VC.get(r[0]);
-      if(f==="resp"&&!r[4])return false;if(f==="comp"&&!(r[7]>0))return false;if(f==="orc"&&!/orçamento|carrinho/.test(r[5]))return false;
-      if(f==="site"&&!v)return false;if(f==="sem"&&(r[4]||r[7]>0||r[5]))return false;
-      const b=WA.busca.trim().toLowerCase();return !b||(r[0]+" "+r[1]).toLowerCase().indexOf(b)>=0;};
-    const L=dis.cli.filter(passa).sort((a,b)=>(b[7]-a[7])||(b[4]-a[4])||(a[1]<b[1]?-1:1));
-    const busca=el("input",{type:"search",placeholder:"Buscar cliente ou código",value:WA.busca,id:"waBusca",oninput:e=>{WA.busca=e.target.value;WA.lim=60;clearTimeout(WA.tm);WA.tm=setTimeout(()=>{renderReg(W);const i=$("waBusca");if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}},250);}});
-    const selF=el("select",{"aria-label":"Filtro",onchange:e=>{WA.filtro=e.target.value;WA.lim=60;renderReg(W);}},...F.map(([k,l])=>{const o=el("option",{value:k},l);if(k===WA.filtro)o.selected=true;return o;}));
-    const tdSite=r=>{const v=VC.get(r[0]);if(!v)return "";const fe=v[6]+v[7]+v[8];return el("span",{class:"tag "+(fe?"ok":"warn")},fe?"orçou e fechou":"orçou, em aberto");};
-    m.append(head("Clientes com influência do marketing",null,`${num(dis.cli.length)} registrados`),el("div",{class:"wa-f"},busca,selF),
-      el("div",{class:"wa-msg"},`${num(L.length)} de ${num(dis.cli.length)} clientes (com código de cliente)`),
-      el("div",{class:"wa-scroll"},el("table",{class:"wa-tb"},el("thead",null,el("tr",null,th("Cliente · mensagem"),th("Retorno"),th("Comprou em 30 dias (R$)","n"))),
-        el("tbody",null,...L.slice(0,WA.lim).map(r=>el("tr",null,
-          el("td",null,el("span",{class:"nm",title:r[1]},r[1]||"(sem nome)"),el("small",{style:"display:block"},`${r[0]} · ${dm(r[3])} · ${r[2].split(" + ").join(", ")}`)),
-          el("td",null,r[4]?el("span",{class:"tag ok"},"respondeu"):null," ",r[5]?el("small",null,r[5]):null," ",tdSite(r)),
-          el("td",{class:"n"},r[7]>0?rs(r[7]):"—",r[6]?el("small",{style:"display:block"},r[6].split(", ").map(nCan).join(", ")+(r[8]==="vendas"?" · relatório de vendas":"")):null)))))),
-      el("div",{class:"wa-acts"},L.length>WA.lim?el("button",{type:"button",class:"btn-s",onclick:()=>{WA.lim+=200;renderReg(W);}},`Mostrar mais (${num(L.length-WA.lim)})`):null,
-        el("button",{type:"button",class:"btn-s",onclick:()=>baixarCSV(`clientes-whatsapp-${mk()}.csv`,[["codigo","cliente","campanha","data envio","respondeu","situacao pedido","canal da compra","valor 30 dias","orcou no site","aberto no site/canais","fechado nos canais"]].concat(L.map(r=>{const v=VC.get(r[0]);return [r[0],r[1],r[2],r[3],r[4]?"sim":"não",r[5],r[6].split(", ").map(nCan).join(", "),dec(r[7]),v?"sim":"não",v?dec(v[3]+v[4]+v[5]):"",v?dec(v[6]+v[7]+v[8]):""];})))},"Baixar lista (Excel)")),
-      el("p",{class:"foot"},`Disparos ${dis.arq?"de \""+dis.arq+"\"":""}${W.atualizadoEm?" · atualizado em "+dm(W.atualizadoEm.slice(0,10)):""}. ${num(dis.iniciadasCliente)} conversas começaram pelo cliente (sem disparo) e também estão na lista.`));}
+    const VC=ven?new Map(ven.cli.map(r=>[r[0],r])):new Map(), orc=r=>{const v=VC.get(r[0]);return v?v[3]+v[4]+v[5]:0;};
+    const val=r=>r[7]>0?r[7]:orc(r), L=dis.cli.filter(r=>val(r)>0).sort((a,b)=>val(b)-val(a));
+    const ret=r=>r[7]>0?["ok","comprou"]:orc(r)>0?["warn","orçou, em aberto"]:r[4]?["info","respondeu"]:["","sem retorno"];
+    m.append(el("header",null,el("div",{class:"ttl"},el("h2",null,"Clientes com influência do marketing"),el("span",{class:"per"},"os 10 de maior valor")),
+        el("span",{class:"st"},`${num(dis.cli.length)} clientes`)),
+      el("div",{class:"wa-scroll",style:"max-height:none"},el("table",{class:"wa-tb"},el("thead",null,el("tr",null,th("Cliente"),th("Retorno"),th("Valor (R$)","n"))),
+        el("tbody",null,...L.slice(0,10).map(r=>{const t=ret(r);return el("tr",null,
+          el("td",null,el("span",{class:"nm",title:r[1]},r[1]||"(sem nome)"),el("small",null,`${r[0]} · msg ${dm(r[3])}`)),
+          el("td",null,el("span",{class:"tag "+t[0]},t[1])),
+          el("td",{class:"n"},rs(val(r)),el("small",{style:"display:block"},r[7]>0?(r[6]?r[6].split(", ").map(nCan).join(", "):"compra"):"orçamento")));})))),
+      el("div",{class:"wa-acts"},el("button",{type:"button",class:"btn-s",onclick:()=>baixarCSV(`clientes-whatsapp-${mk()}.csv`,[["codigo","cliente","campanha","data envio","respondeu","situacao pedido","canal da compra","valor 30 dias","orcou no site","aberto no site/canais","fechado nos canais"]].concat(dis.cli.map(r=>{const v=VC.get(r[0]);return [r[0],r[1],r[2],r[3],r[4]?"sim":"não",r[5],r[6].split(", ").map(nCan).join(", "),dec(r[7]),v?"sim":"não",v?dec(v[3]+v[4]+v[5]):"",v?dec(v[6]+v[7]+v[8]):""];})))},`Baixar os ${num(dis.cli.length)} (Excel)`)));}
+  // rodapé: notas e metodologia em texto curto, sem destaque
+  function renderNotas(W){const m=$("mNotas");m.textContent="";const dis=Whats.cruzar(W), ven=W&&W.vendas;m.hidden=!dis&&!ven;if(m.hidden)return;
+    const col=(t,L)=>el("div",null,el("b",null,t),el("ul",null,...L.filter(Boolean).map(x=>el("li",null,x))));
+    const out=[];
+    if(dis){const R=Whats.resumoDisparos(dis), z=dis.cruz, c=z&&z.cf;
+      out.push(col("Disparos",[
+        "Público: clientes inativos há mais de 90 dias. Reativado = comprou até 30 dias depois da mensagem.",
+        `${num(R.g.comp-R.respComp)} dos ${num(R.g.comp)} reativados compraram sem responder.`,
+        `Campanha ativa = disparo nos últimos 7 dias do relatório.${dis.semCad?` ${num(dis.semCad)} mensagens foram para números sem cadastro.`:""}`,
+        c?`Cruzado com o relatório de vendas: +${num(c.soVen)} compras (${brl(z.valor)}) e +${num(c.orc)} orçamentos que o de disparos não registrou.`:"Sem o relatório de vendas, as compras vêm só do relatório de disparos.",
+        ven?"Validação: só clientes que estão nas duas planilhas.":null,
+        dis.iniciadasCliente?`${num(dis.iniciadasCliente)} conversas começaram pelo cliente e entram na lista.`:null,
+        "As compras contam até 30 dias depois da mensagem: envie a planilha de novo para atualizar."]));}
+    if(ven)out.push(col("Jornada do site",[
+        "Soma só o que começou no site: fechado no site, enviado ao Callcenter ou à FV e fechado lá, e orçamento em aberto no site.",
+        "Pedidos e orçamentos direto no Callcenter ou na FV aparecem riscados e não entram na soma.",
+        "Saíram do site = fecharam só no Callcenter ou na FV. 2+ canais = fecharam em mais de um.",
+        `Valores só da Lopes${ven.fora?` (${num(ven.fora)} clientes da Opta fora)`:""}. O relatório não traz datas nem o número do orçamento.`]));
+    m.append(el("h3",null,"Notas e metodologia"),el("div",{class:"nt-c"},...out));}
   function render(){$("mTitle").textContent=`${MESES[M]} ${Y}`;history.replaceState(null,"",`?mes=${mk()}${location.hash}`);
     const W=D.mensais["whats-"+mk()], per=`Mês · ${MESES[M]}`;
     renderActs();
     renderDisparos(W);renderJornada(W);
     // regra do site: tudo de disparos usa o cruzamento com o relatório de vendas (Whats.cruzar)
-    renderEnv(W);renderVal(W);renderRes(W);renderFunil(W);renderReg(W);}
+    renderEnv(W);renderVal(W);renderRes(W);renderFunil(W);renderReg(W);renderNotas(W);}
   $("prevM").onclick=()=>{M--;if(M<0){M=11;Y--;}render();};
   $("nextM").onclick=()=>{M++;if(M>11){M=0;Y++;}render();};
   let rolou=false;
