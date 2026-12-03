@@ -39,13 +39,12 @@
 .kpi.big b{font-size:40px}.kpi b.bad{color:var(--bad)}
 .trf-g{display:flex;flex-direction:column;gap:6px}
 @media (min-width:761px){.a-trf .trf-g{flex:1}.a-trf .trf-g .tiles{flex:1}.a-trf .tile{display:flex;flex-direction:column;justify-content:center;padding:12px}
-  .a-trf .tile b,.a-trf .tiles.q3 .tile.duo b{font-size:26px}.a-trf .tile span{font-size:13px}.a-trf .tile small{font-size:12px}.a-trf .tile.duo{display:grid;align-items:center}
+  .a-trf .tile.duo{display:grid;align-items:center}
   .a-fun .fnl-b{height:36px}.a-fun .fnl-t b{font-size:22px}
   .a-pen .pd-n{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tiles.q3.meta3{grid-template-columns:minmax(0,.8fr) minmax(0,1.1fr) minmax(0,1.1fr)}
 .tile.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .tile.duo>div{min-width:0}.tile.duo>div+div{border-left:1px solid var(--line);padding-left:6px}
-.tiles.q3 .tile.duo b{font-size:15px}
 @media (max-width:760px){.tiles.q3.meta3{grid-template-columns:repeat(2,minmax(0,1fr))}.tiles.q3.meta3>.tile:first-child{grid-column:1/-1}}.tile b.bad{color:var(--bad)}
 .inf{font-size:13px;font-weight:700;color:var(--muted);cursor:help;align-self:center}
 .vz{font-size:13.5px;color:var(--muted);margin:auto 0}.vz a{color:var(--accent);font-weight:700;text-decoration:none}
@@ -54,7 +53,9 @@
 .rdd .rdbox{border-top:0;padding-top:0}
 @media (max-width:1180px){.dash{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-areas:
   "ven ven ven ven ven ven" "pen pen pen fun fun fun" "trf trf trf trf trf trf" "mail mail mail red red red" "wa wa wa wa wa wa" "age age age age age age"}}
-@media (max-width:760px){.dash{grid-template-columns:minmax(0,1fr);grid-template-areas:"ven" "pen" "trf" "fun" "mail" "wa" "red" "age"}.tiles.q3 .tile b{font-size:15px}.tiles.q3 .tile small{white-space:normal}}
+@media (max-width:760px){.dash{grid-template-columns:minmax(0,1fr);grid-template-areas:"ven" "pen" "trf" "fun" "mail" "wa" "red" "age"}.tiles.q3 .tile small{white-space:normal}}
+body .tile b,body .tile.duo b{font-size:18px}
+@media (max-width:760px){body .tile b,body .tile.duo b{font-size:16px}}
 /* receita por canal e funil do site */
 .row .dl{font-size:11.5px;font-weight:700;margin-left:6px;color:var(--muted)}.row .dl.up{color:var(--ok)}.row .dl.dn{color:var(--bad)}
 .fnl{display:flex;flex-direction:column;gap:3px;margin:auto 0}
@@ -111,11 +112,10 @@
 .per{font-size:11.5px;font-weight:700;background:var(--surface-2);color:var(--muted);border-radius:999px;padding:2px 9px;white-space:nowrap}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:8px}
 .tile{background:var(--bg);border-radius:9px;padding:9px 10px;min-width:0}
-.tile b{display:block;font-size:19px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile b{display:block;font-size:18px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tile span{display:block;font-size:11.5px;color:var(--muted);line-height:1.3}
 .tiles.q4{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .tiles.q4 .tile{padding:8px}
-.tiles.q4 .tile b{font-size:17px}
 .tile small{display:block;font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tile b.up{color:var(--ok)}
 .leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--muted)}
@@ -130,7 +130,7 @@
 .tag.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
 .tag.warn{background:color-mix(in srgb,var(--warn) 22%,transparent);color:var(--fg)}
 .sec .tile span,.sec .tile small{white-space:normal;overflow-wrap:anywhere}
-.tiles.q3{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.tiles.q3 .tile{padding:8px}.tiles.q3 .tile b{font-size:17px}
+.tiles.q3{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.tiles.q3 .tile{padding:8px}
 .rdbox{display:flex;flex-direction:column;gap:9px;border-top:1px solid var(--line);padding-top:12px}
 .rdbox .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
 .rdbox .hd b{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
