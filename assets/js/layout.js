@@ -77,9 +77,24 @@
     // páginas por grupo
     const body = mk("div", "side-body"); body.id = "side-body";
     const nav = mk("nav", "appnav"); nav.setAttribute("aria-label", "Páginas");
-    const grupos = [];
-    PAGES.filter(p => (!p.admin || (window.Auth && Auth.isAdmin())) && (!p.dono || ehDono(user))).forEach(p => {
-      let g = grupos.find(x => x.n === (p.g || "")); if (!g) { g = { n: p.g || "", el: mk("div", "nav-grp") }; if (g.n) g.el.append(mk("span", "nav-t", g.n)); grupos.push(g); }
+    const grupos = [], ABK = "central-mkt:menu-abertos";
+    let abertos = []; try { abertos = JSON.parse(localStorage.getItem(ABK) || "[]"); } catch (_) {}
+    const visiveis = PAGES.filter(p => (!p.admin || (window.Auth && Auth.isAdmin())) && (!p.dono || ehDono(user)));
+    const grupoAtual = (visiveis.find(p => p.k === active) || {}).g || "";
+    visiveis.forEach(p => {
+      let g = grupos.find(x => x.n === (p.g || ""));
+      if (!g) {
+        if (!p.g) g = { n: "", el: mk("div", "nav-grp") };
+        else {
+          // grupo com título vira <details>: clicar no título abre e fecha; a escolha fica guardada neste navegador
+          const d = mk("details", "nav-grp"); d.open = p.g === grupoAtual || abertos.includes(p.g);
+          d.append(mk("summary", "nav-t", p.g));
+          d.addEventListener("toggle", () => { if (p.g === grupoAtual) return;
+            abertos = abertos.filter(x => x !== p.g); if (d.open) abertos.push(p.g); try { localStorage.setItem(ABK, JSON.stringify(abertos)); } catch (_) {} });
+          g = { n: p.g, el: d };
+        }
+        grupos.push(g);
+      }
       const a = mk("a", null, p.n); a.href = window.Nav ? Nav.url(p.href) : p.href; if (Store.modo() === "gas") a.target = "_top";
       if (p.k === active) a.setAttribute("aria-current", "page");
       g.el.append(a);
@@ -90,7 +105,7 @@
     // escolha de aparência (claro / escuro / automático)
     const temaBox = mk("div", "tema-box");
     const tema = mk("div", "tema"); tema.setAttribute("role", "group"); tema.setAttribute("aria-label", "Aparência do site");
-    [["claro", "Claro"], ["escuro", "Escuro"], ["auto", "Automático"]].forEach(([k, n]) => {
+    [["claro", "Claro"], ["escuro", "Escuro"], ["auto", "Auto"]].forEach(([k, n]) => {
       const b = mk("button", null, n); b.type = "button"; b.dataset.t = k; b.setAttribute("aria-pressed", String(lerTema() === k));
       if (k === "auto") b.title = "Segue a configuração do seu celular ou computador";
       b.onclick = () => {
@@ -149,7 +164,7 @@
     const base = ((document.querySelector('script[src*="layout.js"]') || {}).getAttribute ? document.querySelector('script[src*="layout.js"]').getAttribute("src") : "assets/js/layout.js").replace(/layout\.js.*$/, "");
     try {
       if (!window.Custos) await carregaScript(base + "custos.js");
-      if (!window.Notificacoes) await carregaScript(base + "notificacoes.js?v=20261202f");
+      if (!window.Notificacoes) await carregaScript(base + "notificacoes.js?v=20261203a");
       if (window.Notificacoes) Notificacoes.iniciar(user, b);
     } catch (e) { console.warn("Notificações indisponíveis", e); }
   }

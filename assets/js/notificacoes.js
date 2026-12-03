@@ -136,6 +136,7 @@
   // no computador o painel abre ao lado do menu; no celular, logo abaixo da barra do topo
   function posiciona(){
     const r = btn.getBoundingClientRect(), W = Math.min(390, innerWidth - 20);
+    painel.style.position = "fixed"; painel.style.width = W + "px"; painel.style.maxHeight = Math.min(innerHeight * 0.76, 640) + "px"; painel.style.overflowY = "auto";
     if (innerWidth > 900 && r.right + 12 + W <= innerWidth) { painel.style.left = (r.right + 12) + "px"; painel.style.top = Math.max(10, r.top) + "px"; painel.style.right = ""; }
     else { painel.style.left = ""; painel.style.right = "10px"; painel.style.top = (r.bottom + 8) + "px"; }
   }
