@@ -237,13 +237,13 @@ body .tile b,body .tile.duo b{font-size:18px}
     // quadrinho duplo: dois números lado a lado (rótulo curto embaixo; o significado fica no title)
     const duo=(...P)=>el("div",{class:"tile duo"},...P.map(([v,l,tt])=>el("div",{title:tt},el("b",null,v),el("span",null,l))));
     const x=v=>Central.pct1(v)+"x",ate=[A&&A.ate,G&&G.ate].filter(Boolean).sort()[0];
-    m.append(head("Tráfego pago","trafego.html",perMes(ate),"Meta Ads: campanhas ativas; CPL = investido ÷ leads (formulário + WhatsApp); CPC = investido ÷ cliques no link; alcance = pessoas alcançadas; CPM = custo por mil impressões. Verba acima do previsto aparece na barra de alertas. Google Ads: acessos ao site = sessões da busca paga no Microsoft Clarity; cliques e CPC (custo por clique) do Google Ads; vendas no site = valor das conversões que o Google Ads atribui aos anúncios."),
+    m.append(head("Tráfego pago","trafego.html",perMes(ate),"Meta Ads: campanhas ativas; CPL = investido ÷ leads (formulário + WhatsApp); CPC = investido ÷ cliques no link; alcance = pessoas alcançadas; CPM = custo por mil impressões. Verba acima do previsto aparece na barra de alertas. Google Ads: acessos pelo Google Ads = visitas ao site que chegaram pelos anúncios do Google (busca paga no Microsoft Clarity), com a parte que elas representam no total de visitas do site; cliques e CPC (custo por clique) do Google Ads; vendas no site = valor das conversões que o Google Ads atribui aos anúncios."),
       el("div",{class:"trf-g"},el("div",{class:"sub"},"Meta Ads"),
         el("div",{class:"tiles q3 meta3"},tile(A?num(ativas):"—","campanhas ativas"),
           duo([leads?brl(inv/leads):"—","CPL",`custo por lead · ${leads!=null?num(leads)+" leads":"sem leads"}`],[t.cliquesLink?brl(inv/t.cliquesLink):"—","CPC","custo por clique no link"]),
           duo([t.alcance?curto(t.alcance):"—","alcance","pessoas alcançadas"],[t.impressoes?brl(inv/t.impressoes*1000):"—","CPM","custo por mil impressões"]))),
       el("div",{class:"trf-g"},el("div",{class:"sub"},"Google Ads"),
-        g?el("div",{class:"tiles q3 meta3"},tile(gAc!=null?num(gAc):"—","acessos ao site",gAc!=null?"pelo Clarity":"Clarity sem dados"),
+        g?el("div",{class:"tiles q3 meta3"},tile(gAc!=null?num(gAc):"—","acessos pelo Google Ads",gAc==null?"Clarity sem dados":+CL.atual.sessoes>0?`${Central.pct1(gAc/CL.atual.sessoes*100)}% dos ${curto(CL.atual.sessoes)} do site`:"pelo Clarity"),
           duo([num(g.cliques),"cliques","cliques nos anúncios"],[g.cpc!=null?brl(g.cpc):"—","CPC","custo por clique"]),
           tile(g.valorConversoes?brl0(g.valorConversoes):"—","vendas no site",`${num(Math.round(+g.conversoes||0))} pelos anúncios`))
         :el("p",{class:"vz",style:"margin:0"},"Os números do Google Ads deste mês ainda não chegaram.")));}
