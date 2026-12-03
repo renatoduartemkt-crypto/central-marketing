@@ -205,13 +205,75 @@
   .prog{min-width:0;width:100%}
   .it .avs{margin-left:0}
 }
+/* ===== novo visual: topo com pílulas, Google enxuto, tarefas com chips, projetos com etiquetas ===== */
+.ola{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0}
+.ola .sd{font-size:22px;color:var(--muted);margin-right:4px}
+.pl{font:inherit;font-size:14px;font-weight:600;border:0;border-radius:999px;padding:5px 13px;background:var(--surface-2);color:var(--fg);white-space:nowrap}
+button.pl{cursor:pointer}button.pl:hover{filter:brightness(.96)}
+.pl.bad{background:var(--bad-bg);color:var(--bad)}.pl.info{background:var(--info-bg);color:var(--info)}.pl.warn{background:var(--warn-bg);color:var(--warn)}.pl.ok{background:var(--ok-bg);color:var(--ok)}
+.prog{min-width:300px;gap:8px}
+.prog small{font-size:16px;color:var(--fg);font-weight:500}.prog small b{font-family:inherit;font-weight:800}
+.prog .b{height:10px;border:1px solid var(--line);background:var(--surface)}
+/* Google: uma faixa com a agenda e o e-mail mais recente */
+.gg{padding:0;border-radius:14px;box-shadow:0 1px 3px rgba(16,24,40,.06)}
+.g-bar{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center}
+.g-livre{white-space:nowrap}
+.g-cal,.g-mail{display:flex;align-items:center;gap:12px;padding:14px 18px;min-width:0}
+.g-mail{border-left:1px solid var(--line)}
+.g-ic{flex:0 0 38px;width:38px;height:38px;display:block}.g-ic svg{width:100%;height:100%;display:block}
+.g-livre{color:var(--ok);font-size:15px;font-weight:600}
+.g-vz{color:var(--muted);font-size:14px}
+.g-tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.g-tx b{font-size:15px;font-weight:700;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.g-tx small{font-size:13px;color:var(--muted)}
+.gb{flex:none;font:inherit;font-size:13.5px;font-weight:600;text-decoration:none;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:7px 12px;cursor:pointer;white-space:nowrap}
+.gb:hover{border-color:var(--muted)}.gb.meet{background:#1a73e8;border-color:#1a73e8;color:#fff}
+.g-det{border-top:1px solid var(--line);padding:8px 18px 12px;margin:0}
+.g-det summary{font-size:13px}
+/* tarefas rápidas */
+.rot{padding:0;overflow:hidden;box-shadow:0 1px 3px rgba(16,24,40,.06)}
+.rot>header{padding:16px 20px 4px}.rot>header h2{font-size:19px}
+.rot .lst{margin:0;padding:0 0 6px}
+.rot .sub{font-size:12px;font-weight:600;letter-spacing:.05em;color:var(--muted);margin:12px 20px 4px}
+.ri{padding:8px 20px;border-radius:0;gap:12px;flex-wrap:nowrap;align-items:center}
+.ri.atr{background:color-mix(in srgb,var(--bad) 9%,transparent);box-shadow:inset 4px 0 0 var(--bad)}
+.ri .ck svg{width:12px;height:12px}
+.ri .tx{display:flex;flex-direction:column;font-size:15.5px;font-weight:500;line-height:1.3;min-width:0}
+.ri.atr .tx{font-weight:700}
+.ri .tx small{font-size:12.5px;color:var(--muted);font-weight:400}
+.chs{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;flex:0 1 auto}
+.chp{font-size:13px;font-weight:600;text-decoration:none;border-radius:8px;padding:4px 10px;white-space:nowrap}
+.chp.teams{background:color-mix(in srgb,#6264A7 16%,var(--surface));color:#5558AF}
+.chp.meet{background:color-mix(in srgb,#1a73e8 14%,var(--surface));color:#1a73e8}
+.chp.mail{background:var(--info-bg);color:var(--info)}
+.chp.lk{background:var(--surface-2);color:var(--fg)}
+.chp:hover{filter:brightness(.95)}
+.ri .tp,.ri select.tp{font-size:13px;font-weight:600;border-radius:8px;padding:4px 10px;background:var(--surface-2);color:var(--fg)}
+.ri .tp.atr,.ri select.tp.atr{background:var(--bad-bg);color:var(--bad)}
+.ri .tp.hoje,.ri select.tp.hoje{background:var(--warn-bg);color:var(--warn)}
+.rot .add{margin:0;padding:12px 20px;border-top:1px solid var(--line);background:var(--bg);flex-wrap:nowrap}
+.rot .add .mais{border:0;font-size:22px;font-weight:400;width:auto;height:auto}
+.rot .add input{font-size:15px}
+.rot .add select{background:var(--surface);font-size:13.5px;padding:6px 10px}
+@media (max-width:760px){.g-bar{grid-template-columns:1fr}.g-mail{border-left:0;border-top:1px solid var(--line);flex-wrap:wrap}.g-mail .g-tx{flex-basis:calc(100% - 50px)}
+  .ri{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:12px;row-gap:6px}.ri .ck{grid-column:1;grid-row:1}.ri .tx{grid-column:2;grid-row:1;min-width:0}.ri .del{grid-column:3;grid-row:1}.chs{grid-column:2/4;grid-row:2;justify-content:flex-start}.ola .sd{width:100%;font-size:19px}}
+/* coluna da direita: Projetos · Próximos 7 dias */
+.th{box-shadow:0 1px 3px rgba(16,24,40,.06)}
+.th-prox{padding:18px 20px 16px;gap:0}
+.th-prox>header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
+.th-prox>header h2{font-size:19px;margin:0}.th-prox>header a{font-size:14px;font-weight:700;color:var(--accent);text-decoration:none;white-space:nowrap}
+.th-prox .px-d{font-size:12px;font-weight:600;letter-spacing:.05em;margin:14px 0 4px}
+.th-prox .px-i{align-items:center;gap:10px;padding:8px 6px;font-size:15px}
+.th-prox .px-i .pt{flex:1;min-width:0;white-space:normal;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.th-prox .px-i .pp{flex:none;font-size:13px;font-weight:600;background:var(--surface-2);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.th-prox .px-i .cv{flex:none;color:var(--muted);font-size:18px}
 </style>
 </head>
 <body>
 <header id="app-nav"></header>
 <div class="wrap">
   <div class="top">
-    <div><div class="eyebrow" id="hojeTx">Hoje</div><h1>Minha agenda <span>diária</span></h1><p class="ola" id="ola"></p></div>
+    <div><div class="eyebrow" id="hojeTx">Hoje</div><h1>Minha agenda <span>diária</span></h1><div class="ola" id="ola"></div></div>
     <div class="prog" id="prog" hidden><small id="progTx"></small><div class="b"><i id="progBar" style="--w:0%"></i></div></div>
   </div>
 
@@ -326,12 +388,19 @@
     const nLate=late.length+rLate,nHoje=today.length+rHoje;
     // saudação e progresso
     const hr=Number(new Date().toLocaleTimeString("en-GB",{hour:"2-digit",hour12:false,timeZone:TZ}).slice(0,2));
+    // saudação + o dia resumido em pílulas (atrasadas, para hoje, rotina de todo dia útil, e-mails não lidos)
+    const RA=rot?rotLista().agora:[],nRot=RA.filter(x=>!x.feito&&ehDiaria(x.i)).length,nMail=gg?(gg.emails||[]).length:0;
+    const pil=(cls,txt,fn)=>el(fn?"button":"span",{class:"pl "+cls,type:fn?"button":null,onclick:fn||null},txt);
     const ola=$("ola");ola.textContent="";
-    ola.append(`${hr<12?"Bom dia":hr<18?"Boa tarde":"Boa noite"}, ${(me.nome||me.email).split(" ")[0]}. `,
-      ...(nLate+nHoje?["Você tem ",nLate?el("b",{style:"color:var(--bad)"},`${nLate} atrasada${nLate===1?"":"s"}`):"",nLate&&nHoje?" e ":"",nHoje?el("b",null,`${nHoje} para hoje`):"",
-        ".",RQ.length?` (${RQ.length===1?"1 é tarefa rápida":RQ.length+" são tarefas rápidas"})`:""]:["Nada pendente por aqui."]));
-    const tot=L.length+F.length;$("prog").hidden=!tot;
-    if(tot){$("progTx").textContent="";$("progTx").append("Concluídas hoje: ",el("b",null,`${F.length} de ${tot}`));$("progBar").style.setProperty("--w",Math.round(F.length/tot*100)+"%");}
+    ola.append(...[el("span",{class:"sd"},`${hr<12?"Bom dia":hr<18?"Boa tarde":"Boa noite"}, ${(me.nome||me.email).split(" ")[0]}`),
+      nLate?pil("bad",`${nLate} atrasada${nLate===1?"":"s"}`,()=>{filtro="atrasadas";render();}):null,
+      nHoje?pil("neu",`${nHoje} para hoje`,()=>{filtro="hoje";render();}):null,
+      nRot?pil("info",`${nRot} rotina hoje`):null,
+      nMail?pil("warn",`${nMail} e-mail${nMail===1?"":"s"} não lido${nMail===1?"":"s"}`):null,
+      !(nLate||nHoje||nRot||nMail)?pil("ok","Nada pendente por aqui"):null].filter(Boolean));
+    // progresso do dia: tarefas do quadro (atrasadas, de hoje e concluídas hoje) + tarefas rápidas de hoje
+    const tot=L.length+F.length+RA.length,feitas=F.length+RA.filter(x=>x.feito).length;$("prog").hidden=!tot;
+    if(tot){$("progTx").textContent="";$("progTx").append(el("b",null,String(feitas))," de ",String(tot)," concluídas hoje");$("progBar").style.setProperty("--w",Math.round(feitas/tot*100)+"%");}
     // filtro
     const fl=$("filtro");fl.textContent="";
     [["tudo","Tudo",L.length],["atrasadas","Atrasadas",late.length],["hoje","Hoje",today.length]].forEach(([k,n,c])=>fl.append(el("button",{type:"button","aria-pressed":String(filtro===k),onclick:()=>{filtro=k;render();}},n,el("span",{class:"n"},c))));
@@ -362,11 +431,14 @@
     // guarda o rascunho da mensagem enquanto a tela é redesenhada
     const old=th.querySelector("textarea"),rasc=old?old.value:"",foco=old&&document.activeElement===old;
     th.textContent="";
-    if(!x){th.setAttribute("data-vazio","");selKey=null;const P=proximos(),box=el("div",{class:"th-prox"},el("h2",null,"Próximos 7 dias"));let dia="";
+    if(!x){th.setAttribute("data-vazio","");selKey=null;const P=proximos(),box=el("div",{class:"th-prox"},el("header",null,el("h2",null,"Projetos · Próximos 7 dias"),el("a",{href:"tarefas.html"},"Abrir ›")));let dia="";
+      const pn=e=>userName(e).split(" ")[0];
       P.forEach(y=>{if(y.data!==dia){dia=y.data;box.append(el("div",{class:"px-d"},new Date(dia+"T12:00:00").toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit"}).replace(".","")));}
-        box.append(el("button",{type:"button",class:"px-i",title:y.s?`Subtarefa de: ${y.t.titulo||""}`:null,onclick:()=>abrir(y.key)},el("i",{class:"dot",style:`--c:var(${faseOf(y.t).c})`}),el("span",null,y.titulo)));});
+        // quem divide a tarefa comigo vira etiqueta à direita (o nome sai do título)
+        const ou=(y.t.responsaveis||[]).filter(e=>e!==me.email);
+        box.append(el("button",{type:"button",class:"px-i",title:y.s?`Subtarefa de: ${y.t.titulo||""}`:null,onclick:()=>abrir(y.key)},el("i",{class:"dot",style:`--c:var(${faseOf(y.t).c})`}),el("span",{class:"pt"},y.titulo),
+          ou.length?el("span",{class:"pp",title:ou.map(userName).join(", ")},pn(ou[0])+(ou.length>1?` +${ou.length-1}`:"")):null,el("span",{class:"cv","aria-hidden":"true"},"›")));});
       if(!P.length)box.append(el("p",{class:"hint"},"Nada seu com entrega nos próximos 7 dias."));
-      box.append(el("p",{class:"hint"},"Clique numa tarefa para ver a conversa, os detalhes e as subtarefas."));
       th.append(box);return;}
     th.removeAttribute("data-vazio");const t=x.t,f=faseOf(t),p=priOf(t),h=hoje();
     th.append(el("div",{class:"th-h"},el("div",{class:"tt"},el("h2",null,"# ",t.titulo||"(sem título)"),
@@ -438,13 +510,13 @@
   const util=s=>{while(fds(s))s=maisDias(s,1);return s;};
   // hoje (se for dia útil) e os próximos dias úteis: as opções de vencimento
   function proxUteis(){const L=[];let d=util(hoje());while(L.length<6){L.push(d);d=util(maisDias(d,1));}return L;}
-  const rotuloDia=s=>{const h=hoje();if(s===h)return "Hoje";if(s===maisDias(h,1))return "Amanhã";if(s<h)return `atrasada · ${fd(s)}`;return `${DS[dow(s)]} ${fd(s)}`;};
+  const rotuloDia=s=>{const h=hoje();if(s===h)return "Hoje";if(s===maisDias(h,1))return "Amanhã";if(s<h)return `Atrasada · ${fd(s)}`;return `${DS[dow(s)]} ${fd(s)}`;};
   const ehDiaria=i=>i.tipo==="diaria";
   // lista de escolha do vencimento (dias úteis, "todo dia útil" ou outra data)
-  function selData(v,fn,attrs){const ops=proxUteis(),w=el("span",{style:"display:inline-flex;flex:none"});
-    const s=el("select",attrs,el("option",{value:"diaria"},"Todo dia útil"),ops.map(d=>el("option",{value:d},rotuloDia(d))),
+  function selData(v,fn,attrs,suf){const ops=proxUteis(),w=el("span",{style:"display:inline-flex;flex:none"});
+    const s=el("select",attrs,el("option",{value:"diaria"},"↻ Todo dia útil"),ops.map(d=>el("option",{value:d},rotuloDia(d))),
       v!=="diaria"&&!ops.includes(v)?el("option",{value:v},rotuloDia(v)):null,el("option",{value:"outra"},"Outra data…"));
-    s.value=v;
+    s.value=v;if(suf&&s.selectedOptions[0])s.selectedOptions[0].textContent+=suf;
     const dt=el("input",{type:"date",min:hoje(),"aria-label":"Escolher a data de vencimento",hidden:true});
     s.addEventListener("change",()=>{if(s.value!=="outra"){fn(s.value);return;}
       s.hidden=true;dt.hidden=false;dt.focus();try{dt.showPicker();}catch(_){}});
@@ -475,38 +547,45 @@
   function reprogRot(x,v){const r=copiaRot(),it=r.itens.find(i=>i.id===x.i.id);if(!it)return;
     if(v==="diaria"){it.tipo="diaria";it.dia=hoje();}else{it.tipo="data";it.dia=v;}
     delete it.feito;salvarRot(r);toast(v==="diaria"?"Agora se repete todo dia útil":`Vencimento: ${rotuloDia(v)}`);}
-  function addRot(texto,v){texto=String(texto||"").trim().slice(0,200);if(!texto)return;
-    const r=copiaRot(),novo={id:uid(),texto,criadoEm:new Date().toISOString()};
+  function addRot(texto,v,link,de){texto=String(texto||"").trim().slice(0,200);if(!texto)return;
+    const r=copiaRot(),novo={id:uid(),texto,criadoEm:new Date().toISOString()};if(link)novo.link=link;if(de)novo.de=de;
     Object.assign(novo,v==="diaria"?{tipo:"diaria",dia:hoje()}:{tipo:"data",dia:v});
     r.itens=(r.itens||[]).concat([novo]);salvarRot(r);
     if(v!=="diaria"&&v>hoje())toast(`Anotada para ${rotuloDia(v)}`);}
   function delRot(x){if(ehDiaria(x.i)&&!confirm(`Tirar “${x.i.texto}” das tarefas de todo dia útil?`))return;
     const r=copiaRot();r.itens=r.itens.filter(i=>i.id!==x.i.id);salvarRot(r);toast("Tarefa rápida removida");}
-  function linhaRot(x){const i=x.i,h=hoje();
-    const tag=x.feito?el("span",{class:"tp"},ehDiaria(i)?"todo dia útil":"feita")
-      :selData(ehDiaria(i)?"diaria":(i.dia||h),v=>reprogRot(x,v),{class:"tp"+(x.atrasada?" atr":!ehDiaria(i)&&(i.dia||h)===h?" hoje":""),"aria-label":"Vencimento de "+i.texto,title:"Mudar o dia"});
-    return el("div",{class:"ri"+(x.feito?" done":"")},
-      el("button",{type:"button",class:"ck"+(x.feito?" on":""),"aria-label":(x.feito?"Desmarcar ":"Marcar como feita ")+i.texto,onclick:()=>marcarRot(x)},ico(CHECK)),
-      el("span",{class:"tx"},i.link?el("a",{href:i.link,target:"_blank",rel:"noopener noreferrer",title:"Abrir o e-mail de onde veio este prazo",style:"color:inherit"},i.texto," ✉"):i.texto),tag,
+  /* texto da tarefa sem poluição: links viram botões (Teams, Meet, Zoom, link) e o horário escrito no texto vai para a etiqueta da data */
+  function partes(i){let t=String(i.texto||"");const L=[];
+    t=t.replace(/https?:\/\/\S+/gi,u=>{L.push(u.replace(/[).,;]+$/,""));return " ";});
+    let hr="";const m=t.match(/(?:^|\s)(?:às\s+|as\s+)?(\d{1,2})(?:h(\d{2})?|:(\d{2}))(?=$|[\s.,;)])/i);
+    if(m&&+m[1]<24){const mm=m[2]||m[3];hr=`${+m[1]}h${mm&&mm!=="00"?mm:""}`;t=t.replace(m[0]," ");}
+    t=t.replace(/\s{2,}/g," ").replace(/[\s\-–·:|(]+$/,"").trim();
+    const tipo=u=>/teams\.(microsoft|live)\.com/i.test(u)?["Entrar no Teams","teams"]:/meet\.google\.com/i.test(u)?["Entrar no Meet","meet"]:/zoom\.us/i.test(u)?["Entrar no Zoom","meet"]:["Abrir link","lk"];
+    return {t:t||String(i.texto||""),links:L.map(u=>[u].concat(tipo(u))),hr};}
+  function linhaRot(x){const i=x.i,h=hoje(),P=partes(i);
+    const tag=x.feito?el("span",{class:"tp"},ehDiaria(i)?"↻ Todo dia útil":"Feita")
+      :selData(ehDiaria(i)?"diaria":(i.dia||h),v=>reprogRot(x,v),{class:"tp"+(x.atrasada?" atr":!ehDiaria(i)&&(i.dia||h)===h?" hoje":""),"aria-label":"Vencimento de "+i.texto,title:"Mudar o dia"},P.hr?` · ${P.hr}`:"");
+    const chip=(href,txt,cls)=>el("a",{class:"chp "+cls,href,target:"_blank",rel:"noopener noreferrer",onclick:e=>e.stopPropagation()},txt);
+    return el("div",{class:"ri"+(x.feito?" done":"")+(x.atrasada&&!x.feito?" atr":"")},
+      el("button",{type:"button",class:"ck"+(x.feito?" on":""),style:x.atrasada&&!x.feito?"--pc:var(--bad)":null,"aria-label":(x.feito?"Desmarcar ":"Marcar como feita ")+i.texto,onclick:()=>marcarRot(x)},ico(CHECK)),
+      el("span",{class:"tx"},P.t,i.de?el("small",null,nomeDe(i.de)):null),
+      el("span",{class:"chs"},P.links.map(([u,n,c])=>chip(u,n,c)),i.link?chip(i.link,"Ver e-mail","mail"):null,tag),
       el("button",{type:"button",class:"del","aria-label":"Remover "+i.texto,title:"Remover",onclick:()=>delRot(x)},"×"));}
   function renderRot(){const box=$("rotina");if(!me||!box)return;
-    const {agora,prox}=rotLista(),feitas=agora.filter(x=>x.feito).length,foco=document.activeElement&&document.activeElement.id==="rotTx",rasc=($("rotTx")||{}).value||"";
+    const {agora,prox}=rotLista(),foco=document.activeElement&&document.activeElement.id==="rotTx",rasc=($("rotTx")||{}).value||"";
     const ops=proxUteis();if(rotQuando!=="diaria"&&(!rotQuando||rotQuando<ops[0]))rotQuando=ops[0];
     box.textContent="";
-    box.append(el("header",null,el("h2",null,"Minhas tarefas rápidas"),agora.length?el("span",{class:"c"},`${feitas} de ${agora.length} hoje`):null,
-      agora.length?el("span",{class:"bar2","aria-hidden":"true"},el("i",{style:`--w:${Math.round(feitas/agora.length*100)}%`})):null,
-      el("button",{type:"button",class:"min","aria-expanded":String(!rotFechada),onclick:()=>{rotFechada=!rotFechada;try{localStorage.setItem(PREF_ROT,rotFechada?"1":"0");}catch(_){}renderRot();}},rotFechada?"Mostrar":"Ocultar")));
-    if(rotFechada)return;
+    box.append(el("header",null,el("h2",null,"Minhas tarefas rápidas")));
     const lst=el("div",{class:"lst"});
-    if(!agora.length&&!prox.length)lst.append(el("p",{class:"vaz"},"Anote o que precisa lembrar de fazer e escolha o dia de vencimento (segunda a sexta). Feita, ela some no dia seguinte. Use “Todo dia útil” só para o que se repete sempre. Só você vê esta lista."));
-    else if(!agora.length)lst.append(el("p",{class:"vaz"},fds(hoje())?"Fim de semana: nada vence hoje.":"Nada vence hoje. 👏"));
-    agora.forEach(x=>lst.append(linhaRot(x)));
+    if(!agora.length&&!prox.length)lst.append(el("p",{class:"vaz"},"Anote o que precisa lembrar de fazer e escolha o dia de vencimento (segunda a sexta). Feita, ela some no dia seguinte. Só você vê esta lista."));
+    else{lst.append(el("div",{class:"sub"},"Hoje e atrasadas"));
+      if(!agora.length)lst.append(el("p",{class:"vaz"},fds(hoje())?"Fim de semana: nada vence hoje.":"Nada vence hoje. 👏"));
+      agora.forEach(x=>lst.append(linhaRot(x)));}
     if(prox.length){lst.append(el("div",{class:"sub"},"Próximos dias úteis"));prox.forEach(x=>lst.append(linhaRot(x)));}
     const tx=el("input",{id:"rotTx",type:"text",maxlength:"200",placeholder:"Nova tarefa rápida… (Enter adiciona)","aria-label":"Nova tarefa rápida",autocomplete:"off"});tx.value=rasc;
     const quando=selData(rotQuando,v=>{rotQuando=v;renderRot();},{id:"rotTipo","aria-label":"Vencimento da nova tarefa"});
     tx.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();const v=tx.value;tx.value="";addRot(v,rotQuando);}});
-    lst.append(el("div",{class:"add"},el("span",{class:"mais","aria-hidden":"true"},"+"),tx,quando));
-    box.append(lst);
+    box.append(lst,el("div",{class:"add"},el("span",{class:"mais","aria-hidden":"true"},"+"),tx,quando));
     if(foco)setTimeout(()=>{const n=$("rotTx");if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length);}},0);}
 
   /* ---------- agenda e e-mails do Google: registro "<login>__google", gravado pela rotina na nuvem; só a própria pessoa recebe ---------- */
@@ -526,21 +605,33 @@
       e.meet&&!passou?el("a",{class:"go meet",href:e.meet,target:"_blank",rel:"noopener noreferrer"},"Entrar"):e.link?el("a",{class:"go",href:e.link,target:"_blank",rel:"noopener noreferrer"},"Abrir"):null);}
   // compromisso de hoje: começa hoje, ou começou antes e ainda não terminou (dia inteiro: a data final é exclusiva)
   function ehHoje(e,h){const a=diaDe(e.inicio);if(a===h)return true;if(a>h||!e.fim)return false;const b=diaDe(e.fim);return e.diaInteiro?b>h:b>=h;}
+  let ggAberto=false;
   function renderGoogle(){const box=$("google");if(!box)return;box.hidden=!gg;if(!gg)return;box.textContent="";
     const h=hoje(),E=(gg.eventos||[]).slice().sort((a,b)=>String(a.inicio).localeCompare(String(b.inicio)));
-    const hoj=E.filter(e=>ehHoje(e,h)),prox=E.filter(e=>diaDe(e.inicio)>h),M=gg.emails||[];
-    box.append(el("header",null,el("h2",null,"Agenda e e-mails do Google"),
-      el("span",{class:"c"},`${hoj.length} compromisso${hoj.length===1?"":"s"} hoje · ${M.length} e-mail${M.length===1?"":"s"} da Lopes`+(gg.atualizadoEm?` · atualizado às ${horaDe(gg.atualizadoEm)}`:"")),
-      el("button",{type:"button",class:"min","aria-expanded":String(!ggFechado),onclick:()=>{ggFechado=!ggFechado;try{localStorage.setItem(PREF_GG,ggFechado?"1":"0");}catch(_){}renderGoogle();}},ggFechado?"Mostrar":"Ocultar")));
-    if(ggFechado)return;
-    const ag=el("div",null,el("h3",null,"Reuniões de hoje",el("span",null,hoj.length)));
-    if(!hoj.length)ag.append(el("p",{class:"vaz"},"Nenhum compromisso hoje na agenda."));hoj.forEach(e=>ag.append(linhaEv(e,true)));
-    if(prox.length){const d=el("details",null,el("summary",null,`Próximos dias (${prox.length})`));let dia="";
-      prox.forEach(e=>{const k=diaDe(e.inicio);if(k!==dia){dia=k;d.append(el("div",{class:"dia"},new Date(k+"T12:00:00").toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"})));}d.append(linhaEv(e,false));});ag.append(d);}
-    const ml=el("div",null,el("h3",null,"E-mails da Lopes não lidos",el("span",null,M.length)));
-    if(!M.length)ml.append(el("p",{class:"vaz"},"Nenhum e-mail da Lopes esperando resposta."));
-    M.forEach(m=>ml.append(el(m.link?"a":"div",{class:"em",href:m.link||null,target:m.link?"_blank":null,rel:m.link?"noopener noreferrer":null},el("b",null,m.assunto),el("small",null,el("span",null,nomeDe(m.de)),el("span",null,quandoEm(m.data))))));
-    box.append(el("div",{class:"cols"},ag,ml));}
+    const hoj=E.filter(e=>ehHoje(e,h)),prox=E.filter(e=>diaDe(e.inicio)>h),M=(gg.emails||[]).slice().sort((a,b)=>String(b.data||"").localeCompare(String(a.data||"")));
+    const agora=Date.now(),reun=hoj.filter(e=>!e.diaInteiro),prx=reun.find(e=>(e.fim?new Date(e.fim):new Date(e.inicio)).getTime()>agora);
+    // agenda: dia livre, a próxima reunião (com o botão de entrar) ou "reuniões encerradas"
+    const cal=el("div",{class:"g-cal"},el("img",{class:"g-ic",src:"assets/img/redes/google-agenda.svg",alt:"Google Agenda",width:"38",height:"38"}),
+      !reun.length?el("span",{class:"g-livre"},"Dia livre de reuniões"):
+      el("div",{class:"g-tx"},el("b",null,prx?`${horaDe(prx.inicio)} · ${prx.titulo}`:"Reuniões de hoje encerradas"),el("small",null,`${reun.length} reuni${reun.length===1?"ão":"ões"} hoje`)),
+      prx&&prx.meet?el("a",{class:"gb meet",href:prx.meet,target:"_blank",rel:"noopener noreferrer"},"Entrar"):null);
+    const m=M[0];
+    const mail=el("div",{class:"g-mail"},el("img",{class:"g-ic",src:"assets/img/redes/gmail.svg",alt:"Gmail",width:"38",height:"38"}),
+      m?el("div",{class:"g-tx"},el("b",null,m.assunto||"(sem assunto)"),el("small",null,[nomeDe(m.de),quandoEm(m.data)].filter(Boolean).join(" · ")+(M.length>1?` · +${M.length-1} não lido${M.length>2?"s":""}`:""))):el("span",{class:"g-vz"},"Nenhum e-mail da Lopes esperando resposta"),
+      m&&m.link?el("a",{class:"gb",href:m.link,target:"_blank",rel:"noopener noreferrer"},"Abrir"):null,
+      m?el("button",{type:"button",class:"gb",title:"Criar uma tarefa rápida para hoje com este e-mail",onclick:()=>{addRot(m.assunto||"E-mail",hoje(),m.link||"",m.de||"");toast("Virou tarefa rápida para hoje");}},"+ Tarefa"):null);
+    box.append(el("div",{class:"g-bar"},cal,mail));
+    // detalhe (agenda do dia, próximos dias e todos os e-mails), recolhido
+    if(hoj.length||prox.length||M.length>1){
+      const d=el("details",{class:"g-det"},el("summary",null,`Ver agenda e e-mails${gg.atualizadoEm?` · atualizado às ${horaDe(gg.atualizadoEm)}`:""}`));if(ggAberto)d.open=true;
+      d.addEventListener("toggle",()=>{ggAberto=d.open;});
+      const ag=el("div",null,el("h3",null,"Reuniões de hoje",el("span",null,hoj.length)));
+      if(!hoj.length)ag.append(el("p",{class:"vaz"},"Nenhum compromisso hoje na agenda."));hoj.forEach(e=>ag.append(linhaEv(e,true)));
+      let dia="";prox.forEach(e=>{const k=diaDe(e.inicio);if(k!==dia){dia=k;ag.append(el("div",{class:"dia"},new Date(k+"T12:00:00").toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"})));}ag.append(linhaEv(e,false));});
+      const ml=el("div",null,el("h3",null,"E-mails da Lopes não lidos",el("span",null,M.length)));
+      if(!M.length)ml.append(el("p",{class:"vaz"},"Nenhum e-mail da Lopes esperando resposta."));
+      M.forEach(x=>ml.append(el(x.link?"a":"div",{class:"em",href:x.link||null,target:x.link?"_blank":null,rel:x.link?"noopener noreferrer":null},el("b",null,x.assunto),el("small",null,el("span",null,nomeDe(x.de)),el("span",null,quandoEm(x.data))))));
+      d.append(el("div",{class:"cols"},ag,ml));box.append(d);}}
   setInterval(renderGoogle,60000);
 
   // a data de "hoje" muda à meia-noite e os atrasos são recalculados
@@ -550,8 +641,8 @@
     $("hojeTx").textContent=new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long",timeZone:TZ});
     Store.collection("usuarios").onSnapshot(sn=>{users=sn.docs.map(d=>Object.assign({email:d.id},d.data())).filter(u=>u.email);render();});
     col.onSnapshot(sn=>{tasks=Central.filtraOpta(sn.docs.map(d=>Object.assign({id:d.id},d.data())));render();},()=>{$("lista").textContent="";$("lista").append(el("p",{class:"hint"},"Não foi possível carregar as tarefas. Atualize a página."));});
-    colR.onSnapshot(sn=>{const d=sn.docs.find(x=>x.id===meuId());rot=d?d.data():null;renderRot();render();
-      const g=sn.docs.find(x=>x.id===meuId()+"__google");gg=g?g.data():null;renderGoogle();},()=>{});
+    colR.onSnapshot(sn=>{const d=sn.docs.find(x=>x.id===meuId());rot=d?d.data():null;
+      const g=sn.docs.find(x=>x.id===meuId()+"__google");gg=g?g.data():null;renderGoogle();renderRot();render();},()=>{});
     render();renderRot();});
 })();
 </script>
