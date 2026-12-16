@@ -143,6 +143,8 @@ td.tt{font-weight:600;max-width:340px}
 .x{border:0;background:var(--surface-2);border-radius:7px;width:32px;height:32px;font-size:18px;cursor:pointer;flex:none}
 .pb{padding:16px 20px;display:flex;flex-direction:column;gap:16px}
 .props{display:grid;grid-template-columns:140px minmax(0,1fr);gap:10px 14px;align-items:center}
+.datas{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.datas span{color:var(--muted);font-weight:700}
+.panel .datas input[type=date]{width:150px;padding:6px 8px;font-size:13.5px}
 .props>label,.props>.lab{font-size:12.5px;font-weight:700;color:var(--muted)}
 .field{display:flex;flex-direction:column;gap:6px}
 .field>label,.field>.lab{font-size:12.5px;font-weight:700;color:var(--muted)}
@@ -274,8 +276,7 @@ dialog.pop>.sec h3{padding-right:40px;flex-wrap:wrap;justify-content:flex-start}
       <div class="props">
         <label for="iFase">Fase</label><select id="iFase"></select>
         <span class="lab">Prioridade</span><div class="opts" id="oPri"></div>
-        <label for="iIni">Data de início</label><input type="date" id="iIni">
-        <label for="iEnt">Data de entrega</label><input type="date" id="iEnt">
+        <label for="iIni">Prazo</label><div class="datas"><input type="date" id="iIni" aria-label="Data de início" title="Início"><span aria-hidden="true">→</span><input type="date" id="iEnt" aria-label="Data de entrega" title="Entrega"></div>
         <span class="lab">Responsáveis</span><div class="opts" id="oResp"></div>
       </div>
       <div class="field"><label for="iDesc" style="display:flex;justify-content:space-between">Descrição <button type="button" class="lnk" id="bBrief">+ Briefing</button></label><textarea id="iDesc" maxlength="2000" placeholder="O que precisa ser feito"></textarea></div>
