@@ -701,7 +701,9 @@ tbody tr:last-child td{border-bottom:0}
     if(dif>0.5)L.push({id:uid(),centro:"Outros",desc:L.length?"Diferença para o custo aprovado no planejamento":"Custo aprovado no planejamento",valor:dif});return L;}
   function notasDe(x){return[x.patrocinio?`Patrocínio previsto: ${brl(x.patrocinio)}`+(x.patrocinadores?` (${x.patrocinadores})`:""):(x.patrocinadores?`Patrocinadores: ${x.patrocinadores}`:""),
     x.metaReceita?`Meta de receita: ${brl(x.metaReceita)}`:"",x.publico?`Público estimado: ${x.publico}`:"",x.obs||""].filter(Boolean).join("\n");}
-  function eventoDe(x){const resp=respDe(x.dri),ini=String(x.data).slice(0,10);
+  // sem responsável no planejamento: Barbara e Renato cuidam do evento
+  const RESP_PADRAO="Barbara | Renato";
+  function eventoDe(x){let resp=respDe(x.dri);if(!resp.length)resp=respDe(RESP_PADRAO);const ini=String(x.data).slice(0,10);
     return{nome:x.nome||"Evento",tipo:x.tipo||"",local:[x.cidade,(x.ufs||[]).join("/")].filter(Boolean).join(" · "),inicio:ini,fim:x.dataFim&&x.dataFim>ini?String(x.dataFim).slice(0,10):"",
       notas:notasDe(x),centroSetor:"eventos",empresas:["lopes"],responsaveis:resp,criadoPor:me.email,criadoEm:new Date().toISOString(),planId:x.id,planData:ini,
       checklist:tplItems(ini,resp[0],(+x.custo||0)<10000),orcamentos:[],verba:verbaDe(x),contratos:[],custos:[]};}
