@@ -23,6 +23,7 @@
   --f-ideia:#8F9CB2; --f-plan:#C4A6F2; --f-fazer:#6DB0F2; --f-and:#F2C46A; --f-agu:#F29A6A; --f-ok:#5FD39A;
   --p-urg:#FF8A6E; --p-urg-bg:#47201A; --p-imp:#F2C46A; --p-imp-bg:#3A2D12; --p-nor:#8CC4F0; --p-nor-bg:#16324A; --p-bai:#9AA8BE; --p-bai-bg:#1C2942}
 .top{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between}
+.topr{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .filters select,.filters input{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:13.5px}
@@ -224,21 +225,22 @@ dialog.pop>.sec h3{padding-right:40px;flex-wrap:wrap;justify-content:flex-start}
 <div class="wrap">
   <div class="top">
     <div><div class="eyebrow">Setor de Marketing</div><h1>Tarefas <span>da equipe</span></h1></div>
-    <button class="btn primary" type="button" id="newBtn">+ Nova tarefa</button>
+    <div class="topr">
+      <div class="seg" id="viewSeg" role="group" aria-label="Visualização">
+        <button type="button" data-v="kanban" aria-pressed="true">Kanban</button>
+        <button type="button" data-v="lista" aria-pressed="false">Lista</button>
+        <button type="button" data-v="cal" aria-pressed="false">Calendário</button>
+      </div>
+      <button class="btn primary" type="button" id="newBtn">+ Nova tarefa</button>
+    </div>
   </div>
-
-  <div class="stats" id="stats"></div>
 
   <div class="bar">
     <div class="filters">
       <input type="search" id="q" placeholder="Buscar tarefa" aria-label="Buscar tarefa">
       <select id="fResp" aria-label="Responsável"></select>
       <select id="fPri" aria-label="Prioridade"></select>
-    </div>
-    <div class="seg" id="viewSeg" role="group" aria-label="Visualização">
-      <button type="button" data-v="kanban" aria-pressed="true">Kanban</button>
-      <button type="button" data-v="lista" aria-pressed="false">Lista</button>
-      <button type="button" data-v="cal" aria-pressed="false">Calendário</button>
+      <div class="stats" id="stats"></div>
     </div>
   </div>
 
@@ -425,10 +427,9 @@ dialog.pop>.sec h3{padding-right:40px;flex-wrap:wrap;justify-content:flex-start}
   // chips = filtros: um clique mostra só aquele grupo; clicar de novo (ou em "Tarefas") tira o filtro
   function renderStats(){const L=base(), s=$("stats");s.textContent="";
     const chip=(k,cls,title,...kids)=>el("button",{type:"button",class:"st"+(cls?" "+cls:""),"aria-pressed":String(F.chip===k),title,onclick:()=>{F.chip=F.chip===k?"":k;kMais={};render();}},...kids);
-    s.append(el("span",{class:"st-lb"},"Total, todas as datas:"),chip("",null,"Mostrar todas","Tarefas ",el("b",null,L.length)));
-    FASES.forEach(f=>s.append(chip("fase:"+f.k,null,"Mostrar só "+f.n,el("i",{class:"dot",style:`--c:var(${f.c})`}),f.n,el("b",null,L.filter(t=>faseOf(t).k===f.k).length))));
+    // as fases já aparecem nas colunas; aqui ficam só os atalhos mais usados
     const late=L.filter(isLate).length; if(late||F.chip==="atrasadas")s.append(chip("atrasadas","late","Entrega antes de hoje e ainda não realizada","⚠ Atrasadas ",el("b",null,late)));
-    s.append(chip("minhas",null,"Tarefas em que você é responsável e que não foram realizadas","Minhas em aberto ",el("b",null,tasks.filter(minha).length)));}
+    s.prepend(chip("minhas",null,"Tarefas em que você é responsável e que não foram realizadas","Minhas em aberto ",el("b",null,tasks.filter(minha).length)));}
 
   function drop(node,fn){node.addEventListener("dragover",e=>{e.preventDefault();node.classList.add("drop");});node.addEventListener("dragleave",()=>node.classList.remove("drop"));
     node.addEventListener("drop",e=>{e.preventDefault();node.classList.remove("drop");const id=e.dataTransfer.getData("text/plain");if(id)fn(id);});}
@@ -471,7 +472,7 @@ dialog.pop>.sec h3{padding-right:40px;flex-wrap:wrap;justify-content:flex-start}
     const atual=`${KY}-${pad(KM+1)}`===hoje().slice(0,7);
     $("kTitle").textContent=kModo==="mes"?`${MESES[KM][0].toUpperCase()+MESES[KM].slice(1)} ${KY}`:"Todas as datas";
     ["kPrev","kNext","kHoje"].forEach(id=>$(id).hidden=kModo!=="mes");$("kHoje").hidden=kModo!=="mes"||atual;
-    $("kHint").textContent=kModo==="mes"?`${L.length} de ${T.length} tarefas`+(atual?" · ideias aparecem em todos os meses; atrasadas de meses anteriores também aparecem aqui":" · ideias aparecem em todos os meses"):`${T.length} tarefas`;
+    $("kHint").textContent=kModo==="mes"?`${L.length} de ${T.length} tarefas`:`${T.length} tarefas`;$("kHint").title=kModo==="mes"?"Ideias aparecem em todos os meses; atrasadas de meses anteriores aparecem no mês atual":"";$("kHoje").hidden=atual||kModo!=="mes";
     FASES.forEach(f=>{const items=L.filter(t=>faseOf(t).k===f.k),max=kMais[f.k]?Infinity:LIM;
       if(!items.length&&!kAbre[f.k]){const c=el("div",{class:"colk min",style:`--c:var(${f.c})`},
           el("button",{type:"button",class:"hd",title:`${f.n}: nenhuma tarefa${kModo==="mes"?" neste mês":""}. Clique para abrir a coluna.`,"aria-label":`${f.n}: vazia. Abrir a coluna`,onclick:()=>{kAbre[f.k]=true;renderKanban();}},el("i"),el("span",null,"0"),el("b",null,f.n)));
