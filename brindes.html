@@ -150,7 +150,7 @@ td.r,th.r{text-align:right}
 
 <script src="assets/js/config.js" charset="utf-8"></script>
 <script src="assets/js/marca.js" charset="utf-8"></script>
-<script src="assets/js/store.js?v=20261203b" charset="utf-8"></script>
+<script src="assets/js/store.js?v=20261216a" charset="utf-8"></script>
 <script src="assets/js/auth.js?v=20261202d" charset="utf-8"></script>
 <script src="assets/js/layout.js?v=20261203c" charset="utf-8"></script>
 <script src="assets/js/custos.js?v=20261203c" charset="utf-8"></script>
@@ -289,7 +289,7 @@ td.r,th.r{text-align:right}
   function render(){lastSync=Date.now();$("live").lastChild.textContent=" atualizado agora";renderStock();fillSelects();updSaldo();renderHist();}
   Central.boot("brindes",user=>{me=user;$("mData").value=hoje();
     Store.collection("usuarios").onSnapshot(sn=>{users=sn.docs.map(d=>d.data()).filter(u=>u.email).sort((a,b)=>(a.nome||"").localeCompare(b.nome||""));render();});
-    Store.collection("eventos").onSnapshot(sn=>{eventos=Central.filtraOpta(sn.docs.map(d=>Object.assign({id:d.id},d.data())));fillSelects();});
+    Store.collection("eventos").onSnapshot(sn=>{eventos=Central.filtraOpta(sn.docs.map(d=>Object.assign({id:d.id},d.data())).filter(e=>!e.excluido));fillSelects();});
     colB().onSnapshot(sn=>{brindes=Central.filtraOpta(sn.docs.map(d=>Object.assign({id:d.id},d.data())));render();});
     colM().onSnapshot(sn=>{movs=sn.docs.map(d=>Object.assign({id:d.id},d.data()));render();});
     setTipo("saida");render();});

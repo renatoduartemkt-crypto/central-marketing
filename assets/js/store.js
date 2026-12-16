@@ -260,6 +260,8 @@
         return () => listeners[name].delete(next);
       },
       async get(){ await A().list(name); return snapshot(name); },
+      // busca a versão do servidor (não a guardada no navegador) antes de responder
+      async fresh(){ if (A().refresh) await A().refresh(name); else await A().list(name); return snapshot(name); },
       add(data){ return A().create(name, stamp(Object.assign({ criadoEm: new Date().toISOString() }, data))); },
       doc(id){
         return {

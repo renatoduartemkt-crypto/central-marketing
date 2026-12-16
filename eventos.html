@@ -249,7 +249,7 @@ tbody tr:last-child td{border-bottom:0}
 
 <script src="assets/js/config.js" charset="utf-8"></script>
 <script src="assets/js/marca.js" charset="utf-8"></script>
-<script src="assets/js/store.js?v=20261203b" charset="utf-8"></script>
+<script src="assets/js/store.js?v=20261216a" charset="utf-8"></script>
 <script src="assets/js/auth.js?v=20261202d" charset="utf-8"></script>
 <script src="assets/js/layout.js?v=20261203c" charset="utf-8"></script>
 <script src="assets/js/custos.js?v=20261203c" charset="utf-8"></script>
@@ -261,6 +261,8 @@ tbody tr:last-child td{border-bottom:0}
   const CENTROS_PADRAO=["Locação do espaço","Alimentação / buffet","Estrutura e montagem","Som, luz e atrações","Material gráfico / comunicação","Brindes","Transporte e hospedagem","Equipe / staff","Outros"];
   // checklist padrão: dias em relação à data do evento (negativo = antes)
   const TPL=[["Definir data, local e público do evento",-45],["Aprovar verba prevista",-40],["Pedir orçamentos de fornecedores",-35],["Fechar local / espaço",-30],["Fechar buffet / alimentação",-25],["Enviar convites",-21],["Criar artes e divulgação (redes, e-mail, WhatsApp)",-20],["Contratar som, luz e atrações",-18],["Pedir material gráfico e brindes",-14],["Confirmar presenças",-7],["Confirmar fornecedores e horários",-3],["Montagem e checagem do espaço",-1],["Fotos e registro do evento",0],["Conferir notas fiscais e pagar fornecedores",5],["Relatório final e resultados do evento",7]];
+  // eventos pequenos (custo abaixo de R$ 10 mil) usam um checklist curto
+  const TPL_CURTO=[["Confirmar data, local e público",-14],["Divulgar (redes, e-mail, WhatsApp)",-7],["Separar material de apoio e brindes",-3],["Fotos e registro do evento",0],["Conferir notas fiscais e pagar fornecedores",5]];
   const $=id=>document.getElementById(id);
   const pad=n=>String(n).padStart(2,"0");
   const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -283,6 +285,14 @@ tbody tr:last-child td{border-bottom:0}
   let alAll=false,setorCentros=Custos.centros([]),me=null,col=null,events=[],users=[],selId=null,tab="geral",sub="verba",evF="prox",editingEv=null,pending=false;
   const userName=e=>{const u=users.find(x=>x.email===e);return u?(u.nome||u.email):(e||"");};
   const cur=()=>events.find(e=>e.id===selId)||null;
+  // ligação com Tarefas: cada evento tem uma tarefa "Evento · nome"; o checklist do evento são as subtarefas dela
+  let tasks={},tasksOk=false,allEv=[],evOk=false,plan=[],planOk=false,syncing=false;
+  const TID=e=>"evt-"+e.id;
+  const taskOf=e=>tasks[TID(e)]||null;
+  const toCk=s=>({id:s.id,texto:s.texto||"",prazo:s.data||"",resp:s.resp||"",feito:!!s.feito,feitoEm:s.feitoEm||"",feitoPor:s.feitoPor||""});
+  const toSub=i=>({id:i.id,texto:i.texto||"",data:i.prazo||"",resp:i.resp||"",feito:!!i.feito,feitoEm:i.feitoEm||"",feitoPor:i.feitoPor||""});
+  const ini0=S=>S.map(x=>x.data).filter(Boolean).sort()[0]||""; // a tarefa começa no primeiro prazo do checklist
+  const ckOf=e=>{const t=taskOf(e);return t?(t.subtarefas||[]).map(toCk):(e.checklist||[]);};
   const evEnd=e=>e.fim||e.inicio||"";
   const isPast=e=>evEnd(e)&&evEnd(e)<hoje();
 
@@ -315,11 +325,16 @@ tbody tr:last-child td{border-bottom:0}
     if(d<=7)return{c:"info",t:`Em ${d} dias`,d};
     return{c:"",t:fds(item.prazo),d};}
   // evento já realizado não gera alerta de prazo (regra única de "atrasada" do site)
-  function alertsOf(e){if(isPast(e))return[];return(e.checklist||[]).filter(i=>!i.feito&&i.prazo&&diff(i.prazo,hoje())<=7).map(i=>({e,i,s:dueState(i)}));}
+  function alertsOf(e){if(isPast(e))return[];return ckOf(e).filter(i=>!i.feito&&i.prazo&&diff(i.prazo,hoje())<=7).map(i=>({e,i,s:dueState(i)}));}
 
   // gravação: busca a versão atual do evento e grava só o campo alterado
   async function save(id,fields,msg){try{await col.doc(id).update(fields);if(msg)toast(msg);}catch(_){toast("Não foi possível salvar. Tente de novo.");}}
-  function mutate(field,fn,msg){const e=cur();if(!e)return Promise.resolve();const arr=JSON.parse(JSON.stringify(e[field]||[]));fn(arr);e[field]=arr;const p=save(e.id,{[field]:arr},msg);hardRender();return p;}
+  function mutate(field,fn,msg){const e=cur();if(!e)return Promise.resolve();
+    if(field==="checklist"){const arr=JSON.parse(JSON.stringify(ckOf(e)));fn(arr);const t=taskOf(e);let p;
+      if(t){t.subtarefas=arr.map(toSub);t.inicio=ini0(t.subtarefas);p=Store.collection("tarefas").doc(t.id).update({subtarefas:t.subtarefas,inicio:t.inicio}).then(()=>{if(msg)toast(msg);},()=>toast("Não foi possível salvar. Tente de novo."));}
+      else{e.checklist=arr;p=save(e.id,{checklist:arr},msg);}
+      hardRender();return p;}
+    const arr=JSON.parse(JSON.stringify(e[field]||[]));fn(arr);e[field]=arr;const p=save(e.id,{[field]:arr},msg);hardRender();return p;}
   // redesenha agora, mantendo o que está digitado nos campos com id e o foco
   function hardRender(){const b=$("tabBody"),a=document.activeElement,fid=a&&b.contains(a)?a.id:"",vals={};
     b.querySelectorAll("input[id],select[id],textarea[id]").forEach(i=>{if(i.type!=="checkbox")vals[i.id]=i.value;});
@@ -359,7 +374,7 @@ tbody tr:last-child td{border-bottom:0}
     let L=events.slice().sort((a,b)=>(a.inicio||"9999").localeCompare(b.inicio||"9999"));
     if(evF==="prox")L=L.filter(e=>!isPast(e));else if(evF==="pass")L=L.filter(isPast).reverse();
     if(!L.length){box.append(el("div",{class:"empty",style:"grid-column:1/-1"},el("strong",null,!events.length?"Nenhum evento cadastrado":evF==="prox"?"Nenhum evento pela frente":"Nenhum evento realizado ainda"),!events.length?"Clique em “+ Novo evento” para começar.":evF==="prox"?"Os eventos que já aconteceram estão em “Realizados”.":"Os próximos eventos estão em “Próximos”."));return;}
-    L.forEach(e=>{const ck=e.checklist||[],done=ck.filter(i=>i.feito).length,v=totVerba(e),g=totCustos(e),p=v?g/v*100:0,AL=alertsOf(e),al=AL.filter(a=>a.s.d<0).length,hj=AL.filter(a=>a.s.d===0).length;
+    L.forEach(e=>{const ck=ckOf(e),done=ck.filter(i=>i.feito).length,v=totVerba(e),g=totCustos(e),p=v?g/v*100:0,AL=alertsOf(e),al=AL.filter(a=>a.s.d<0).length,hj=AL.filter(a=>a.s.d===0).length;
       let cd="";if(e.inicio){const d=diff(e.inicio,hoje());cd=isPast(e)?"Realizado":d>0?`faltam ${d} dia${d===1?"":"s"}`:d===0?"é hoje":"em andamento";}
       box.append(el("button",{type:"button",class:"ev","aria-pressed":String(e.id===selId),onclick:()=>select(e.id)},
         el("b",null,e.nome||"Sem nome"),
@@ -409,7 +424,7 @@ tbody tr:last-child td{border-bottom:0}
     return card;}
 
   function tGeral(e,body){body.append(budgetPanel(e,true));
-    const ck=e.checklist||[],done=ck.filter(i=>i.feito).length,al=alertsOf(e);
+    const ck=ckOf(e),done=ck.filter(i=>i.feito).length,al=alertsOf(e);
     const c1=el("section",{class:"card"},el("div",{class:"ch"},el("h2",null,"Checklist"),el("button",{class:"btn",type:"button",onclick:()=>{tab="check";renderEv();}},"Abrir checklist")),
       el("div",{class:"prog"},el("span",null,`${done} de ${ck.length} concluídas`),el("div",{class:"mini"},el("i",{style:`width:${ck.length?done/ck.length*100:0}%`})),el("b",{class:"mono"},ck.length?pct(done/ck.length*100):"0%")));
     const pend=ck.filter(i=>!i.feito).sort((a,b)=>(a.prazo||"9999").localeCompare(b.prazo||"9999")).slice(0,6);
@@ -433,7 +448,7 @@ tbody tr:last-child td{border-bottom:0}
       el("span",{class:"who2",title:i.resp?userName(i.resp):""},i.resp?userName(i.resp):"—"),
       el("button",{type:"button",class:"del","aria-label":"Excluir tarefa",title:"Excluir tarefa",onclick:()=>mutate("checklist",a=>{const k=a.findIndex(y=>y.id===i.id);if(k>=0)a.splice(k,1);},"Tarefa excluída")},"×"));}
   let ckShow="pend";
-  function tCheck(e,body){const ck=e.checklist||[],done=ck.filter(i=>i.feito).length;
+  function tCheck(e,body){const ck=ckOf(e),done=ck.filter(i=>i.feito).length;
     const respSel=()=>{const s=el("select",{id:"nResp"},el("option",{value:""},"Sem responsável"),...users.map(u=>el("option",{value:u.email},u.nome||u.email)));s.value=me.email;return s;};
     const f=el("form",{class:"addrow",novalidate:true,onsubmit:ev=>{ev.preventDefault();const t=$("nTxt").value.trim();if(!t){$("nTxt").focus();return toast("Escreva a tarefa.");}
       const it={id:uid(),texto:t,prazo:$("nPrazo").value,resp:$("nResp").value,feito:false};mutate("checklist",a=>a.push(it),"Tarefa adicionada");$("nTxt").value="";$("nTxt").focus();}},
@@ -447,10 +462,10 @@ tbody tr:last-child td{border-bottom:0}
     const L=ck.filter(i=>ckShow==="all"||!i.feito).sort((a,b)=>(a.feito-b.feito)||(a.prazo||"9999").localeCompare(b.prazo||"9999"));
     const lst=el("div",{class:"cl",style:"margin-top:12px"});L.forEach(i=>lst.append(ckRow(e,i)));
     if(L.length)card.append(lst);else card.append(el("p",{class:"hint",style:"margin:14px 0 0"},ck.length?"Todas as tarefas foram concluídas. Veja em “Todas”.":"Nenhuma tarefa ainda."));
-    if(!ck.length&&e.inicio)card.append(el("div",{style:"margin-top:12px"},el("button",{class:"btn",type:"button",onclick:()=>mutate("checklist",a=>tplItems(e.inicio).forEach(x=>a.push(x)),"Checklist padrão adicionado")},"Usar checklist padrão de eventos")));
+    if(!ck.length&&e.inicio)card.append(el("div",{style:"margin-top:12px"},el("button",{class:"btn",type:"button",onclick:()=>mutate("checklist",a=>tplItems(e.inicio,(e.responsaveis||[])[0]).forEach(x=>a.push(x)),"Checklist padrão adicionado")},"Usar checklist padrão de eventos")));
     body.append(card);}
   // prazos que já passaram (evento cadastrado em cima da hora) ficam para hoje
-  const tplItems=data=>TPL.map(([t,d])=>{const p=addD(data,d);return{id:uid(),texto:t,prazo:d<=0&&p<hoje()?hoje():p,resp:"",feito:false};});
+  const tplItems=(data,resp,curto)=>(curto?TPL_CURTO:TPL).map(([t,d])=>{const p=addD(data,d);return{id:uid(),texto:t,prazo:d<=0&&p<hoje()?hoje():p,resp:resp||"",feito:false};});
 
   // ORÇAMENTOS (calculadora de cotações)
   function tOrc(e,body){
@@ -657,7 +672,7 @@ tbody tr:last-child td{border-bottom:0}
   function closeForm(){$("overlay").hidden=true;editingEv=null;}
   function renderFDel(c){const a=$("fDel");a.textContent="";if(!editingEv)return;
     if(!c)a.append(el("button",{class:"btn danger",type:"button",onclick:()=>renderFDel(true)},"Excluir evento"));
-    else a.append(el("div",{class:"confirm"},"Excluir o evento e tudo dele?",el("button",{class:"btn danger",type:"button",onclick:async()=>{const id=editingEv;await col.doc(id).delete();if(selId===id)selId=null;closeForm();toast("Evento excluído");}},"Sim"),el("button",{class:"btn",type:"button",onclick:()=>renderFDel(false)},"Não")));}
+    else a.append(el("div",{class:"confirm"},"Excluir o evento e tudo dele?",el("button",{class:"btn danger",type:"button",onclick:async()=>{const id=editingEv,e=events.find(x=>x.id===id)||{};if(e.planId)await col.doc(id).set({excluido:true,planId:e.planId,nome:e.nome||""});else await col.doc(id).delete();if(taskOf(e))await Store.collection("tarefas").doc(TID(e)).delete();if(selId===id)selId=null;closeForm();toast("Evento excluído");}},"Sim"),el("button",{class:"btn",type:"button",onclick:()=>renderFDel(false)},"Não")));}
   $("newEv").onclick=()=>openForm(null);$("fClose").onclick=closeForm;
   $("overlay").addEventListener("click",e=>{if(e.target===$("overlay"))closeForm();});
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("overlay").hidden)closeForm();});
@@ -666,15 +681,70 @@ tbody tr:last-child td{border-bottom:0}
     const body={nome,tipo:$("eTipo").value.trim(),local:$("eLocal").value.trim(),inicio:ini,fim:fim||"",notas:$("eNotas").value.trim(),centroSetor:$("eCc").value||"eventos",
       empresas:[...document.querySelectorAll("input[name=emp]:checked")].map(i=>i.value),responsaveis:[...document.querySelectorAll("input[name=eresp]:checked")].map(i=>i.value)};
     $("fSave").disabled=true;
-    try{if(editingEv){await col.doc(editingEv).update(body);toast("Evento salvo");closeForm();}
-      else{Object.assign(body,{criadoPor:me.email,checklist:$("eTpl").checked?tplItems(ini):[],orcamentos:[],verba:[],contratos:[],custos:[]});const r=await col.add(body);closeForm();toast("Evento criado");selId=r.id;tab="geral";try{localStorage.setItem("eventos-sel",r.id);}catch(_){}render();}}
+    try{if(editingEv){const old=events.find(x=>x.id===editingEv)||{};await col.doc(editingEv).update(body);await syncTask(Object.assign({},old,body),old);toast(old.inicio&&old.inicio!==ini?"Evento salvo · prazos do checklist acompanharam a nova data":"Evento salvo");closeForm();}
+      else{Object.assign(body,{criadoPor:me.email,checklist:$("eTpl").checked?tplItems(ini,body.responsaveis[0]):[],orcamentos:[],verba:[],contratos:[],custos:[]});const r=await col.add(body);closeForm();toast("Evento criado");selId=r.id;tab="geral";try{localStorage.setItem("eventos-sel",r.id);}catch(_){}render();}}
     catch(_){err("Não foi possível salvar. Tente de novo.");}finally{$("fSave").disabled=false;}});
+
+  // ---------- sincronização automática ----------
+  // tira acento e caixa, para comparar nomes
+  const sem=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+  // "Renato | Anderson| Barbara" -> e-mails dos usuários com esse primeiro nome
+  function respDe(dri){const out=[];String(dri||"").split(/[|,;\/]| e /).map(sem).filter(Boolean).forEach(n=>{const p=n.split(/\s+/)[0];
+    const u=users.find(x=>sem(x.nome).split(/\s+/)[0]===p);if(u&&!out.includes(u.email))out.push(u.email);});return out;}
+  // categoria de cada gasto previsto do planejamento -> centro de custo do evento
+  const CAT=[[/sal[aã]o|espa[cç]o|loca[cç][aã]o|local|restaurante/,0],[/buffet|aliment|jantar|almo[cç]o|coffee|bebida|caf[eé]/,1],[/estrutura|montagem|tenda|palco|decora|painel|led/,2],
+    [/som|luz|ilumina|palestr|atra[cç]|banda|show|dj|m[uú]sic/,3],[/impress|gr[aá]fic|convite|banner|lona|adesivo|comunica|divulga/,4],[/brinde|kit|sorteio|pr[eê]mio/,5],
+    [/hosped|hotel|passage|transport|viage|combust|di[aá]ria/,6],[/equipe|staff|gar[cç]o|recep|seguran|fot[oó]g|film/,7]];
+  const centroDe=it=>{const t=sem((it.categoria||"")+" "+(it.descricao||""));const c=sem(it.categoria)!=="outros"&&CENTROS_PADRAO.find(x=>sem(x)===sem(it.categoria));if(c)return c;const m=CAT.find(([r])=>r.test(t));return CENTROS_PADRAO[m?m[1]:8];};
+  function verbaDe(x){const L=(x.itensCusto||[]).filter(i=>+i.total||+i.unit).map(i=>({id:uid(),centro:centroDe(i),desc:[i.descricao,i.qtd>1?`${i.qtd} × ${brl(i.unit)}`:""].filter(Boolean).join(" · "),valor:Math.round((+i.total||(+i.qtd||1)*(+i.unit||0))*100)/100}));
+    const dif=Math.round(((+x.custo||0)-L.reduce((s,v)=>s+v.valor,0))*100)/100;
+    if(dif>0.5)L.push({id:uid(),centro:"Outros",desc:L.length?"Diferença para o custo aprovado no planejamento":"Custo aprovado no planejamento",valor:dif});return L;}
+  function notasDe(x){return[x.patrocinio?`Patrocínio previsto: ${brl(x.patrocinio)}`+(x.patrocinadores?` (${x.patrocinadores})`:""):(x.patrocinadores?`Patrocinadores: ${x.patrocinadores}`:""),
+    x.metaReceita?`Meta de receita: ${brl(x.metaReceita)}`:"",x.publico?`Público estimado: ${x.publico}`:"",x.obs||""].filter(Boolean).join("\n");}
+  function eventoDe(x){const resp=respDe(x.dri),ini=String(x.data).slice(0,10);
+    return{nome:x.nome||"Evento",tipo:x.tipo||"",local:[x.cidade,(x.ufs||[]).join("/")].filter(Boolean).join(" · "),inicio:ini,fim:x.dataFim&&x.dataFim>ini?String(x.dataFim).slice(0,10):"",
+      notas:notasDe(x),centroSetor:"eventos",empresas:["lopes"],responsaveis:resp,criadoPor:me.email,criadoEm:new Date().toISOString(),planId:x.id,planData:ini,
+      checklist:tplItems(ini,resp[0],(+x.custo||0)<10000),orcamentos:[],verba:verbaDe(x),contratos:[],custos:[]};}
+  // muda a data do evento: prazos pendentes andam junto; a tarefa ligada acompanha nome, data e responsáveis
+  async function syncTask(e,old){const d=old.inicio&&e.inicio&&old.inicio!==e.inicio?diff(e.inicio,old.inicio):0;
+    const sh=i=>(!i.feito&&i.prazo&&d)?Object.assign({},i,{prazo:addD(i.prazo,d)}):i;
+    const t=tasks[TID(e)];
+    if(t){const f={titulo:"Evento · "+(e.nome||"Sem nome"),entrega:e.inicio,subtarefas:(t.subtarefas||[]).map(toCk).map(sh).map(toSub)};f.inicio=ini0(f.subtarefas);
+      if(JSON.stringify(e.responsaveis||[])!==JSON.stringify(old.responsaveis||[]))f.responsaveis=e.responsaveis||[];
+      Object.assign(t,f);await Store.collection("tarefas").doc(t.id).update(f);}
+    if(d&&(e.checklist||[]).length)await col.doc(e.id).update({checklist:e.checklist.map(sh)});}
+  // importa eventos confirmados do planejamento e cria a tarefa de cada evento.
+  // antes de criar qualquer coisa, busca a versão do servidor: assim nunca sobrescreve um checklist com progresso.
+  // conferência rápida com o que já está na tela; só consulta o servidor quando há algo a fazer
+  let tentou=0;
+  function precisa(){const pp={};allEv.forEach(e=>{if(e.planId)pp[e.planId]=e;});
+    return plan.some(x=>["confirmado","realizado"].includes(x.etapa||"ideia")&&x.data&&(pp[x.id]?(!pp[x.id].excluido&&pp[x.id].planData!==String(x.data).slice(0,10)):String(x.data).slice(0,10)>=hoje()))
+      ||allEv.some(e=>!e.excluido&&!e.tarefaId&&e.inicio&&!isPast(e)&&!tasks[TID(e)]);}
+  async function autoSync(){if(syncing||!me||!evOk||!tasksOk||!planOk||!users.length||tentou>=3||!precisa())return;syncing=true;tentou++;
+    try{const fresh=async n=>(await Store.collection(n).fresh()).docs.map(d=>Object.assign({id:d.id},d.data()));
+      const [EV,TK,PL]=[await fresh("eventos"),await fresh("tarefas"),await fresh("plan_eventos")];
+      const porPlan={};EV.forEach(e=>{if(e.planId)porPlan[e.planId]=e;});const tk=new Set(TK.map(t=>t.id));let novos=0;
+      for(const x of PL){if(!["confirmado","realizado"].includes(x.etapa||"ideia")||!x.data)continue;const e=porPlan[x.id],dt=String(x.data).slice(0,10);
+        if(!e){if(dt<hoje())continue;const id="pl-"+x.id;if(EV.some(y=>y.id===id))continue;await col.doc(id).set(eventoDe(x));novos++;continue;}
+        // data mudou no planejamento: acompanha, se ninguém mudou a data do evento aqui
+        if(!e.excluido&&e.planData&&e.planData!==dt){const f={planData:dt};if(e.inicio===e.planData){f.inicio=dt;if(e.fim&&e.fim<dt)f.fim="";}
+          await col.doc(e.id).update(f);if(f.inicio)await syncTask(Object.assign({},e,f),e);}}
+      const EV2=(await Store.collection("eventos").get()).docs.map(d=>Object.assign({id:d.id},d.data()));
+      for(const e of EV2){if(e.excluido||e.tarefaId||!e.inicio||isPast(e)||tk.has(TID(e)))continue;
+        await Store.collection("tarefas").doc(TID(e)).set({titulo:"Evento · "+(e.nome||"Sem nome"),fase:"a_fazer",prioridade:"normal",inicio:ini0((e.checklist||[]).map(toSub)),entrega:e.inicio,responsaveis:e.responsaveis||[],
+          descricao:"Checklist do evento"+(e.local?" em "+e.local:"")+". As subtarefas são o checklist da página Eventos: marcar aqui marca lá também.",briefing:"",
+          subtarefas:(e.checklist||[]).map(toSub),eventoId:e.id,origem:"evento",criadoPor:me.email,criadoEm:new Date().toISOString(),historico:[]});
+        await col.doc(e.id).update({tarefaId:TID(e)});}
+      if(novos)toast(`${novos} evento${novos===1?"":"s"} do planejamento ${novos===1?"entrou":"entraram"} na página`);}
+    catch(err){console.warn("sincronização de eventos",err);}finally{syncing=false;}}
 
   Central.boot("eventos",user=>{me=user;col=Store.collection("eventos");
     try{selId=localStorage.getItem("eventos-sel");}catch(_){}
-    Store.collection("usuarios").onSnapshot(sn=>{users=sn.docs.map(d=>d.data()).filter(u=>u.email);render();});
+    Store.collection("usuarios").onSnapshot(sn=>{users=sn.docs.map(d=>d.data()).filter(u=>u.email);render();autoSync();});
     Store.collection("centros_custo").onSnapshot(sn=>{setorCentros=Custos.centros(sn.docs.map(d=>Object.assign({id:d.id},d.data())));});
-    col.onSnapshot(sn=>{events=Central.filtraOpta(sn.docs.map(d=>Object.assign({id:d.id},d.data())));
+    Store.collection("tarefas").onSnapshot(sn=>{tasks={};sn.docs.forEach(d=>{if(d.id.indexOf("evt-")===0)tasks[d.id]=Object.assign({id:d.id},d.data());});tasksOk=true;render();autoSync();});
+    Store.collection("plan_eventos").onSnapshot(sn=>{plan=sn.docs.map(d=>Object.assign({id:d.id},d.data()));planOk=true;autoSync();},()=>{});
+    col.onSnapshot(sn=>{allEv=sn.docs.map(d=>Object.assign({id:d.id},d.data()));evOk=true;events=Central.filtraOpta(allEv.filter(e=>!e.excluido));autoSync();
       if(!cur()){const nx=events.filter(e=>!isPast(e)).sort((a,b)=>(a.inicio||"").localeCompare(b.inicio||""))[0]||events[0];selId=nx?nx.id:null;}
       render();});
     render();});

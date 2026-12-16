@@ -142,7 +142,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--bg)}
 
 <script src="assets/js/config.js" charset="utf-8"></script>
 <script src="assets/js/marca.js" charset="utf-8"></script>
-<script src="assets/js/store.js?v=20261203b" charset="utf-8"></script>
+<script src="assets/js/store.js?v=20261216a" charset="utf-8"></script>
 <script src="assets/js/auth.js?v=20261202d" charset="utf-8"></script>
 <script src="assets/js/layout.js?v=20261203c" charset="utf-8"></script>
 <script src="assets/js/custos.js?v=20261203c" charset="utf-8"></script>
@@ -318,7 +318,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--bg)}
   function render(){renderPanel();renderList();}
   Central.boot("producao",user=>{me=user;
     Store.collection("usuarios").onSnapshot(sn=>{users=sn.docs.map(d=>d.data()).filter(u=>u.email).sort((a,b)=>(a.nome||"").localeCompare(b.nome||""));render();});
-    Store.collection("eventos").onSnapshot(sn=>{eventos=Central.filtraOpta(sn.docs.map(d=>Object.assign({id:d.id},d.data())));});
+    Store.collection("eventos").onSnapshot(sn=>{eventos=Central.filtraOpta(sn.docs.map(d=>Object.assign({id:d.id},d.data())).filter(e=>!e.excluido));});
     Store.collection("centros_custo").onSnapshot(sn=>{centros=Custos.centros(sn.docs.map(d=>Object.assign({id:d.id},d.data())));render();});
     col().onSnapshot(sn=>{pedidos=sn.docs.map(d=>Object.assign({id:d.id},d.data()));render();if(editing&&draft&&!$("overlay").hidden){const p=pedidos.find(x=>x.id===editing);if(p&&p.status!==draft.status)openForm(p);}});
     render();});

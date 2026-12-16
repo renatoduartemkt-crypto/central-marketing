@@ -338,7 +338,7 @@ td.tt{font-weight:600;max-width:340px}
 
 <script src="assets/js/config.js" charset="utf-8"></script>
 <script src="assets/js/marca.js" charset="utf-8"></script>
-<script src="assets/js/store.js?v=20261203b" charset="utf-8"></script>
+<script src="assets/js/store.js?v=20261216a" charset="utf-8"></script>
 <script src="assets/js/auth.js?v=20261202d" charset="utf-8"></script>
 <script src="assets/js/layout.js?v=20261203c" charset="utf-8"></script>
 <script src="assets/js/anexos.js" charset="utf-8"></script>
@@ -550,6 +550,7 @@ td.tt{font-weight:600;max-width:340px}
     const pj=t&&t.projeto,tv=travada(t),pb=$("pjBox");pb.hidden=!pj;pb.textContent="";
     if(pj)pb.append(`${pj.tipo==="campanha"?"Campanha":"Projeto"} ${pj.nome||""}${pj.onde?" · "+pj.onde:""}. `,el("a",{href:"campanhas.html"},"Ver"),
       tv?". Título e responsável são definidos pelo responsável pela Central. Para mudar uma data, informe o motivo do atraso ao salvar.":". Título, responsável e datas também mudam pelo editor do projeto.");
+    if(t&&t.eventoId){pb.hidden=false;pb.append("Tarefa de evento: as subtarefas são o checklist do evento e ficam iguais nas duas páginas. ",el("a",{href:"eventos.html",onclick:()=>{try{localStorage.setItem("eventos-sel",t.eventoId);}catch(_){}}},"Abrir evento"));}
     $("iTitulo").readOnly=tv;document.querySelectorAll("input[name=resp]").forEach(i=>i.disabled=tv);
     $("secTransf").hidden=tv;$("secRep").hidden=!!pj;if(tv)$("delArea").textContent="";
     $("overlay").hidden=false; setTimeout(()=>$("iTitulo").focus(),40);}
