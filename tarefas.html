@@ -154,6 +154,16 @@ td.tt{font-weight:600;max-width:340px}
 .opt input:checked+span{border-color:var(--pc,var(--accent));background:var(--pb,var(--accent-soft));color:var(--pc,var(--accent))}
 .opt input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
 .opt .av{margin:0;width:20px;height:20px;font-size:9px;border:0}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.tools .btn{min-height:36px;padding:6px 12px;font-size:13.5px}
+.tools .n{background:var(--surface-2);border-radius:999px;padding:0 7px;font-size:12px}
+dialog.pop{border:0;border-radius:14px;padding:0;width:min(560px,calc(100% - 24px));max-height:calc(100% - 40px);box-shadow:0 20px 60px rgba(0,0,0,.3);color:var(--fg);background:var(--surface)}
+dialog.pop::backdrop{background:rgba(15,20,30,.45)}
+dialog.pop>.sec{border:0;padding:16px 18px 18px}
+.pop-x{position:absolute;top:10px;right:10px;border:0;background:var(--surface-2);border-radius:8px;width:32px;height:32px;font-size:17px;cursor:pointer;color:var(--fg)}
+.panel .st-row textarea.st-txt,.panel .st-new textarea.st-txt{min-height:34px;resize:none}
+dialog.pop>.sec h3{padding-right:40px;flex-wrap:wrap;justify-content:flex-start}
+.lnk{border:0;background:none;color:var(--accent);font:inherit;font-weight:700;font-size:13px;cursor:pointer;padding:0}
 .sec{border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px}
 .sec h3{font-size:14.5px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .sec h3 small{font-weight:500;color:var(--muted);font-size:12px}
@@ -169,20 +179,21 @@ td.tt{font-weight:600;max-width:340px}
 .rp-tag{font-size:11px;font-weight:700;color:var(--accent);margin-left:4px}
 .st-bar{height:6px;border-radius:99px;background:var(--surface-2);overflow:hidden}.st-bar i{display:block;height:100%;background:var(--ok,#2e9e5b);border-radius:99px}
 .st-list{display:flex;flex-direction:column;gap:6px}
-.st-row{display:grid;grid-template-columns:22px minmax(0,1fr) 30px;gap:6px 8px;align-items:start;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
-.st-row>input[type=checkbox],.st-row>.x{margin-top:6px}
-.st-meta{grid-column:2/3;display:flex;flex-wrap:wrap;gap:6px}
-.st-meta input[type=date]{width:150px}.st-meta select{flex:1 1 170px;max-width:240px}
-.st-txt{width:100%;min-height:38px;resize:vertical;overflow:hidden;line-height:1.4;font:inherit}
+.st-row{display:grid;grid-template-columns:22px minmax(0,1fr) 138px 150px 28px;gap:6px;align-items:center;padding:4px 6px;border-bottom:1px solid var(--line)}
+.st-row:last-child{border-bottom:0}
+.st-row>.x{order:5}.st-meta{display:contents}
+.st-meta input[type=date],.st-meta select{width:100%;min-width:0}
+.st-txt{width:100%;min-height:34px;resize:none;overflow:hidden;line-height:1.4;font:inherit}
+.st-row .st-txt{border-color:transparent;background:transparent}.st-row .st-txt:hover,.st-row .st-txt:focus{border-color:var(--line);background:var(--surface)}
 .st-row input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--accent);cursor:pointer}
-.panel .st-row textarea,.panel .st-row input[type=date],.panel .st-row select,.panel .st-new textarea{padding:7px 9px;font-size:13.5px}
+.panel .st-row textarea,.panel .st-row input[type=date],.panel .st-row select,.panel .st-new textarea{padding:6px 8px;font-size:13.5px}
 .st-row.ok .st-txt{text-decoration:line-through;color:var(--muted)}
 .st-row.late input[type=date]{border-color:var(--bad);color:var(--bad)}
 .st-row .x{width:28px;height:28px;font-size:16px}
-.st-new{display:grid;grid-template-columns:150px minmax(0,240px) auto;gap:6px;align-items:center;border-top:1px dashed var(--line);padding-top:10px}
-.st-new .st-txt{grid-column:1/-1;min-height:64px}
+.st-new{display:grid;grid-template-columns:minmax(0,1fr) 138px 150px auto;gap:6px;align-items:center;border-top:1px dashed var(--line);padding-top:10px}
+.st-new .st-txt{min-height:38px}
 .stk{font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap}.stk.late{color:var(--bad)}.stk.all{color:var(--ok,#2e9e5b)}
-@media (max-width:640px){.st-new{grid-template-columns:1fr}.st-meta input[type=date],.st-meta select{flex:1 1 100%;max-width:none;width:auto}}
+@media (max-width:640px){.st-new{grid-template-columns:1fr 1fr}.st-new .st-txt{grid-column:1/-1}.st-row{grid-template-columns:22px minmax(0,1fr) 28px}.st-row .st-txt{grid-column:2/3}.st-meta input[type=date],.st-meta select{grid-column:2/3}}
 .comments{display:flex;flex-direction:column;gap:10px}
 .cm{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px}
 .cm .av{margin:0;width:28px;height:28px;font-size:10.5px;border:0}
@@ -265,27 +276,32 @@ td.tt{font-weight:600;max-width:340px}
         <label for="iEnt">Data de entrega</label><input type="date" id="iEnt">
         <span class="lab">Responsáveis</span><div class="opts" id="oResp"></div>
       </div>
-      <div class="field"><label for="iDesc">Descrição</label><textarea id="iDesc" maxlength="2000" placeholder="O que precisa ser feito"></textarea></div>
-      <div class="field"><label for="iBrief">Briefing</label><textarea id="iBrief" maxlength="6000" style="min-height:120px" placeholder="Objetivo, público, referências, peças, prazos, links..."></textarea></div>
+      <div class="field"><label for="iDesc" style="display:flex;justify-content:space-between">Descrição <button type="button" class="lnk" id="bBrief">+ Briefing</button></label><textarea id="iDesc" maxlength="2000" placeholder="O que precisa ser feito"></textarea></div>
+      <div class="field" id="fBrief"><label for="iBrief">Briefing</label><textarea id="iBrief" maxlength="6000" style="min-height:120px" placeholder="Objetivo, público, referências, peças, prazos, links..."></textarea></div>
 
-      <div class="sec" id="secAnx">
+      <div class="tools" id="tools">
+        <button type="button" class="btn" id="bAnx">📎 Anexos <span class="n" id="anxN" hidden></span></button>
+        <button type="button" class="btn" id="bRep">↻ Repetir</button>
+        <button type="button" class="btn" id="bTransf">⇄ Transferir</button>
+      </div>
+      <dialog class="pop" id="secAnx"><button type="button" class="pop-x" data-close aria-label="Fechar">×</button><div class="sec">
         <h3>Anexos <small id="anxInfo">artes, briefings, comprovantes</small></h3>
         <div id="anxBox"></div>
-      </div>
+      </div></dialog>
 
       <div class="sec" id="secSub">
         <h3>Subtarefas <small id="stInfo">checklist com data e responsável</small></h3>
         <div class="st-bar" id="stBar" hidden><i></i></div>
         <div class="st-list" id="stList"></div>
         <div class="st-new">
-          <textarea id="stTxt" class="st-txt" rows="2" maxlength="1000" placeholder="Nova subtarefa: descreva a etapa (Enter adiciona, Shift+Enter quebra linha)" aria-label="Nova subtarefa"></textarea>
+          <textarea id="stTxt" class="st-txt" rows="1" maxlength="1000" placeholder="Nova subtarefa (Enter adiciona)" aria-label="Nova subtarefa"></textarea>
           <input type="date" id="stData" aria-label="Data da subtarefa">
           <select id="stResp" aria-label="Responsável pela subtarefa"></select>
           <button class="btn" type="button" id="stAdd">+ Adicionar</button>
         </div>
       </div>
 
-      <div class="sec" id="secRep">
+      <dialog class="pop" id="secRep"><button type="button" class="pop-x" data-close aria-label="Fechar">×</button><div class="sec">
         <h3>Repetir tarefa <small>cria cópias desta tarefa em outras datas, com os mesmos responsáveis, prioridade, descrição e briefing</small></h3>
         <div class="rp-modos" role="radiogroup" aria-label="Como repetir">
           <label><input type="radio" name="rpModo" value="datas" checked> Datas específicas</label>
@@ -307,9 +323,9 @@ td.tt{font-weight:600;max-width:340px}
         <p class="rp-prev" id="rpPrev"></p>
         <div><button class="btn primary" type="button" id="rpBtn">Criar repetições</button></div>
         <p class="hint" id="rpHint"></p>
-      </div>
+      </div></dialog>
 
-      <div class="sec" id="secTransf">
+      <dialog class="pop" id="secTransf"><button type="button" class="pop-x" data-close aria-label="Fechar">×</button><div class="sec">
         <h3>Transferir tarefa <small>passa a tarefa de um colaborador para outro e muda a fase</small></h3>
         <div class="tr3">
           <div class="field"><label for="tDe">De</label><select id="tDe"></select></div>
@@ -319,7 +335,7 @@ td.tt{font-weight:600;max-width:340px}
         <div class="field"><label for="tNota">Observação da transferência</label><input type="text" id="tNota" maxlength="300" placeholder="Ex.: arte aprovada, seguir com a programação"></div>
         <div><button class="btn" type="button" id="tBtn">Transferir</button></div>
         <p class="hint" id="tHint"></p>
-      </div>
+      </div></dialog>
 
       <div class="sec">
         <h3>Comentários <small id="cCount"></small></h3>
@@ -552,21 +568,38 @@ td.tt{font-weight:600;max-width:340px}
       tv?". Título e responsável são definidos pelo responsável pela Central. Para mudar uma data, informe o motivo do atraso ao salvar.":". Título, responsável e datas também mudam pelo editor do projeto.");
     if(t&&t.eventoId){pb.hidden=false;pb.append("Tarefa de evento: as subtarefas são o checklist do evento e ficam iguais nas duas páginas. ",el("a",{href:"eventos.html",onclick:()=>{try{localStorage.setItem("eventos-sel",t.eventoId);}catch(_){}}},"Abrir evento"));}
     $("iTitulo").readOnly=tv;document.querySelectorAll("input[name=resp]").forEach(i=>i.disabled=tv);
-    $("secTransf").hidden=tv;$("secRep").hidden=!!pj;if(tv)$("delArea").textContent="";
-    $("overlay").hidden=false; setTimeout(()=>$("iTitulo").focus(),40);}
-  function closeTask(){$("overlay").hidden=true;editingId=null;}
-  $("closeBtn").onclick=closeTask;$("newBtn").onclick=()=>openTask(null);
+    $("bTransf").hidden=tv;$("bRep").hidden=!!pj;if(tv)$("delArea").textContent="";
+    $("fBrief").hidden=!(t&&t.briefing);$("bBrief").hidden=!$("fBrief").hidden;
+    $("overlay").hidden=false; snap0=formSnap(); setTimeout(()=>$("iTitulo").focus(),40);}
+  // fechar o painel salva o que mudou (não perde o que foi digitado)
+  let snap0="",fechando=false;
+  const formSnap=()=>JSON.stringify([$("iTitulo").value.trim(),$("iFase").value,(document.querySelector("input[name=pri]:checked")||{}).value||"",$("iIni").value,$("iEnt").value,
+    [...document.querySelectorAll("input[name=resp]:checked")].map(i=>i.value),$("iDesc").value.trim(),$("iBrief").value.trim()]);
+  async function closeTask(force){if($("overlay").hidden)return;
+    if(force!==true&&formSnap()!==snap0){if(fechando)return;
+      if(!editingId&&!$("iTitulo").value.trim()){if(!confirm("A tarefa ainda não tem nome. Descartar o que foi preenchido?"))return $("iTitulo").focus();}
+      else{fechando=true;const ok=await salvar();fechando=false;if(!ok)return;}}
+    document.querySelectorAll("dialog.pop[open]").forEach(d=>d.close());$("overlay").hidden=true;editingId=null;}
+  $("closeBtn").onclick=()=>closeTask();$("newBtn").onclick=()=>openTask(null);
   $("overlay").addEventListener("click",e=>{if(e.target===$("overlay"))closeTask();});
-  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("overlay").hidden)closeTask();});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("overlay").hidden&&!document.querySelector("dialog.pop[open]"))closeTask();});
+  // pop-ups de anexos, repetir e transferir
+  const abrirPop=id=>{const d=$(id);if(!d.open)d.showModal();};
+  $("bAnx").onclick=()=>{if(!editingId)return toast("Salve a tarefa antes de anexar arquivos.");abrirPop("secAnx");};
+  $("bRep").onclick=()=>{if(!editingId)return toast("Salve a tarefa antes de repetir.");abrirPop("secRep");};
+  $("bTransf").onclick=()=>{if(!editingId)return toast("Salve a tarefa antes de transferir.");abrirPop("secTransf");};
+  document.querySelectorAll("dialog.pop").forEach(d=>{d.querySelector("[data-close]").onclick=()=>d.close();d.addEventListener("click",e=>{if(e.target===d)d.close();});});
+  $("bBrief").onclick=()=>{$("fBrief").hidden=false;$("bBrief").hidden=true;$("iBrief").focus();};
   function renderDel(confirm){const a=$("delArea");a.textContent="";if(!editingId)return;
     if(!confirm){a.append(el("button",{class:"btn danger",type:"button",onclick:()=>renderDel(true)},"Excluir"));return;}
     const t=tasks.find(x=>x.id===editingId)||{};const ref=x=>x.entrega||x.inicio||"";
     const prox=t.serie?tasks.filter(x=>x.serie===t.serie&&x.id!==t.id&&ref(x)>=ref(t)):[];
-    a.append(el("div",{class:"confirm"},"Excluir esta tarefa?",el("button",{class:"btn danger",type:"button",onclick:async()=>{await col.doc(editingId).delete();closeTask();toast("Tarefa excluída");}},prox.length?"Só esta":"Sim, excluir"),
-      prox.length?el("button",{class:"btn danger",type:"button",onclick:async()=>{const ids=[editingId].concat(prox.map(x=>x.id));closeTask();for(const id of ids)await col.doc(id).delete();toast(`${ids.length} tarefas excluídas`);}},`Esta e as próximas ${prox.length} repetições`):null,
+    a.append(el("div",{class:"confirm"},"Excluir esta tarefa?",el("button",{class:"btn danger",type:"button",onclick:async()=>{await col.doc(editingId).delete();closeTask(true);toast("Tarefa excluída");}},prox.length?"Só esta":"Sim, excluir"),
+      prox.length?el("button",{class:"btn danger",type:"button",onclick:async()=>{const ids=[editingId].concat(prox.map(x=>x.id));closeTask(true);for(const id of ids)await col.doc(id).delete();toast(`${ids.length} tarefas excluídas`);}},`Esta e as próximas ${prox.length} repetições`):null,
       el("button",{class:"btn",type:"button",onclick:()=>renderDel(false)},"Não")));}
 
-  $("form").addEventListener("submit",async e=>{e.preventDefault();const err=m=>{$("formErr").textContent=m;$("formErr").hidden=false;};
+  $("form").addEventListener("submit",e=>{e.preventDefault();salvar();});
+  async function salvar(){const err=m=>{$("formErr").textContent=m;$("formErr").hidden=false;$("formErr").scrollIntoView({block:"nearest"});return false;};
     const titulo=$("iTitulo").value.trim(); if(!titulo)return err("Dê um nome para a tarefa.");
     const ini_=$("iIni").value, ent=$("iEnt").value; if(ini_&&ent&&ent<ini_)return err("A data de entrega precisa ser depois do início.");
     const body={titulo,fase:$("iFase").value,prioridade:(document.querySelector("input[name=pri]:checked")||{}).value||"normal",inicio:ini_,entrega:ent,
@@ -582,8 +615,9 @@ td.tt{font-weight:600;max-width:340px}
         if(H.length)body.historico=(t.historico||[]).concat(H);
         await col.doc(editingId).update(body);toast("Tarefa salva");}
       else{body.criadoPor=me.email;body.comentarios=[];body.historico=[histItem({tipo:"criada"})];const r=await col.add(body);editingId=r.id;toast("Tarefa criada");
-        const t=Object.assign({id:r.id},body);anxLoad(t);rpReset(t);syncTransfer(t);renderComments(t);renderHist(t);renderMeta(t);renderDel();}}
-    catch(_){err("Não foi possível salvar. Tente de novo.");}finally{btn.disabled=false;}});
+        const t=Object.assign({id:r.id},body);anxLoad(t);rpReset(t);syncTransfer(t);renderComments(t);renderHist(t);renderMeta(t);renderDel();}
+      $("formErr").hidden=true;snap0=formSnap();return true;}
+    catch(_){return err("Não foi possível salvar. Tente de novo.");}finally{btn.disabled=false;}}
 
   $("cBtn").onclick=async()=>{const txt=$("cTxt").value.trim();if(!txt||!editingId)return;const t=tasks.find(x=>x.id===editingId);
     const cs=(t.comentarios||[]).concat([{id:uid(),autor:me.email,texto:txt,em:new Date().toISOString()}]);
@@ -592,14 +626,14 @@ td.tt{font-weight:600;max-width:340px}
     if(!para)return toast("Escolha para quem transferir.");if(de===para)return toast("Escolha um colaborador diferente.");
     const resp=(t.responsaveis||[]).filter(e=>e!==de);if(!resp.includes(para))resp.push(para);
     await patch(t,{responsaveis:resp,fase},{tipo:"transferencia",de,para,faseDe:t.fase,fasePara:fase,nota});
-    $("iFase").value=fase;buildRespOpts(resp);$("tNota").value="";toast(`Transferida para ${userName(para)}`);
+    $("iFase").value=fase;buildRespOpts(resp);$("tNota").value="";toast(`Transferida para ${userName(para)}`);$("secTransf").close();snap0=formSnap();
     const nt=Object.assign({},t,{responsaveis:resp,fase});syncTransfer(nt);};
 
   /* ---------- anexos (arquivos guardados numa pasta privada do Drive) ---------- */
   function anxLoad(t){const box=$("anxBox");box.textContent="";
-    if(!t||!t.id){$("anxInfo").textContent="artes, briefings, comprovantes";return;}
+    if(!t||!t.id){$("anxInfo").textContent="artes, briefings, comprovantes";$("anxN").hidden=true;return;}
     const atual=()=>tasks.find(x=>x.id===t.id)||t;
-    const info=()=>{const n=(atual().anexos||[]).length;$("anxInfo").textContent=n?`${n} arquivo${n===1?"":"s"}`:"artes, briefings, comprovantes";};
+    const info=()=>{const n=(atual().anexos||[]).length;$("anxInfo").textContent=n?`${n} arquivo${n===1?"":"s"}`:"artes, briefings, comprovantes";$("anxN").textContent=n;$("anxN").hidden=!n;};
     box.append(Anexos.widget({lista:()=>atual().anexos||[],podeEditar:true,ref:"tarefa: "+(t.titulo||""),nome:userName,aviso:toast,
       salvar:async L=>{const x=atual();x.anexos=L;t.anexos=L;await col.doc(t.id).update({anexos:L});info();renderAnx();}}));info();}
   const renderAnx=()=>{try{render();}catch(_){}};
@@ -628,7 +662,7 @@ td.tt{font-weight:600;max-width:340px}
           el("select",{"aria-label":"Responsável",onchange:e=>{x.resp=e.target.value;stSave();}},...stOpts(x.resp)))));});
     requestAnimationFrame(()=>L.querySelectorAll(".st-txt").forEach(stGrow));}
   // campo de texto da subtarefa: várias linhas, cresce conforme o conteúdo
-  const stGrow=t=>{t.style.height="auto";t.style.height=Math.max(38,t.scrollHeight+2)+"px";};
+  const stGrow=t=>{t.style.height="auto";t.style.height=Math.max(34,t.scrollHeight+2)+"px";};
   function stArea(x){const t=el("textarea",{class:"st-txt",rows:"1",maxlength:"1000","aria-label":"Subtarefa"});t.value=x.texto||"";
     t.addEventListener("input",()=>{x.texto=t.value;stGrow(t);stSaveLater();});
     t.addEventListener("change",()=>{x.texto=t.value.trim()||x.texto;clearTimeout(stTimer);stSave();});return t;}
