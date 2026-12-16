@@ -90,6 +90,24 @@ textarea{min-height:70px;resize:vertical}
 .del:hover{background:var(--bad-bg);color:var(--bad)}
 .prog{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
 .prog .mini{flex:1;height:8px}
+/* checklist: edição da linha */
+.ci .tx.ed{cursor:text}.ci .tx.ed:hover{text-decoration:underline dotted;text-underline-offset:3px}
+.ced{display:grid;grid-template-columns:minmax(0,1fr) 150px minmax(0,190px) auto auto;gap:8px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line);background:var(--surface-2);border-radius:8px}
+.edit{border:0;background:transparent;color:var(--muted);font-size:14px;cursor:pointer;border-radius:6px;width:30px;height:30px}
+.edit:hover{background:var(--surface-2);color:var(--fg)}
+.ci{grid-template-columns:28px minmax(0,1fr) auto auto 30px 30px}
+@media(max-width:700px){.ced{grid-template-columns:1fr 1fr}.ced input[type=text]{grid-column:1/-1}}
+/* orçamentos: categorias em tags */
+.tags{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.tag{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 12px;cursor:pointer;font:inherit;color:var(--fg);text-align:left;min-width:120px}
+.tag b{font-size:13.5px;display:flex;gap:6px;align-items:center}.tag small{font-size:11.5px;color:var(--muted)}
+.tag .ok{color:var(--ok);font-style:normal;font-weight:800}
+.tag[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft,rgba(224,69,43,.15))}
+.tag.add{border-style:dashed;color:var(--muted);justify-content:center;font-weight:700;font-size:13.5px}
+.sugs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.sug{border:1px solid var(--line);background:var(--surface-2);border-radius:999px;padding:5px 11px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--fg)}
+.sug:hover{border-color:var(--accent)}
+.sugs input{width:200px}
 /* orçamentos */
 .items{display:flex;flex-direction:column;gap:14px}
 .oi{border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
@@ -440,12 +458,22 @@ tbody tr:last-child td{border-bottom:0}
     void al;}
 
   // CHECKLIST
-  function ckRow(e,i){const s=isPast(e)&&!i.feito?{c:"",t:"Não feito"}:dueState(i);
+  let ckEdit=null;
+  const respOpts=v=>[el("option",{value:""},"Sem responsável")].concat(users.slice().sort((a,b)=>(a.nome||a.email).localeCompare(b.nome||b.email)).map(u=>el("option",{value:u.email,selected:u.email===v?true:null},u.nome||u.email)));
+  function ckEditRow(e,i){const tx=el("input",{type:"text",id:"ceTx",value:i.texto||"",maxlength:"200","aria-label":"Tarefa"}),pz=el("input",{type:"date",id:"cePz",value:i.prazo||"","aria-label":"Prazo"}),
+      rs=el("select",{id:"ceRs","aria-label":"Responsável"},...respOpts(i.resp));
+    const salvar=ev=>{if(ev)ev.preventDefault();const t=tx.value.trim();if(!t){tx.focus();return toast("Escreva a tarefa.");}ckEdit=null;
+      mutate("checklist",a=>{const x=a.find(y=>y.id===i.id);if(x)Object.assign(x,{texto:t,prazo:pz.value,resp:rs.value});},"Tarefa atualizada");};
+    const f=el("form",{class:"ced",novalidate:true,onsubmit:salvar,onkeydown:ev=>{if(ev.key==="Escape"){ev.stopPropagation();ckEdit=null;renderEv();}}},tx,pz,rs,
+      el("button",{class:"btn primary",type:"submit"},"Salvar"),el("button",{class:"btn",type:"button",onclick:()=>{ckEdit=null;renderEv();}},"Cancelar"));
+    requestAnimationFrame(()=>{if(document.body.contains(tx)&&document.activeElement!==tx)tx.focus();});return f;}
+  function ckRow(e,i){if(ckEdit===i.id)return ckEditRow(e,i);const s=isPast(e)&&!i.feito?{c:"",t:"Não feito"}:dueState(i);const editar=()=>{ckEdit=i.id;renderEv();};
     return el("div",{class:"ci"+(i.feito?" done":"")},
       el("input",{type:"checkbox",checked:i.feito?true:null,"aria-label":"Concluída: "+i.texto,onchange:ev=>{const v=ev.target.checked;mutate("checklist",a=>{const x=a.find(y=>y.id===i.id);if(x){x.feito=v;x.feitoEm=v?new Date().toISOString():"";x.feitoPor=v?me.email:"";}},v?"Tarefa concluída":"Tarefa reaberta");}}),
-      el("span",{class:"tx"},i.texto),
+      el("span",{class:"tx ed",title:"Clique para editar",onclick:editar},i.texto),
       el("span",{class:"due "+s.c,title:i.prazo?"Prazo "+fd(i.prazo):""},i.feito?"Feito "+(i.feitoEm?fds(i.feitoEm.slice(0,10)):""):s.t),
       el("span",{class:"who2",title:i.resp?userName(i.resp):""},i.resp?userName(i.resp):"—"),
+      el("button",{type:"button",class:"edit","aria-label":"Editar tarefa",title:"Editar texto, prazo e responsável",onclick:editar},"✎"),
       el("button",{type:"button",class:"del","aria-label":"Excluir tarefa",title:"Excluir tarefa",onclick:()=>mutate("checklist",a=>{const k=a.findIndex(y=>y.id===i.id);if(k>=0)a.splice(k,1);},"Tarefa excluída")},"×"));}
   let ckShow="pend";
   function tCheck(e,body){const ck=ckOf(e),done=ck.filter(i=>i.feito).length;
@@ -468,14 +496,29 @@ tbody tr:last-child td{border-bottom:0}
   const tplItems=(data,resp,curto)=>(curto?TPL_CURTO:TPL).map(([t,d])=>{const p=addD(data,d);return{id:uid(),texto:t,prazo:d<=0&&p<hoje()?hoje():p,resp:resp||"",feito:false};});
 
   // ORÇAMENTOS (calculadora de cotações)
-  function tOrc(e,body){
-    const intro=el("section",{class:"card"},el("div",{class:"ch"},el("h2",null,"Calculadora de orçamentos"),el("button",{class:"btn primary",type:"button",onclick:()=>{const it={id:uid(),item:"",qtd:1,unidade:"un",cotacoes:[{id:uid(),fornecedor:"",unit:0,frete:0,desconto:0,cond:""},{id:uid(),fornecedor:"",unit:0,frete:0,desconto:0,cond:""}]};
-        mutate("orcamentos",a=>a.push(it));const n=document.querySelector(`[data-it="${it.id}"] input.nm`);if(n){n.focus();n.scrollIntoView({block:"center"});}}},"+ Item para orçar")),
-      el("p",{class:"hint",style:"margin:0"},"Para cada item (ex.: buffet, som, brindes), preencha o fornecedor e o valor de cada orçamento. O sistema soma frete e desconta descontos, e marca o mais barato em verde."));
-    body.append(intro);
-    const its=e.orcamentos||[];
-    if(!its.length){body.append(el("div",{class:"empty"},el("strong",null,"Nenhum item em cotação"),"Clique em “+ Item para orçar”. Cada item já vem com 2 linhas de orçamento; use “+ Orçamento” se a cidade tiver mais fornecedores."));return;}
-    const box=el("div",{class:"items"});its.forEach(it=>box.append(itemCard(e,it)));body.append(box);}
+  // categorias sugeridas para orçar (viram tags); o nome é livre
+  const CAT_ORC=["Local / espaço","Buffet / alimentação","Bebidas","Decoração","Som e luz","Atrações / palestrante","Estrutura e montagem","Material gráfico","Brindes","Fotografia e vídeo","Transporte","Hospedagem","Equipe / staff"];
+  let orcSel=null,orcAdd=false;
+  const vazioQ=()=>({id:uid(),fornecedor:"",unit:0,frete:0,desconto:0,cond:""});
+  function novaCat(nome){nome=(nome||"").trim();if(!nome)return toast("Escreva o nome da categoria.");const e=cur();
+    const ja=(e.orcamentos||[]).find(x=>sem(x.item)===sem(nome));if(ja){orcSel=ja.id;orcAdd=false;renderEv();return;}
+    const it={id:uid(),item:nome,qtd:1,unidade:"un",cotacoes:[vazioQ()]};orcSel=it.id;orcAdd=false;
+    mutate("orcamentos",a=>a.push(it),"Categoria adicionada");requestAnimationFrame(()=>{const n=document.querySelector(`[data-it="${it.id}"] tbody input`);if(n)n.focus();});}
+  function tOrc(e,body){const its=e.orcamentos||[];if(!its.some(x=>x.id===orcSel))orcSel=its[0]?its[0].id:null;
+    const tags=el("div",{class:"tags",role:"group","aria-label":"Categorias orçadas"});
+    its.forEach(it=>{const st=quoteStats(it),n=(it.cotacoes||[]).filter(q=>(q.fornecedor||"").trim()).length,ch=(it.cotacoes||[]).find(q=>q.escolhido);
+      tags.append(el("button",{type:"button",class:"tag","aria-pressed":String(it.id===orcSel),onclick:()=>{orcSel=it.id;renderEv();}},
+        el("b",null,it.item||"Sem categoria",ch?el("i",{class:"ok",title:"Fornecedor escolhido: "+ch.fornecedor},"✓"):null),
+        el("small",null,n?`${n} fornecedor${n===1?"":"es"}`+(st?` · a partir de ${brl(st.best.t)}`:""):"sem orçamento")));});
+    tags.append(el("button",{type:"button",class:"tag add","aria-expanded":String(orcAdd),onclick:()=>{orcAdd=!orcAdd;renderEv();if(orcAdd)requestAnimationFrame(()=>$("catNova")&&$("catNova").focus());}},"+ Categoria"));
+    const card=el("section",{class:"card"},el("div",{class:"ch"},el("h2",null,"Orçamentos"),el("span",{class:"hint"},"Escolha a categoria e adicione quantos fornecedores quiser. O mais barato fica em verde.")),tags);
+    if(orcAdd||!its.length){const usadas=new Set(its.map(x=>sem(x.item)));const inp=el("input",{type:"text",id:"catNova",maxlength:"60",placeholder:"Outra categoria","aria-label":"Nova categoria",onkeydown:ev=>{if(ev.key==="Enter"){ev.preventDefault();novaCat(ev.target.value);}}});
+      card.append(el("div",{class:"sugs"},el("span",{class:"hint",style:"margin-right:4px"},"Adicionar:"),...CAT_ORC.filter(c=>!usadas.has(sem(c))).map(c=>el("button",{type:"button",class:"sug",onclick:()=>novaCat(c)},c)),
+        inp,el("button",{class:"btn",type:"button",onclick:()=>novaCat(inp.value)},"Adicionar")));}
+    body.append(card);
+    const it=its.find(x=>x.id===orcSel);
+    if(!it){body.append(el("div",{class:"empty"},el("strong",null,"Nenhuma categoria orçada"),"Clique numa categoria acima (ex.: Buffet / alimentação) e lance os fornecedores."));return;}
+    body.append(itemCard(e,it));}
   function setIt(itId,fn){const e=cur();const it=(e.orcamentos||[]).find(x=>x.id===itId);if(!it)return;fn(it);clearTimeout(setIt.t);setIt.t=setTimeout(()=>save(e.id,{orcamentos:e.orcamentos}),350);}
   function itemCard(e,it){
     const tb=el("tbody");
@@ -484,7 +527,7 @@ tbody tr:last-child td{border-bottom:0}
         const ok=(q.fornecedor||"").trim()&&(+q.unit||0)>0;tr.querySelector(".tot").textContent=ok?brl(qTotal(it,q)):"—";
         const best=st&&st.n>1&&st.best.q.id===q.id;tr.classList.toggle("best",!!best);const bd=tr.querySelector(".bd");bd.textContent="";if(best)bd.append(el("span",{class:"badge"},"MAIS BARATO"));if(q.escolhido)bd.append(el("span",{class:"badge ch"},"ESCOLHIDO"));});
       res.textContent="";
-      if(!st)res.append(el("span",{class:"hint"},"Preencha fornecedor e valor de pelo menos dois orçamentos para comparar."));
+      if(!st)res.append(el("span",{class:"hint"},(it.cotacoes||[]).length?"Preencha o fornecedor e o valor para comparar.":"Nenhum fornecedor ainda. Clique em “+ Fornecedor”."));
       else if(st.n===1)res.append(el("span",null,"Só há 1 orçamento: ",el("b",null,st.best.q.fornecedor)," · ",el("b",null,brl(st.best.t)),". Adicione outro para comparar."));
       else res.append(el("span",{class:"win"},"✓ Mais barato: "+st.best.q.fornecedor),el("span",null,"Total ",el("b",null,brl(st.best.t))),
         el("span",null,"Economia de ",el("b",null,brl(st.eco))," (",pct(st.worst.t?st.eco/st.worst.t*100:0),") frente ao mais caro (",st.worst.q.fornecedor,")"),
@@ -506,20 +549,20 @@ tbody tr:last-child td{border-bottom:0}
       return tr;};
     (it.cotacoes||[]).forEach(q=>tb.append(row(q)));
     const card=el("article",{class:"oi","data-it":it.id},
-      el("div",{class:"oih"},el("input",{type:"text",class:"nm",value:it.item||"",placeholder:"O que está sendo orçado? Ex.: Buffet para 120 pessoas","aria-label":"Item orçado",maxlength:"120",oninput:ev=>setIt(it.id,x=>{x.item=ev.target.value;})}),
+      el("div",{class:"oih"},el("input",{type:"text",class:"nm",value:it.item||"",placeholder:"Nome da categoria","aria-label":"Categoria",maxlength:"60",title:"Nome da categoria (aparece na tag)",oninput:ev=>setIt(it.id,x=>{x.item=ev.target.value;}),onchange:()=>renderEv()}),
         el("label",{class:"q"},"Quantidade",el("input",{type:"text",inputmode:"decimal",value:String(it.qtd||1).replace(".",","),"aria-label":"Quantidade",oninput:ev=>{const v=parseBR(ev.target.value)||1;setIt(it.id,x=>{x.qtd=v;});it.qtd=v;refresh();}})),
         el("label",{class:"q"},"Unidade",el("input",{type:"text",class:"un",value:it.unidade||"",maxlength:"20",placeholder:"un, pessoa, diária","aria-label":"Unidade",oninput:ev=>setIt(it.id,x=>{x.unidade=ev.target.value;})}))),
       el("div",{class:"tw"},el("table",{class:"qt"},el("thead",null,el("tr",null,el("th",null,"Fornecedor"),el("th",{class:"r"},"Valor unitário (R$)"),el("th",{class:"r"},"Frete / taxas (R$)"),el("th",{class:"r"},"Desconto (R$)"),el("th",{class:"r"},"Total"),el("th",null,"Condição / prazo"),el("th",null,"Orçamento anexado"),el("th",null,""))),tb)),
       res,
-      el("div",{class:"oif"},el("div",{style:"display:flex;gap:8px;flex-wrap:wrap"},el("button",{class:"btn",type:"button",onclick:()=>{const q={id:uid(),fornecedor:"",unit:0,frete:0,desconto:0,cond:""};setIt(it.id,x=>x.cotacoes.push(Object.assign({},q)));it.cotacoes=(it.cotacoes||[]).concat([q]);const tr=row(q);tb.append(tr);refresh();tr.querySelector("input").focus();}},"+ Orçamento"),
+      el("div",{class:"oif"},el("div",{style:"display:flex;gap:8px;flex-wrap:wrap"},el("button",{class:"btn",type:"button",onclick:()=>{const q=vazioQ();setIt(it.id,x=>x.cotacoes.push(Object.assign({},q)));it.cotacoes=(it.cotacoes||[]).concat([q]);const tr=row(q);tb.append(tr);refresh();tr.querySelector("input").focus();}},"+ Fornecedor"),
         el("button",{class:"btn",type:"button",onclick:()=>{const q=(it.cotacoes||[]).find(z=>z.escolhido);if(!q)return toast("Marque um fornecedor como escolhido primeiro.");
           if((cur().contratos||[]).some(x=>x.origem===it.id))return toast("Já existe um contrato para este item. Veja em Verba e custos → Contratos.");
           mutate("contratos",a=>a.push({id:uid(),fornecedor:q.fornecedor,centro:"",objeto:it.item||"",valor:qTotal(it,q),data:hoje(),aditivos:[],origem:it.id,criadoPor:me.email}),"Contrato criado em Verba e custos → Contratos");}},"Criar contrato com o escolhido")),
         delItem(e,it)));
     refresh();return card;}
   function delItem(e,it){const w=el("div",{class:"confirm"});const draw=c=>{w.textContent="";
-      if(!c)w.append(el("button",{class:"btn danger",type:"button",onclick:()=>draw(true)},"Excluir item"));
-      else w.append("Excluir este item e seus orçamentos?",el("button",{class:"btn danger",type:"button",onclick:()=>mutate("orcamentos",a=>{const k=a.findIndex(x=>x.id===it.id);if(k>=0)a.splice(k,1);},"Item excluído")},"Sim, excluir"),el("button",{class:"btn",type:"button",onclick:()=>draw(false)},"Não"));};
+      if(!c)w.append(el("button",{class:"btn danger",type:"button",onclick:()=>draw(true)},"Excluir categoria"));
+      else w.append("Excluir esta categoria e seus orçamentos?",el("button",{class:"btn danger",type:"button",onclick:()=>mutate("orcamentos",a=>{const k=a.findIndex(x=>x.id===it.id);if(k>=0)a.splice(k,1);},"Categoria excluída")},"Sim, excluir"),el("button",{class:"btn",type:"button",onclick:()=>draw(false)},"Não"));};
     draw(false);return w;}
 
   // VERBA E CUSTOS
