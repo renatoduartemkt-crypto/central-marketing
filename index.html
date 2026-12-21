@@ -77,8 +77,17 @@ body .tile b,body .tile.duo b{font-size:18px}
 .fnl-t{min-width:0}.fnl-t b{display:block;font-size:20px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
 .fnl-t span{font-size:12.5px;font-weight:700;color:var(--muted)}.fnl-t small{display:block;font-size:11.5px;color:var(--muted)}
 .fnl-x span{text-align:center;font-size:11.5px;font-weight:700;color:var(--muted)}
-.fnl-c{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted)}.fnl-c b{color:var(--fg)}.fnl-c .dot{margin-right:5px}
-.fnl-n{display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;flex-wrap:wrap;font-size:13px;font-weight:600;background:var(--warn-bg);border-radius:8px;padding:7px 10px}.fnl-n b{font-variant-numeric:tabular-nums}
+.fnl-q{display:flex;flex-direction:column;gap:6px}
+.fnl-h{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;font-weight:700;color:var(--muted)}.fnl-h span{color:var(--fg);font-variant-numeric:tabular-nums}
+.fnl-c{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.fnl-k{background:var(--bg);border-radius:9px;padding:8px 10px;border-top:3px solid var(--c);display:flex;flex-direction:column;gap:1px;min-width:0}
+.fnl-k span{font-size:11.5px;font-weight:700;color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fnl-k b{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fnl-k small{font-size:11px;color:var(--muted)}
+.fnl-n{display:flex;align-items:center;gap:12px;background:var(--warn-bg);border-left:4px solid var(--warn);border-radius:9px;padding:10px 12px;text-decoration:none;color:var(--fg)}
+.fnl-n>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.fnl-n span{font-size:13px;font-weight:700}.fnl-n small{font-size:11.5px;color:var(--muted)}
+.fnl-n b{font-size:20px;font-weight:800;color:var(--warn);font-variant-numeric:tabular-nums;white-space:nowrap}.fnl-n i{font-style:normal;font-weight:800;color:var(--warn)}
+.fnl-n:hover{filter:brightness(.98)}
 .vz-proj{border-radius:10px;padding:10px 12px;background:var(--bg);font-size:14px;line-height:1.35}
 .vz-proj.bad{background:var(--bad-bg);color:var(--bad)}.vz-proj.ok{background:var(--ok-bg);color:var(--ok)}
 .vz-proj b{font-weight:800}
@@ -547,8 +556,14 @@ body .tile b,body .tile.duo b{font-size:18px}
         etapa(2,"#9A6A0E",F?num(F.clientes):"—","orçamentos",F?`${num(F.clientes)} clientes orçaram ${R(F.orcado)}`:"planilha não enviada"),
         seta(tx(F&&F.fecharam,F&&F.clientes)+" fecharam","Clientes que fecharam pedido ÷ clientes que orçaram"),
         etapa(3,fundo,F?num(F.fecharam):"—","fecharam",F?`${R(F.fechado)} fechados`:null)),
-      F?el("div",{class:"fnl-c"},...CAN.map(([k,n,c])=>el("span",null,el("i",{class:"dot",style:`--c:${c}`}),n+" ",el("b",null,R(fe[k])),` · ${num(F.prin[k])}`))):el("p",{class:"vz",style:"margin:0"},"A planilha de conversão deste mês ainda não foi enviada."),
-      F?el("div",{class:"fnl-n"},el("span",null,"Orçamentos não fechados"),el("b",null,`${Central.pl(F.nada,"cliente","clientes")} · ${R(F.valorNada)}`)):null);}
+      // onde fecharam: um quadrinho por canal (valor fechado, parte do total fechado e clientes que fecharam principalmente ali)
+      F?el("div",{class:"fnl-q"},el("div",{class:"fnl-h"},"Onde fecharam",el("span",null,R(tf))),
+        el("div",{class:"fnl-c"},...CAN.map(([k,n,c])=>el("div",{class:"fnl-k",style:`--c:${c}`},el("span",null,n),el("b",null,R(fe[k])),
+          el("small",null,`${tf?Central.pct1(fe[k]/tf*100):"0"}% · ${Central.pl(F.prin[k],"cliente","clientes")}`))))):el("p",{class:"vz",style:"margin:0"},"A planilha de conversão deste mês ainda não foi enviada."),
+      // quem orçou e não fechou: oportunidade em aberto
+      F?el("a",{class:"fnl-n",href:"whatsapp.html?mes="+mk()+"#funil"},el("div",null,el("span",null,"Orçamentos não fechados"),
+          el("small",null,`${Central.pl(F.nada,"cliente","clientes")} · ${F.clientes?Central.pct1(F.nada/F.clientes*100):"0"}% de quem orçou`)),
+        el("b",null,R(F.valorNada)),el("i",{"aria-hidden":"true"},"›")):null);}
   /* Site Lopes: acessos (Microsoft Clarity, metas_mensais/clarity-AAAA-MM) e a Jornada do site (planilha de conversão por canal,
      whats-AAAA-MM; a mesma conta da página WhatsApp › Jornada do site: só o que começou no site). */
   function renderSite(){const m=$("mSite");if(!m)return;m.textContent="";
