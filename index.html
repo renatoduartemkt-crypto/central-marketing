@@ -30,6 +30,7 @@
 .dash>.mod>.tiles:last-child{margin-top:auto}
 .kpi.big b{font-size:40px}.kpi b.bad{color:var(--bad)}
 .trf-g{display:flex;flex-direction:column;gap:6px}
+.hico.wa-mini{width:20px;height:20px;border-radius:6px;box-shadow:none}.hico.wa-mini svg{width:14px;height:14px;stroke-width:2.2}
 .wa-ed{align-self:flex-start;margin-top:4px;border:1px solid var(--line);background:none;border-radius:6px;padding:2px 8px;font:inherit;font-size:11.5px;font-weight:700;color:var(--accent);cursor:pointer}
 @media (min-width:761px){.a-trf .trf-g{flex:1}.a-trf .trf-g .tiles{flex:1}.a-trf .tile{display:flex;flex-direction:column;justify-content:center;padding:12px}
   .a-trf .tile.duo{display:grid;align-items:center}
@@ -381,7 +382,7 @@ body .tile b,body .tile.duo b{font-size:18px}
      Gasto nos disparos: digitado à mão pelo administrador (metas_mensais/whats-AAAA-MM, campo gastoDisparos). */
   const NAO_MKT=new Set(["fechamento_de_rota","retira_liberado_resumido","retira_finalizado_resumido","cartorio_1"]),ehMkt=t=>!!t&&!NAO_MKT.has(String(t).trim());
   function grupoWa(){const id="whats-"+mk(),W=D.mensais[id],dis=W&&window.Whats?Whats.cruzar(W):null,adm=window.Custos&&Custos.isAdmin();
-    const g=el("div",{class:"trf-g"},el("div",{class:"sub"},marca("meta","Meta"),"Meta · WhatsApp"));
+    const g=el("div",{class:"trf-g"},el("div",{class:"sub"},svgI(SV.wa,"hico wa wa-mini"),"Meta · WhatsApp"));
     if(!dis){g.append(el("p",{class:"vz",style:"margin:0"},"A planilha de disparos deste mês ainda não foi enviada. ",el("a",{href:`whatsapp.html?mes=${mk()}`},"Enviar ›")));return g;}
     const CM=dis.camps.filter(c=>ehMkt(c.t)),ateR=dis.ateConv||dis.ate||"";
     const d7=ateR?iso(new Date(new Date(ateR+"T12:00:00").getTime()-6*864e5)):"",ativas=CM.filter(c=>c.fim>=d7).length;
