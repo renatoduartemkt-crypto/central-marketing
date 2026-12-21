@@ -21,7 +21,7 @@
 .selo b{color:var(--fg);font-weight:700}.selo .atr{color:var(--bad);font-weight:700}
 /* Painel em grade de dashboard: quadros de larguras diferentes, cada linha com a mesma altura */
 .dash{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;grid-template-areas:
-  "ven ven ven ven ven ven ven ven pen pen pen pen"
+  "ven ven ven ven ven ven ven pen pen pen pen pen"
   "trf trf trf trf trf trf trf fun fun fun fun fun"
   "mail mail mail mail red red red red red red red red"
   "age age age age age age age age age age age age"}
@@ -30,6 +30,14 @@
 .dash>.mod>.tiles:last-child{margin-top:auto}
 .kpi.big b{font-size:40px}.kpi b.bad{color:var(--bad)}
 .trf-g{display:flex;flex-direction:column;gap:6px}
+.sj{display:flex;flex-direction:column;gap:9px;border-top:1px solid var(--line);padding-top:12px;margin-top:auto}
+.sj-h{display:flex;align-items:center;justify-content:space-between;gap:8px}.sj-h b{font-size:14px;font-weight:800}
+.sj-k{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;background:var(--bg);border-radius:10px;padding:10px 12px}
+.sj-k>div{display:flex;flex-direction:column;gap:2px;min-width:0}.sj-k>div+div{border-left:1px solid var(--line);padding-left:10px}
+.sj-k b{font-size:24px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}.sj-k span{font-size:12px;color:var(--muted)}.sj-k strong{color:var(--fg)}
+.sj-bar{display:flex;gap:3px;height:10px;border-radius:6px;overflow:hidden;background:var(--surface-2)}.sj-bar i{display:block;height:100%;border-radius:4px}
+.sj-l{display:flex;flex-direction:column;gap:4px}.sj-l>div{display:grid;grid-template-columns:minmax(0,1fr) auto 46px;gap:8px;align-items:baseline;font-size:12.5px}
+.sj-l b{font-variant-numeric:tabular-nums}.sj-l small{color:var(--muted);text-align:right}
 .hico.wa-mini{width:20px;height:20px;border-radius:6px;box-shadow:none}.hico.wa-mini svg{width:14px;height:14px;stroke-width:2.2}
 .wa-ed{align-self:flex-start;margin-top:4px;border:1px solid var(--line);background:none;border-radius:6px;padding:2px 8px;font:inherit;font-size:11.5px;font-weight:700;color:var(--accent);cursor:pointer}
 @media (min-width:761px){.a-trf .trf-g{flex:1}.a-trf .trf-g .tiles{flex:1}.a-trf .tile{display:flex;flex-direction:column;justify-content:center;padding:12px}
@@ -175,29 +183,6 @@ body .tile b,body .tile.duo b{font-size:18px}
 .fz-x span{position:absolute;left:50%;top:-1px;transform:translate(-50%,-50%);background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:12.5px;font-weight:800;white-space:nowrap;box-shadow:0 2px 6px rgba(16,24,40,.12)}
 
 /* ===== Minhas pendências: faixa de contadores e lista em cartões ===== */
-.pd-n{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.pd-n a{display:flex;flex-direction:column;align-items:center;text-align:center;gap:1px;text-decoration:none;color:var(--fg);padding:9px 4px 8px;border-top:4px solid var(--c,var(--line));min-width:0}
-.pd-n a+a{border-left:1px solid var(--line)}
-.pd-n a:hover{background:var(--bg)}
-.pd-n b{font-size:24px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums;color:var(--c,var(--fg))}
-.pd-n span{font-size:12px;font-weight:600;color:var(--fg);line-height:1.25}
-.pd-n small{font-size:11px;color:var(--muted);font-weight:600;white-space:nowrap}
-.pd-n .pc-bad{--c:var(--bad)}.pd-n .pc-warn{--c:var(--warn)}.pd-n .pc-neu{--c:var(--muted)}.pd-n .pc-cc{--c:var(--cc)}
-.pd-n a.zero b{color:var(--muted)}
-.pd-l{display:flex;flex-direction:column;gap:8px}
-.pi{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--fg);background:var(--surface)}
-.pi:hover{border-color:var(--c,var(--muted))}
-.pi .ck{flex:0 0 9px;height:9px;border-radius:50%;background:var(--c,var(--muted))}
-.pi .pt{flex:1;min-width:0;display:flex;flex-direction:column}
-.pi .pt b{font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.pi .pt small{font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pi .tg{flex:0 0 auto;max-width:42%;text-align:right;font-size:12.5px;font-weight:700;color:var(--c,var(--muted))}
-.pi.bad{--c:var(--bad)}.pi.warn{--c:var(--warn)}.pi.cc{--c:var(--cc)}.pi.cc .tg{color:var(--fg);font-variant-numeric:tabular-nums}
-.pd-mais{font-size:12.5px;font-weight:700;color:var(--accent);text-decoration:none}
-.pd-ok{font-size:14px;color:var(--ok);font-weight:700}
-.pd-eq{margin-top:auto;display:flex;align-items:center;gap:8px;background:var(--bad-bg);color:var(--bad);border-radius:9px;padding:10px 12px;font-size:13px;font-weight:700;text-decoration:none}
-.pd-eq b{margin-left:auto;white-space:nowrap}
-@media (max-width:760px){.pd-n{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}.pd-n a:nth-child(odd){border-left:0}.pd-n a:nth-child(n+3){border-bottom:0}}
 /* ===== Cabeçalho com ícone de marca ===== */
 .mod header.hi{align-items:flex-start}
 .hi-l{display:flex;gap:12px;align-items:center;min-width:0}
@@ -275,7 +260,7 @@ body .tile b,body .tile.duo b{font-size:18px}
 
   <div class="dash">
     <section class="mod a-ven" id="mMetaE" aria-label="Vendas do mês e meta"></section>
-    <section class="mod a-pen" id="mPend" aria-label="Minhas pendências"></section>
+    <section class="mod a-pen" id="mSite" aria-label="Site Lopes: acessos e jornada"></section>
     <section class="mod a-trf" id="mTraf" aria-label="Tráfego pago"></section>
     <section class="mod a-fun" id="mFunS" aria-label="Funil do site"></section>
     <section class="mod a-mail" id="mEmail" aria-label="E-mail marketing"></section>
@@ -553,36 +538,26 @@ body .tile b,body .tile.duo b{font-size:18px}
         etapa(3,fundo,F?num(F.fecharam):"—","fecharam",F?`${R(F.fechado)} fechados`:null)),
       F?el("div",{class:"fnl-c"},...CAN.map(([k,n,c])=>el("span",null,el("i",{class:"dot",style:`--c:${c}`}),n+" ",el("b",null,R(fe[k])),` · ${num(F.prin[k])}`))):el("p",{class:"vz",style:"margin:0"},"A planilha de conversão deste mês ainda não foi enviada."),
       F?el("div",{class:"fnl-n"},el("span",null,"Orçamentos não fechados"),el("b",null,`${Central.pl(F.nada,"cliente","clientes")} · ${R(F.valorNada)}`)):null);}
-  /* Minhas pendências: a mesma lista do sininho (notificacoes.js), então os números batem com ele e com a Agenda */
-  let PEND=null;
-  document.addEventListener("notificacoes:lista",e=>{PEND=e.detail;renderPend();});
-  function renderPend(){const m=$("mPend");if(!m)return;m.textContent="";
-    m.append(head("Minhas pendências","agenda.html"));
-    if(!PEND||!PEND.pronto){m.append(el("p",{class:"foot"},"Carregando…"));return;}
-    const h=PEND.hoje, venc=PEND.vencidas, hojeL=PEND.avencer.filter(x=>x.data===h), prox=PEND.avencer.filter(x=>x.data>h), ap=PEND.aprov.filter(x=>x.tipo==="pendente");
-    const vAp=ap.reduce((t,x)=>t+(+x.valor||0),0), adm=window.Custos&&Custos.isAdmin();
-    // faixa de contadores: fundo pela urgência (vermelho atrasada, âmbar hoje, roxo aprovação)
-    const n=(href,k,cls,lab,sub)=>el("a",{href,class:"pc-"+cls+(k?"":" zero")},el("b",null,String(k)),el("span",null,lab),sub?el("small",null,sub):null);
-    m.append(el("div",{class:"pd-n"},
-      n("agenda.html?f=atrasadas",venc.length,"bad",venc.length===1?"Atrasada":"Atrasadas"),
-      n("agenda.html?f=hoje",hojeL.length,"warn","Hoje"),
-      n("tarefas.html?f=minhas&r=eu",prox.length,"neu","Próx. 3 dias"),
-      adm?n("aprovacoes.html",ap.length,"cc",ap.length===1?"Aprovação":"Aprovações",vAp?brl0(vAp):null):null,
-      PEND.coments.length?n("tarefas.html",PEND.coments.length,"neu",PEND.coments.length===1?"Comentário":"Comentários"):null));
-    // lista do que pede ação: atrasadas, hoje, aprovações (cada uma vira um item) e os próximos dias
-    const dias=d=>Math.max(1,Math.round((new Date(h+"T12:00:00")-new Date(d+"T12:00:00"))/864e5));
-    const it=(href,cls,titulo,sub,tag)=>el("a",{href,class:"pi "+cls},el("i",{class:"ck","aria-hidden":"true"}),el("span",{class:"pt"},el("b",null,titulo),sub?el("small",null,sub):null),el("span",{class:"tg"},tag));
-    const L=[].concat(
-      venc.map(x=>it(x.href,"bad",x.titulo,x.sub.split(" · ")[0],(d=>`atrasada há ${d} dia${d>1?"s":""}`)(dias(x.data)))),
-      hojeL.map(x=>it(x.href,"warn",x.titulo,x.sub.split(" · ")[0],"hoje")),
-      adm?ap.map(x=>it(x.href,"cc","Aprovação pendente",x.sub||null,brl0(x.valor))):[],
-      prox.map(x=>it(x.href,"neu",x.titulo,x.sub.split(" · ")[0],dm(x.data))));
-    const MAX=6;
-    if(L.length){m.append(el("div",{class:"pd-l"},...L.slice(0,MAX)));
-      if(L.length>MAX)m.append(el("a",{class:"pd-mais",href:"agenda.html"},`+ ${L.length-MAX} na agenda ›`));}
-    else m.append(el("p",{class:"pd-ok"},"Nada atrasado, nada vencendo e nenhuma aprovação esperando."));
-    if(adm&&PEND.equipe.length)m.append(el("a",{class:"pd-eq",href:"tarefas.html?f=atrasadas"},`${PEND.equipe.length} tarefa${PEND.equipe.length===1?" atrasada":"s atrasadas"} com a equipe`,el("b",null,"Ver ›")));
-  }
+  /* Site Lopes: acessos (Microsoft Clarity, metas_mensais/clarity-AAAA-MM) e a Jornada do site (planilha de conversão por canal,
+     whats-AAAA-MM; a mesma conta da página WhatsApp › Jornada do site: só o que começou no site). */
+  function renderSite(){const m=$("mSite");if(!m)return;m.textContent="";
+    const C=D.mensais["clarity-"+mk()],A=C&&C.atual,P=(C&&C.mesAnt)||{},W=D.mensais["whats-"+mk()],ven=W&&W.vendas,F=ven&&window.Whats?Whats.resumoFunil(ven,W.disparos):null;
+    const vs=(a,b)=>{if(a==null||b==null||!(+b>=30))return null;const d=(+a-+b)/+b*100;return el("small",{class:d>=0?"up":"dn",title:"Comparado com os mesmos dias do mês anterior"},`${d>0?"+":""}${Central.pct1(d)}% vs ${MESES[(M+11)%12].slice(0,3)}`);};
+    const tl=(v,l,sub)=>el("div",{class:"tile"},el("b",null,v),el("span",null,l),sub);
+    const tmp=x=>{x=Math.round(+x||0);const mm=Math.floor(x/60);return mm?`${mm}min ${pad(x%60)}s`:`${x}s`;};
+    m.append(head("Site Lopes","whatsapp.html?mes="+mk()+"#funil",A&&A.fim?`até ${dm(A.fim)}`:null,"Acessos = sessões no Microsoft Clarity (sem robôs), comparadas com os mesmos dias do mês anterior. Jornada do site: só orçamentos que começaram no site (planilha de conversão por canal, que pode cobrir outro período): quanto virou pedido e onde fechou."));
+    m.append(A?el("div",{class:"tiles q3"},tl(curto(A.sessoes),"acessos ao site",vs(A.sessoes,P.sessoes)),tl(A.usuarios!=null?curto(A.usuarios):"—","usuários",vs(A.usuarios,P.usuarios)),
+        tl(A.tempoAtivo!=null?tmp(A.tempoAtivo):A.paginasSessao!=null?(+A.paginasSessao).toLocaleString("pt-BR",{maximumFractionDigits:1}):"—",A.tempoAtivo!=null?"tempo ativo médio":"páginas por acesso",null))
+      :el("p",{class:"vz",style:"margin:0"},"Os acessos do Microsoft Clarity deste mês ainda não chegaram."));
+    const jo=el("div",{class:"sj"},el("div",{class:"sj-h"},el("b",null,"Jornada do site"),ven&&ven.periodo?el("span",{class:"per"},Whats.perTx(ven.periodo).replace(/\/\d{4}/g,"")):null));
+    if(!F){jo.append(el("p",{class:"vz",style:"margin:0"},"A planilha de conversão por canal deste mês ainda não foi enviada. ",el("a",{href:"whatsapp.html?mes="+mk()},"Enviar ›")));m.append(jo);return;}
+    const t=F.orcado||1,pc=v=>Central.pct1(v/t*100)+"%",R=v=>Whats.brlC(v);
+    const CAN=[["Fechou no próprio site",F.fe.site,"var(--accent)"],["Do site para o Callcenter",F.fe.cc,"var(--cc)"],["Do site para a Força de vendas",F.fe.fv,"var(--ok)"],["Ainda em aberto no site",F.aberto,"var(--muted)"]];
+    jo.append(el("div",{class:"sj-k"},el("div",null,el("b",null,Central.pct1(F.fechado/t*100)+"%"),el("span",null,"viraram pedido · ",el("strong",null,R(F.fechado)))),
+        el("div",null,el("b",null,R(F.orcado)),el("span",null,`orçados por ${Central.pl(F.clientes,"cliente","clientes")}`))),
+      el("div",{class:"sj-bar"},...CAN.filter(c=>c[1]>0).map(([n,v,c])=>el("i",{style:`width:${v/t*100}%;background:${c===`var(--muted)`?"var(--surface-2)":c}`,title:`${n}: ${R(v)}`}))),
+      el("div",{class:"sj-l"},...CAN.map(([n,v,c])=>el("div",null,el("span",null,el("i",{class:"dot",style:`--c:${c}`}),n),el("b",null,R(v)),el("small",null,pc(v))))));
+    m.append(jo);}
   /* Selo "dados até": até quando vai cada fonte. Com o mês atual aberto, a fonte fica em vermelho se não trouxe
      o último dia útil antes de hoje (as rotinas rodam de manhã com os dados até a véspera). */
   function renderSelo(){const e=$("selo");e.textContent="";const hj=iso(new Date()),atual=mk()===hj.slice(0,7);
@@ -615,7 +590,7 @@ body .tile b,body .tile.duo b{font-size:18px}
     m.append(el("div",{class:"ag"},hoje,linhas));}
   /* WhatsApp: card escuro com o valor reativado e o mini-funil mensagens → responderam → voltaram ao site
      (o detalhe e o envio das planilhas ficam em whatsapp.html) */
-  function render(){$("mTitle").textContent=`${MESES[M]} ${Y}`;D.vazio={};renderEmail();renderTraf();renderRedes();renderMetas();renderFunilSite();renderAgenda();renderSelo();renderPend();}
+  function render(){$("mTitle").textContent=`${MESES[M]} ${Y}`;D.vazio={};renderEmail();renderTraf();renderRedes();renderMetas();renderFunilSite();renderAgenda();renderSelo();renderSite();}
   $("prevM").onclick=()=>{rdEdit=false;M--;if(M<0){M=11;Y--;}render();};
   $("nextM").onclick=()=>{rdEdit=false;M++;if(M>11){M=0;Y++;}render();};
   Central.boot("painel",user=>{
@@ -624,8 +599,6 @@ body .tile b,body .tile.duo b{font-size:18px}
     sub("emails","emails"); sub("trafego_campanhas","camps"); sub("posts","posts");
     const subMap=(name,key)=>Store.collection(name).onSnapshot(sn=>{D[key]={};sn.docs.forEach(d=>D[key][d.id]=d.data());render();});
     subMap("metas_ecommerce","dias"); subMap("metas_mensais","mensais"); render();
-    // "Minhas pendências" chega pelo sininho; se ele já carregou antes desta página montar, pega a lista atual
-    const pe=window.Notificacoes&&Notificacoes.atual&&Notificacoes.atual();if(pe){PEND=pe;renderPend();}
   });
 })();
 </script>

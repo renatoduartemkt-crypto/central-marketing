@@ -267,6 +267,33 @@ button.pl{cursor:pointer}button.pl:hover{filter:brightness(.96)}
 .th-prox .px-i .pt{flex:1;min-width:0;white-space:normal;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .th-prox .px-i .pp{flex:none;font-size:13px;font-weight:600;background:var(--surface-2);border-radius:999px;padding:3px 10px;white-space:nowrap}
 .th-prox .px-i .cv{flex:none;color:var(--muted);font-size:18px}
+/* Minhas pendências (a mesma lista do sininho: atrasadas, hoje, aprovações e próximos dias) */
+.pend{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 18px 16px;margin-bottom:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 1px 3px rgba(16,24,40,.06)}
+.pend>header{display:flex;align-items:center;justify-content:space-between;gap:10px}.pend>header h2{font-size:19px;margin:0}
+.pend .pe-l a.pe-i{background:var(--surface)}
+.pe-n{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.pe-n a{display:flex;flex-direction:column;align-items:center;text-align:center;gap:1px;text-decoration:none;color:var(--fg);padding:9px 4px 8px;border-top:4px solid var(--c,var(--line));min-width:0}
+.pe-n a+a{border-left:1px solid var(--line)}
+.pe-n a:hover{background:var(--bg)}
+.pe-n b{font-size:24px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums;color:var(--c,var(--fg))}
+.pe-n span{font-size:12px;font-weight:600;color:var(--fg);line-height:1.25}
+.pe-n small{font-size:11px;color:var(--muted);font-weight:600;white-space:nowrap}
+.pe-n .pc-bad{--c:var(--bad)}.pe-n .pc-warn{--c:var(--warn)}.pe-n .pc-neu{--c:var(--muted)}.pe-n .pc-cc{--c:var(--cc)}
+.pe-n a.zero b{color:var(--muted)}
+.pe-l{display:flex;flex-direction:column;gap:8px}
+.pe-i{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--fg);background:var(--surface)}
+.pe-i:hover{border-color:var(--c,var(--muted))}
+.pe-i .pe-ck{flex:0 0 9px;height:9px;border-radius:50%;background:var(--c,var(--muted))}
+.pe-i .pe-t{flex:1;min-width:0;display:flex;flex-direction:column}
+.pe-i .pe-t b{font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.pe-i .pe-t small{font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pe-i .pe-tg{flex:0 0 auto;max-width:42%;text-align:right;font-size:12.5px;font-weight:700;color:var(--c,var(--muted))}
+.pe-i.bad{--c:var(--bad)}.pe-i.warn{--c:var(--warn)}.pe-i.cc{--c:var(--cc)}.pe-i.cc .pe-tg{color:var(--fg);font-variant-numeric:tabular-nums}
+.pe-mais{font-size:12.5px;font-weight:700;color:var(--accent);text-decoration:none}
+.pe-ok{font-size:14px;color:var(--ok);font-weight:700}
+.pe-eq{margin-top:auto;display:flex;align-items:center;gap:8px;background:var(--bad-bg);color:var(--bad);border-radius:9px;padding:10px 12px;font-size:13px;font-weight:700;text-decoration:none}
+.pe-eq b{margin-left:auto;white-space:nowrap}
+@media (max-width:760px){.pe-n{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}.pe-n a:nth-child(odd){border-left:0}.pe-n a:nth-child(n+3){border-bottom:0}}
 </style>
 </head>
 <body>
@@ -279,6 +306,7 @@ button.pl{cursor:pointer}button.pl:hover{filter:brightness(.96)}
 
   <div class="grid">
     <main>
+      <section class="pend" id="mPend" aria-label="Minhas pendências"></section>
       <section class="gg" id="google" aria-label="Agenda e e-mails do Google" hidden></section>
       <section class="rot" id="rotina" aria-label="Minhas tarefas rápidas"></section>
       <div class="bar">
@@ -637,7 +665,37 @@ button.pl{cursor:pointer}button.pl:hover{filter:brightness(.96)}
   // a data de "hoje" muda à meia-noite e os atrasos são recalculados
   let dHoje=hoje();setInterval(()=>{if(hoje()!==dHoje){dHoje=hoje();render();renderRot();}},60000);
 
+  /* Minhas pendências: a mesma lista do sininho (notificacoes.js), então os números batem com ele (veio do Painel) */
+  let PEND=null;
+  document.addEventListener("notificacoes:lista",e=>{PEND=e.detail;renderPend();});
+  function renderPend(){const m=$("mPend");if(!m)return;m.textContent="";
+    m.append(el("header",null,el("h2",null,"Minhas pendências")));
+    if(!PEND||!PEND.pronto){m.append(el("p",{class:"hint"},"Carregando…"));return;}
+    const dm=d=>d?`${d.slice(8,10)}/${d.slice(5,7)}`:"",brl0=v=>(+v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});
+    const h=PEND.hoje, venc=PEND.vencidas, hojeL=PEND.avencer.filter(x=>x.data===h), prox=PEND.avencer.filter(x=>x.data>h), ap=PEND.aprov.filter(x=>x.tipo==="pendente");
+    const vAp=ap.reduce((t,x)=>t+(+x.valor||0),0), adm=!!(window.Auth&&Auth.isAdmin&&Auth.isAdmin());
+    const n=(href,k,cls,lab,sub)=>el("a",{href,class:"pc-"+cls+(k?"":" zero")},el("b",null,String(k)),el("span",null,lab),sub?el("small",null,sub):null);
+    m.append(el("div",{class:"pe-n"},
+      n("agenda.html?f=atrasadas",venc.length,"bad",venc.length===1?"Atrasada":"Atrasadas"),
+      n("agenda.html?f=hoje",hojeL.length,"warn","Hoje"),
+      n("tarefas.html?f=minhas&r=eu",prox.length,"neu","Próx. 3 dias"),
+      adm?n("aprovacoes.html",ap.length,"cc",ap.length===1?"Aprovação":"Aprovações",vAp?brl0(vAp):null):null,
+      PEND.coments.length?n("tarefas.html",PEND.coments.length,"neu",PEND.coments.length===1?"Comentário":"Comentários"):null));
+    const dias=d=>Math.max(1,Math.round((new Date(h+"T12:00:00")-new Date(d+"T12:00:00"))/864e5));
+    const it=(href,cls,titulo,sub,tag)=>el("a",{href,class:"pe-i "+cls},el("i",{class:"pe-ck","aria-hidden":"true"}),el("span",{class:"pe-t"},el("b",null,titulo),sub?el("small",null,sub):null),el("span",{class:"pe-tg"},tag));
+    const L=[].concat(
+      venc.map(x=>it(x.href,"bad",x.titulo,x.sub.split(" · ")[0],(d=>`atrasada há ${d} dia${d>1?"s":""}`)(dias(x.data)))),
+      hojeL.map(x=>it(x.href,"warn",x.titulo,x.sub.split(" · ")[0],"hoje")),
+      adm?ap.map(x=>it(x.href,"cc","Aprovação pendente",x.sub||null,brl0(x.valor))):[],
+      prox.map(x=>it(x.href,"neu",x.titulo,x.sub.split(" · ")[0],dm(x.data))));
+    const MAX=6;
+    if(L.length){m.append(el("div",{class:"pe-l"},...L.slice(0,MAX)));
+      if(L.length>MAX)m.append(el("a",{class:"pe-mais",href:"tarefas.html?f=minhas&r=eu"},`+ ${L.length-MAX} pendências ›`));}
+    else m.append(el("p",{class:"pe-ok"},"Nada atrasado, nada vencendo e nenhuma aprovação esperando."));
+    if(adm&&PEND.equipe.length)m.append(el("a",{class:"pe-eq",href:"tarefas.html?f=atrasadas"},`${PEND.equipe.length} tarefa${PEND.equipe.length===1?" atrasada":"s atrasadas"} com a equipe`,el("b",null,"Ver ›")));
+  }
   Central.boot("agenda",user=>{me=user;
+    renderPend();{const pe=window.Notificacoes&&Notificacoes.atual&&Notificacoes.atual();if(pe){PEND=pe;renderPend();}}
     $("hojeTx").textContent=new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long",timeZone:TZ});
     Store.collection("usuarios").onSnapshot(sn=>{users=sn.docs.map(d=>Object.assign({email:d.id},d.data())).filter(u=>u.email);render();});
     col.onSnapshot(sn=>{tasks=Central.filtraOpta(sn.docs.map(d=>Object.assign({id:d.id},d.data())));render();},()=>{$("lista").textContent="";$("lista").append(el("p",{class:"hint"},"Não foi possível carregar as tarefas. Atualize a página."));});
