@@ -23,16 +23,19 @@
 .dash{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;grid-template-areas:
   "ven ven ven ven ven ven ven ven pen pen pen pen"
   "trf trf trf trf trf trf trf fun fun fun fun fun"
-  "mail mail mail mail wa wa wa wa red red red red"
+  "mail mail mail mail red red red red red red red red"
   "age age age age age age age age age age age age"}
 .a-ven{grid-area:ven}.a-pen{grid-area:pen}.a-trf{grid-area:trf}.a-fun{grid-area:fun}
-.a-mail{grid-area:mail}.a-wa{grid-area:wa}.a-red{grid-area:red}.a-age{grid-area:age}
+.a-mail{grid-area:mail}.a-red{grid-area:red}.a-age{grid-area:age}
 .dash>.mod>.tiles:last-child{margin-top:auto}
 .kpi.big b{font-size:40px}.kpi b.bad{color:var(--bad)}
 .trf-g{display:flex;flex-direction:column;gap:6px}
+.wa-ed{align-self:flex-start;margin-top:4px;border:1px solid var(--line);background:none;border-radius:6px;padding:2px 8px;font:inherit;font-size:11.5px;font-weight:700;color:var(--accent);cursor:pointer}
 @media (min-width:761px){.a-trf .trf-g{flex:1}.a-trf .trf-g .tiles{flex:1}.a-trf .tile{display:flex;flex-direction:column;justify-content:center;padding:12px}
   .a-trf .tile.duo{display:grid;align-items:center}
-  .a-fun .fnl-b{height:36px}.a-fun .fnl-t b{font-size:22px}}
+  .a-fun .fnl-b{height:36px}.a-fun .fnl-t b{font-size:22px}
+  /* o funil ocupa toda a altura do cartão (acompanha o cartão de Tráfego pago ao lado) */
+  .a-fun .fz{flex:1;margin:6px 0;align-self:stretch}.a-fun .fz-s{flex:1;height:auto;min-height:78px}.a-fun .fz-s b{font-size:32px}}
 .tiles.q3.meta3{grid-template-columns:minmax(0,.8fr) minmax(0,1.1fr) minmax(0,1.1fr)}
 .tile.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .tile.duo>div{min-width:0}.tile.duo>div+div{border-left:1px solid var(--line);padding-left:6px}
@@ -43,8 +46,8 @@
 .rdd summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--muted)}.rdd[open] summary{margin-bottom:8px}
 .rdd .rdbox{border-top:0;padding-top:0}
 @media (max-width:1180px){.dash{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-areas:
-  "ven ven ven ven ven ven" "pen pen pen fun fun fun" "trf trf trf trf trf trf" "mail mail mail red red red" "wa wa wa wa wa wa" "age age age age age age"}}
-@media (max-width:760px){.dash{grid-template-columns:minmax(0,1fr);grid-template-areas:"ven" "pen" "trf" "fun" "mail" "wa" "red" "age"}.tiles.q3 .tile small{white-space:normal}}
+  "ven ven ven ven ven ven" "pen pen pen fun fun fun" "trf trf trf trf trf trf" "mail mail mail red red red" "age age age age age age"}}
+@media (max-width:760px){.dash{grid-template-columns:minmax(0,1fr);grid-template-areas:"ven" "pen" "trf" "fun" "mail" "red" "age"}.tiles.q3 .tile small{white-space:normal}}
 body .tile b,body .tile.duo b{font-size:18px}
 @media (max-width:760px){body .tile b,body .tile.duo b{font-size:16px}}
 /* receita por canal e funil do site */
@@ -223,19 +226,6 @@ body .tile b,body .tile.duo b{font-size:18px}
 .ml{display:flex;flex-direction:column;gap:4px}.ml-h{font-size:13.5px;font-weight:800}
 .tiles.q2{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .tile.tc{text-align:center;padding:12px 8px}.a-red .tile.tc{background:color-mix(in srgb,#E1306C 6%,var(--bg))}
-.a-wa{background:radial-gradient(120% 90% at 15% 0%,#1E6B4A 0%,#0F3D2C 55%,#0B2E22 100%);border-color:#0F3D2C;color:#fff}
-.a-wa h2,.a-wa .inf{color:#fff}.a-wa .inf{opacity:.75}
-.a-wa header a{color:#7DEBA6}
-.a-wa .per{background:rgba(255,255,255,.12);color:#E3F5EA}
-.a-wa .kpi b{color:#fff;font-size:38px}
-.kpi .wa-pill{font-size:13px;font-weight:700;background:rgba(125,235,166,.18);color:#9FF0BE;border:1px solid rgba(125,235,166,.35);border-radius:999px;padding:3px 11px}
-.a-wa .vz{color:#CFE7DA}.a-wa .vz a{color:#7DEBA6}
-.wa-fl{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:6px;align-items:stretch;margin-top:auto}
-.wa-st{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:12px 6px;text-align:center;display:flex;flex-direction:column;gap:2px;min-width:0}
-.wa-st b{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;color:#fff}
-.wa-st span{font-size:12.5px;font-weight:700;color:#E3F5EA;line-height:1.25}
-.wa-st small{font-size:11.5px;color:#A9CDB9;line-height:1.25;margin-top:4px}
-.wa-ar{align-self:center;font-style:normal;color:#7DEBA6;font-weight:800}
 /* ===== Próximos 7 dias ===== */
 .ag-p{font-size:13px;font-weight:700;border-radius:999px;padding:3px 11px;white-space:nowrap}
 .ag-p.post{background:var(--info-bg);color:var(--info)}.ag-p.mail{background:var(--accent-soft);color:var(--accent)}.ag-p.camp{background:var(--ok-bg);color:var(--ok)}
@@ -269,7 +259,7 @@ body .tile b,body .tile.duo b{font-size:18px}
 .ag-v{font-size:12.5px;color:var(--muted)}
 @media (max-width:980px){.ag{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){.ag-l{grid-template-columns:62px minmax(0,1fr)}.ag-n{flex-direction:column;gap:0}.ag-n b{font-size:24px}
-  .a-wa .kpi b{font-size:30px}.wa-fl{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:4px}.wa-st b{font-size:19px}}
+  }
 </style>
 </head>
 <body>
@@ -288,7 +278,6 @@ body .tile b,body .tile.duo b{font-size:18px}
     <section class="mod a-trf" id="mTraf" aria-label="Tráfego pago"></section>
     <section class="mod a-fun" id="mFunS" aria-label="Funil do site"></section>
     <section class="mod a-mail" id="mEmail" aria-label="E-mail marketing"></section>
-    <section class="mod a-wa" id="mWa" aria-label="WhatsApp: disparos"></section>
     <section class="mod a-red" id="mRedes" aria-label="Redes sociais"></section>
     <section class="mod a-age" id="mAge" aria-label="Próximos 7 dias"></section>
   </div>
@@ -376,7 +365,7 @@ body .tile b,body .tile.duo b{font-size:18px}
     // quadrinho duplo: dois números lado a lado (rótulo curto embaixo; o significado fica no title)
     const duo=(...P)=>el("div",{class:"tile duo"},...P.map(([v,l,tt])=>el("div",{title:tt},el("b",null,v),el("span",null,l))));
     const x=v=>Central.pct1(v)+"x",ate=[A&&A.ate,G&&G.ate].filter(Boolean).sort()[0];
-    m.append(head("Tráfego pago","trafego.html",perMes(ate),"Meta Ads: campanhas no mês = campanhas com valor investido no mês (as mesmas da página Tráfego pago), com quantas seguem ativas agora; CPL = investido ÷ leads (formulário + WhatsApp); CPC = investido ÷ cliques no link; alcance = pessoas alcançadas; CPM = custo por mil impressões. Google Ads: acessos pelo Google Ads = visitas ao site que chegaram pelos anúncios do Google (busca paga no Microsoft Clarity), com a parte que elas representam no total de visitas do site; cliques e CPC (custo por clique) do Google Ads; vendas no site = valor das conversões que o Google Ads atribui aos anúncios."),
+    m.append(head("Tráfego pago","trafego.html",perMes(ate),"Meta Ads: campanhas no mês = campanhas com valor investido no mês (as mesmas da página Tráfego pago), com quantas seguem ativas agora; CPL = investido ÷ leads (formulário + WhatsApp); CPC = investido ÷ cliques no link; alcance = pessoas alcançadas; CPM = custo por mil impressões. Google Ads: acessos pelo Google Ads = visitas ao site que chegaram pelos anúncios do Google (busca paga no Microsoft Clarity), com a parte que elas representam no total de visitas do site; cliques e CPC (custo por clique) do Google Ads; vendas no site = valor das conversões que o Google Ads atribui aos anúncios. Meta · WhatsApp: só disparos de marketing (rota, retirada e cobrança ficam fora); campanhas ativas = templates com disparo nos últimos 7 dias do relatório; compraram = clientes que compraram depois da mensagem; gasto nos disparos = valor informado à mão."),
       el("div",{class:"trf-g"},el("div",{class:"sub"},marca("meta","Meta"),"Meta Ads"),
         el("div",{class:"tiles q3 meta3"},tile(A?num(nMes):"—",nMes===1?"campanha no mês":"campanhas no mês",A?(ativas===1?"1 ativa agora":`${ativas} ativas agora`):null),
           duo([leads?brl(inv/leads):"—","CPL",`custo por lead · ${leads!=null?num(leads)+" leads":"sem leads"}`],[t.cliquesLink?brl(inv/t.cliquesLink):"—","CPC","custo por clique no link"]),
@@ -385,7 +374,30 @@ body .tile b,body .tile.duo b{font-size:18px}
         g?el("div",{class:"tiles q3 meta3"},tile(gAc!=null?num(gAc):"—","acessos pelo Google Ads",gAc==null?"Clarity sem dados":+CL.atual.sessoes>0?`${Central.pct1(gAc/CL.atual.sessoes*100)}% dos ${curto(CL.atual.sessoes)} do site`:"pelo Clarity"),
           duo([num(g.cliques),"cliques","cliques nos anúncios"],[g.cpc!=null?brl(g.cpc):"—","CPC","custo por clique"]),
           tile(g.valorConversoes?brl0(g.valorConversoes):"—","vendas no site",`${num(Math.round(+g.conversoes||0))} pelos anúncios`))
-        :el("p",{class:"vz",style:"margin:0"},"Os números do Google Ads deste mês ainda não chegaram.")));}
+        :el("p",{class:"vz",style:"margin:0"},"Os números do Google Ads deste mês ainda não chegaram.")),
+      grupoWa());}
+  /* Meta (WhatsApp): só disparos de marketing (rota, retirada e cobrança ficam fora), pela mesma planilha da página WhatsApp.
+     Campanha ativa = template com disparo nos últimos 7 dias do relatório. Compraram = clientes que compraram depois da mensagem.
+     Gasto nos disparos: digitado à mão pelo administrador (metas_mensais/whats-AAAA-MM, campo gastoDisparos). */
+  const NAO_MKT=new Set(["fechamento_de_rota","retira_liberado_resumido","retira_finalizado_resumido","cartorio_1"]),ehMkt=t=>!!t&&!NAO_MKT.has(String(t).trim());
+  function grupoWa(){const id="whats-"+mk(),W=D.mensais[id],dis=W&&window.Whats?Whats.cruzar(W):null,adm=window.Custos&&Custos.isAdmin();
+    const g=el("div",{class:"trf-g"},el("div",{class:"sub"},marca("meta","Meta"),"Meta · WhatsApp"));
+    if(!dis){g.append(el("p",{class:"vz",style:"margin:0"},"A planilha de disparos deste mês ainda não foi enviada. ",el("a",{href:`whatsapp.html?mes=${mk()}`},"Enviar ›")));return g;}
+    const CM=dis.camps.filter(c=>ehMkt(c.t)),ateR=dis.ateConv||dis.ate||"";
+    const d7=ateR?iso(new Date(new Date(ateR+"T12:00:00").getTime()-6*864e5)):"",ativas=CM.filter(c=>c.fim>=d7).length;
+    const msgs=CM.reduce((s,c)=>s+(+c.msgs||0),0);
+    const CL=dis.cli.filter(r=>String(r[2]).split(" + ").some(ehMkt)),comp=CL.filter(r=>r[7]>0),vComp=comp.reduce((s,r)=>s+r[7],0);
+    const gasto=W.gastoDisparos!=null&&W.gastoDisparos!==""?+W.gastoDisparos:null;
+    const edita=async()=>{const t=prompt(`Quanto foi gasto nos disparos de ${MESES[M]} ${Y}? (R$)`,gasto!=null?String(gasto).replace(".",","):"");if(t===null)return;
+      const v=t.trim()===""?null:+t.replace(/[R$\s.]/g,"").replace(",",".");if(v!=null&&!(v>=0)){alert("Valor inválido. Use só números, ex.: 1.250,00");return;}
+      try{await Store.collection("metas_mensais").doc(id).update({gastoDisparos:v});W.gastoDisparos=v;renderTraf();}catch(e){alert("Não consegui salvar: "+(e.message||e));}};
+    const tg=tile(gasto!=null?brl(gasto):"—","gasto nos disparos",gasto!=null&&comp.length?`${brl(gasto/comp.length)} por comprador`:gasto==null?"ainda não informado":null);
+    if(adm)tg.append(el("button",{type:"button",class:"wa-ed",onclick:edita},gasto!=null?"editar":"informar"));
+    g.append(el("div",{class:"tiles q4"},
+      tile(num(ativas),ativas===1?"campanha ativa":"campanhas ativas",`${CM.length} no mês`),
+      tile(num(msgs),msgs===1?"mensagem enviada":"mensagens enviadas",CL.length===1?"1 cliente":`${num(CL.length)} clientes`),
+      tile(num(comp.length),"compraram",vComp?brl0(vComp):null),tg));
+    return g;}
   function renderRedes(){const m=$("mRedes");m.textContent="";
     // cancelados não contam no total do mês (aparecem só como observação)
     const LM=D.posts.filter(p=>(p.data||"").slice(0,7)===mk()),L=LM.filter(p=>p.status!=="derrubado"),canc=LM.length-L.length,c=k=>L.filter(p=>(p.status||"ideia")===k).length;
@@ -602,16 +614,7 @@ body .tile b,body .tile.duo b{font-size:18px}
     m.append(el("div",{class:"ag"},hoje,linhas));}
   /* WhatsApp: card escuro com o valor reativado e o mini-funil mensagens → responderam → voltaram ao site
      (o detalhe e o envio das planilhas ficam em whatsapp.html) */
-  function renderWhats(){const m=$("mWa");m.textContent="";const W=D.mensais["whats-"+mk()],dis=W&&window.Whats?Whats.cruzar(W):null,lk=`whatsapp.html?mes=${mk()}`;
-    m.append(headI(svgI(SV.wa,"hico wa"),"WhatsApp · disparos",lk,dis&&dis.ini?`${dm(dis.ini)} a ${dm(dis.ate)}`:perMes(),"Mensagens para clientes inativos há mais de 90 dias. Reativado = comprou em até 30 dias depois da mensagem. Responderam = clientes que responderam ÷ clientes que receberam. Voltaram ao site = deixaram carrinho ou orçamento depois da mensagem."));
-    if(!dis){m.append(el("p",{class:"vz"},"A planilha de disparos deste mês ainda não foi enviada. ",el("a",{href:lk},"Enviar ›")));return;}
-    const R=Whats.resumoDisparos(dis),g=R.g;
-    const passo=(v,l,s)=>el("div",{class:"wa-st"},el("b",null,v),el("span",null,l),s?el("small",null,s):null),seta=()=>el("i",{class:"wa-ar","aria-hidden":"true"},"→");
-    m.append(el("div",{class:"kpi"},el("b",null,Whats.brlC(R.valor)),el("span",{class:"wa-pill"},Central.pl(g.comp,"cliente reativado","clientes reativados"))),
-      el("div",{class:"wa-fl"},passo(num(R.msgs),"mensagens",`${num(R.clientes)} clientes`),seta(),
-        passo(Central.pct1(R.resp/(R.clientes||1)*100)+"%","responderam",`${num(R.resp)} clientes`),seta(),
-        passo(num(R.orcTot),"voltaram ao site","carrinho ou orçamento")));}
-  function render(){$("mTitle").textContent=`${MESES[M]} ${Y}`;D.vazio={};renderEmail();renderTraf();renderRedes();renderWhats();renderMetas();renderFunilSite();renderAgenda();renderSelo();renderPend();}
+  function render(){$("mTitle").textContent=`${MESES[M]} ${Y}`;D.vazio={};renderEmail();renderTraf();renderRedes();renderMetas();renderFunilSite();renderAgenda();renderSelo();renderPend();}
   $("prevM").onclick=()=>{rdEdit=false;M--;if(M<0){M=11;Y--;}render();};
   $("nextM").onclick=()=>{rdEdit=false;M++;if(M>11){M=0;Y++;}render();};
   Central.boot("painel",user=>{
