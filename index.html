@@ -19,14 +19,6 @@
 .hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
 .selo{margin:-4px 0 0;font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 12px}
 .selo b{color:var(--fg);font-weight:700}.selo .atr{color:var(--bad);font-weight:700}
-/* barra de alertas: o que precisa de ação agora (só no mês atual) */
-.alertas{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:13px}
-.alertas>span{font-weight:800;color:var(--bad);margin-right:2px}
-.alertas a{display:inline-flex;gap:7px;align-items:center;color:var(--fg);text-decoration:none;font-weight:600;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 12px}
-.alertas a::before{content:"";flex:0 0 8px;height:8px;border-radius:50%;background:var(--warn)}
-.alertas a.bad{border-color:var(--bad)}.alertas a.bad::before{background:var(--bad)}
-.alertas a:hover{color:var(--accent)}
-.alertas .al-mais{border:1px dashed var(--line);background:none;border-radius:999px;padding:4px 10px;font:inherit;font-weight:700;color:var(--muted);cursor:pointer}
 /* Painel em grade de dashboard: quadros de larguras diferentes, cada linha com a mesma altura */
 .dash{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;grid-template-areas:
   "ven ven ven ven ven ven ven ven pen pen pen pen"
@@ -284,12 +276,11 @@ body .tile b,body .tile.duo b{font-size:18px}
 <header id="app-nav"></header>
 <div class="wrap">
   <div class="top">
-    <div><div class="eyebrow" id="hello">Painel geral</div><h1>Marketing <span>em um só lugar</span></h1></div>
+    <div><div class="eyebrow" id="hello">Painel geral</div><h1>Dashboard <span>Setor de marketing</span></h1></div>
     <div class="monthbar"><button class="icon" type="button" id="prevM" aria-label="Mês anterior">‹</button><b id="mTitle"></b><button class="icon" type="button" id="nextM" aria-label="Próximo mês">›</button></div>
   </div>
 
   <p class="selo" id="selo" aria-label="Até quando vão os dados de cada fonte"></p>
-  <div class="alertas" id="alertas" role="status" aria-label="Alertas do mês" hidden></div>
 
   <div class="dash">
     <section class="mod a-ven" id="mMetaE" aria-label="Vendas do mês e meta"></section>
@@ -373,8 +364,7 @@ body .tile b,body .tile.duo b{font-size:18px}
       el("details",fica?{class:"rdd",open:""}:{class:"rdd"},el("summary",null,"Base do RD Station ›"),rd));
     if(!fica)renderRD();}
 
-  /* Tráfego pago: sem número em destaque; 3 quadrinhos do Meta Ads e 3 do Google Ads.
-     O aviso de verba acima do previsto fica na barra de alertas. */
+  /* Tráfego pago: sem número em destaque; 3 quadrinhos do Meta Ads e 3 do Google Ads. */
   function renderTraf(){const m=$("mTraf");m.textContent="";
     const ini=`${mk()}-01`,fim=fimMes(),L=D.camps.filter(c=>!c.inicio||!c.fim?true:(c.inicio<=fim&&c.fim>=ini)),vp=L.reduce((s,c)=>s+(+c.verba||0),0);
     const A=D.mensais["metaads-"+mk()],t=(A&&A.totais)||{},G=D.mensais["gads-"+mk()],g=(G&&G.totais)||null;
@@ -386,7 +376,7 @@ body .tile b,body .tile.duo b{font-size:18px}
     // quadrinho duplo: dois números lado a lado (rótulo curto embaixo; o significado fica no title)
     const duo=(...P)=>el("div",{class:"tile duo"},...P.map(([v,l,tt])=>el("div",{title:tt},el("b",null,v),el("span",null,l))));
     const x=v=>Central.pct1(v)+"x",ate=[A&&A.ate,G&&G.ate].filter(Boolean).sort()[0];
-    m.append(head("Tráfego pago","trafego.html",perMes(ate),"Meta Ads: campanhas no mês = campanhas com valor investido no mês (as mesmas da página Tráfego pago), com quantas seguem ativas agora; CPL = investido ÷ leads (formulário + WhatsApp); CPC = investido ÷ cliques no link; alcance = pessoas alcançadas; CPM = custo por mil impressões. Verba acima do previsto aparece na barra de alertas. Google Ads: acessos pelo Google Ads = visitas ao site que chegaram pelos anúncios do Google (busca paga no Microsoft Clarity), com a parte que elas representam no total de visitas do site; cliques e CPC (custo por clique) do Google Ads; vendas no site = valor das conversões que o Google Ads atribui aos anúncios."),
+    m.append(head("Tráfego pago","trafego.html",perMes(ate),"Meta Ads: campanhas no mês = campanhas com valor investido no mês (as mesmas da página Tráfego pago), com quantas seguem ativas agora; CPL = investido ÷ leads (formulário + WhatsApp); CPC = investido ÷ cliques no link; alcance = pessoas alcançadas; CPM = custo por mil impressões. Google Ads: acessos pelo Google Ads = visitas ao site que chegaram pelos anúncios do Google (busca paga no Microsoft Clarity), com a parte que elas representam no total de visitas do site; cliques e CPC (custo por clique) do Google Ads; vendas no site = valor das conversões que o Google Ads atribui aos anúncios."),
       el("div",{class:"trf-g"},el("div",{class:"sub"},marca("meta","Meta"),"Meta Ads"),
         el("div",{class:"tiles q3 meta3"},tile(A?num(nMes):"—",nMes===1?"campanha no mês":"campanhas no mês",A?(ativas===1?"1 ativa agora":`${ativas} ativas agora`):null),
           duo([leads?brl(inv/leads):"—","CPL",`custo por lead · ${leads!=null?num(leads)+" leads":"sem leads"}`],[t.cliquesLink?brl(inv/t.cliquesLink):"—","CPC","custo por clique no link"]),
@@ -528,41 +518,6 @@ body .tile b,body .tile.duo b{font-size:18px}
       curva,projEl,
       el("div",{class:"tiles q3"},t1,tI(IC.pos,num(p),"positivações"+(mp?` (${pc(p,mp)}%)`:""),mPos),tI(IC.tk,p?brl0(v/p):"—","ticket médio")));
   }
-  /* Alertas do mês (só no mês atual): verba acima do previsto, saldo da conta de anúncios, aprovações paradas
-     e indicadores abaixo do ritmo. Cada alerta leva para a página onde se resolve. As contas são as mesmas das páginas. */
-  const X={rec:[],rels:[],cus:null,centros:null};let alMais=false;
-  function renderAlertas(){const box=$("alertas");if(!box)return;box.textContent="";const hj=iso(new Date());
-    if(mk()!==hj.slice(0,7)){box.hidden=true;return;}
-    const A=[],add=(nivel,txt,href)=>A.push(el("a",{class:nivel,href},txt)),Mn=D.mensais,ini=`${mk()}-01`,fim=fimMes(),pr=v=>Math.round(v)+"%";
-    // 1) tráfego pago: investido no Meta Ads acima da verba prevista nas campanhas do mês (a conta do cartão Tráfego pago)
-    const C=D.camps.filter(c=>!c.inicio||!c.fim?true:(c.inicio<=fim&&c.fim>=ini)),vp=C.reduce((s,c)=>s+(+c.verba||0),0);
-    const MA=Mn["metaads-"+mk()],inv=MA?+(MA.totais||{}).gasto||0:C.reduce((s,c)=>s+(+c.verbaInvestida||0),0);
-    if(vp&&inv>vp)add("bad",`Tráfego pago: ${brl0(inv)} investidos, ${pr(inv/vp*100)} da verba prevista (${brl0(vp)})`,"trafego.html");
-    // 2) custos do setor: centro de custo com aprovado acima do previsto no mês (administradores; a conta de Metas › Custos)
-    if(X.cus){const pj=(Mn["custos-"+mk()]||{}).projetado||{},real={};
-      X.cus.filter(i=>i.status==="aprovado"&&(i.data||"").slice(0,7)===mk()).forEach(i=>{real[i.centro]=(real[i.centro]||0)+(+i.valor||0);});
-      const E=Object.keys(pj).filter(k=>+pj[k]>0&&real[k]>+pj[k]).map(k=>({k,p:real[k]/+pj[k]*100})).sort((a,b)=>b.p-a.p);
-      if(E.length)add("bad",`Custos: ${E.length===1?"1 centro de custo acima":E.length+" centros de custo acima"} do previsto (${Custos.centroNome(E[0].k,X.centros)} em ${pr(E[0].p)})`,"metas.html?aba=custos");}
-    // 3) saldo da conta de anúncios Lopes = recargas registradas − investido (a conta de Tráfego pago › Contas de anúncio)
-    const R=X.rec.filter(r=>r.empresa==="lopes").reduce((s,r)=>s+(+r.valor||0),0);
-    if(R){const S=R-X.rels.filter(r=>r.empresa==="lopes").reduce((s,r)=>s+(+r.gasto||0),0);
-      const dd=MA&&MA.ate&&MA.ate.slice(0,7)===mk()?+MA.ate.slice(8,10):0,porDia=dd?(+(MA.totais||{}).gasto||0)/dd:0,cobre=porDia?S/porDia:null;
-      if(S<0)add("bad",`Conta de anúncios Lopes com saldo negativo (${brl0(S)}): registre a recarga`,"trafego.html#contasPanel");
-      else if(cobre!=null&&cobre<7)add("warn",`Saldo da conta de anúncios Lopes: ${brl0(S)}, dá para ${cobre<1?"menos de 1 dia":Central.pl(Math.floor(cobre),"dia","dias")} no ritmo do mês`,"trafego.html#contasPanel");}
-    // 4) aprovações esperando há 3 dias ou mais (administradores; a lista do sininho)
-    if(PEND&&PEND.pronto){const velho=x=>x.em&&(Date.now()-new Date(String(x.em).length<=10?x.em+"T12:00:00":x.em))/864e5>=3;
-      const V=PEND.aprov.filter(x=>x.tipo==="pendente"&&velho(x));
-      if(V.length)add("warn",`${V.length===1?"1 aprovação esperando":V.length+" aprovações esperando"} há 3 dias ou mais (${brl0(V.reduce((s,x)=>s+(+x.valor||0),0))})`,"aprovacoes.html");}
-    // 5) abaixo do ritmo: vendas (a conta do cartão de vendas) e metas de alcance (realizado < 90% do proporcional aos dias)
-    if(D.vendasRitmo)add("warn",`Vendas abaixo do ritmo: ${D.vendasRitmo}`,"metas.html?aba=ecom");
-    const al=Mn["alcance-"+mk()]||{},nd=new Date(Y,M+1,0).getDate();
-    [["ig_lopes","Alcance do Meta Lopes"],["in_lopes","Impressões do LinkedIn Lopes"]].forEach(([k,n])=>{const x=al[k]||{},meta=+x.meta;if(!meta)return;
-      const sp=(al.serie||[]).filter(p=>p&&p[k]!=null&&(p.ate||"").slice(0,7)===mk()).pop(),ate=sp?sp.ate:(x.auto&&x.auto.ate)||"";
-      if(ate.slice(0,7)!==mk())return;const d=+ate.slice(8,10),r=+x.realizado||0;
-      if(r<meta*d/nd*0.9)add("warn",`${n} abaixo do ritmo: ${pr(r/meta*100)} da meta com ${pr(d/nd*100)} do mês`,"metas.html?aba=alc");});
-    if(A.length){box.append(el("span",null,"Atenção:"),...(alMais?A:A.slice(0,3)));
-      if(A.length>3)box.append(el("button",{type:"button",class:"al-mais","aria-expanded":String(alMais),onclick:()=>{alMais=!alMais;renderAlertas();}},alMais?"ver menos":`+${A.length-3}`));}
-    box.hidden=!A.length;}
   /* Funil do site em 3 etapas: acessos (Clarity) → orçamentos → fecharam, com a barra da última etapa dividida pelo canal
      em que a venda fechou (site, Callcenter, Força de vendas). Embaixo, os orçamentos que não fecharam. */
   function renderFunilSite(){const m=$("mFunS");m.textContent="";
@@ -613,7 +568,6 @@ body .tile b,body .tile.duo b{font-size:18px}
     if(L.length){m.append(el("div",{class:"pd-l"},...L.slice(0,MAX)));
       if(L.length>MAX)m.append(el("a",{class:"pd-mais",href:"agenda.html"},`+ ${L.length-MAX} na agenda ›`));}
     else m.append(el("p",{class:"pd-ok"},"Nada atrasado, nada vencendo e nenhuma aprovação esperando."));
-    renderAlertas();
     if(adm&&PEND.equipe.length)m.append(el("a",{class:"pd-eq",href:"tarefas.html?f=atrasadas"},`${PEND.equipe.length} tarefa${PEND.equipe.length===1?" atrasada":"s atrasadas"} com a equipe`,el("b",null,"Ver ›")));
   }
   /* Selo "dados até": até quando vai cada fonte. Com o mês atual aberto, a fonte fica em vermelho se não trouxe
@@ -657,7 +611,7 @@ body .tile b,body .tile.duo b{font-size:18px}
       el("div",{class:"wa-fl"},passo(num(R.msgs),"mensagens",`${num(R.clientes)} clientes`),seta(),
         passo(Central.pct1(R.resp/(R.clientes||1)*100)+"%","responderam",`${num(R.resp)} clientes`),seta(),
         passo(num(R.orcTot),"voltaram ao site","carrinho ou orçamento")));}
-  function render(){$("mTitle").textContent=`${MESES[M]} ${Y}`;D.vazio={};renderEmail();renderTraf();renderRedes();renderWhats();renderMetas();renderFunilSite();renderAgenda();renderSelo();renderPend();renderAlertas();}
+  function render(){$("mTitle").textContent=`${MESES[M]} ${Y}`;D.vazio={};renderEmail();renderTraf();renderRedes();renderWhats();renderMetas();renderFunilSite();renderAgenda();renderSelo();renderPend();}
   $("prevM").onclick=()=>{rdEdit=false;M--;if(M<0){M=11;Y--;}render();};
   $("nextM").onclick=()=>{rdEdit=false;M++;if(M>11){M=0;Y++;}render();};
   Central.boot("painel",user=>{
@@ -666,10 +620,6 @@ body .tile b,body .tile.duo b{font-size:18px}
     sub("emails","emails"); sub("trafego_campanhas","camps"); sub("posts","posts");
     const subMap=(name,key)=>Store.collection(name).onSnapshot(sn=>{D[key]={};sn.docs.forEach(d=>D[key][d.id]=d.data());render();});
     subMap("metas_ecommerce","dias"); subMap("metas_mensais","mensais"); render();
-    // para os alertas: saldo da conta de anúncios e custos do setor
-    Store.collection("trafego_recargas").onSnapshot(sn=>{X.rec=sn.docs.map(d=>d.data());renderAlertas();},()=>{});
-    Store.collection("trafego_relatorios").onSnapshot(sn=>{X.rels=sn.docs.map(d=>d.data());renderAlertas();},()=>{});
-    if(window.Custos)Custos.watch(s=>{X.cus=s.itens;X.centros=s.centros;renderAlertas();});
     // "Minhas pendências" chega pelo sininho; se ele já carregou antes desta página montar, pega a lista atual
     const pe=window.Notificacoes&&Notificacoes.atual&&Notificacoes.atual();if(pe){PEND=pe;renderPend();}
   });

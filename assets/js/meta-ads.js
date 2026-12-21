@@ -50,23 +50,23 @@
     return out;
   }
 
-  function painel(host){
+  /* bar (opcional): o seletor de mês padrão da Central (‹ Mês Ano ›) no topo da página; abre no mês atual */
+  function painel(host, bar){
     estilo();
-    let docs = [], gads = {}, mesSel = "", so = "ativas";
+    let docs = [], gads = {}, so = "ativas";
     try { so = localStorage.getItem("ma-so") || "ativas"; } catch (_) {}
-    const hojeMes = (() => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; })();
+    const hoje = new Date();
+    let mesSel = `${hoje.getFullYear()}-${pad(hoje.getMonth() + 1)}`, tit = null;
+    const anda = n => { const [y, m] = mesSel.split("-").map(Number), d = new Date(y, m - 1 + n, 1); mesSel = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; draw(); };
+    if (bar) { tit = el("b"); bar.append(el("button", { class: "icon", type: "button", "aria-label": "Mês anterior", onclick: () => anda(-1) }, "‹"), tit, el("button", { class: "icon", type: "button", "aria-label": "Próximo mês", onclick: () => anda(1) }, "›")); }
     function draw(){
       host.textContent = "";
-      const meses = [...new Set(docs.map(d => d.mes).concat(Object.keys(gads)))].sort().reverse();
-      if (!mesSel || !meses.includes(mesSel)) mesSel = meses.includes(hojeMes) ? hojeMes : meses[0] || "";
+      if (tit) tit.textContent = `${MESES[+mesSel.slice(5) - 1]} ${mesSel.slice(0, 4)}`;
       const D = docs.find(d => d.mes === mesSel);
       const card = el("section", { class: "ma cx-card", "aria-label": "Meta Ads" });
-      const sel = el("select", { "aria-label": "Mês", onchange: e => { mesSel = e.target.value; draw(); } }, ...meses.map(m => el("option", { value: m }, `${MESES[+m.slice(5) - 1]} ${m.slice(0, 4)}`)));
-      sel.value = mesSel;
       card.append(el("div", { class: "ma-hd" },
         el("div", null, el("h2", null, "Meta Ads · resultados das campanhas"),
-          el("p", { class: "cx-hint" }, D ? `Atualizado sozinho todo dia útil pelo conector do Meta${D.atualizadoEm ? " · última atualização " + fdt(D.atualizadoEm) : ""}${D.ate ? " · dados até " + fd(D.ate) : ""}${D.conta && D.conta.nome ? " · conta " + D.conta.nome : ""}.` : "")),
-        meses.length > 1 ? sel : null));
+          el("p", { class: "cx-hint" }, D ? `Atualizado sozinho todo dia útil pelo conector do Meta${D.atualizadoEm ? " · última atualização " + fdt(D.atualizadoEm) : ""}${D.ate ? " · dados até " + fd(D.ate) : ""}${D.conta && D.conta.nome ? " · conta " + D.conta.nome : ""}.` : ""))));
       if (!D) { card.append(el("p", { class: "ma-vazio" }, "Os números do Meta Ads ainda não chegaram. A rotina automática grava os dados todo dia útil de manhã.")); host.append(card, cardGoogle(gads[mesSel])); return; }
 
       const T = D.totais || {}, L = leadsDe(T);
@@ -154,7 +154,7 @@
 .ma-hd{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
 .ma-hd h2{font-size:18px;margin:0}
 .ma-hd p{margin:4px 0 0}
-.ma-hd select{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 10px;color:var(--fg);font-weight:600}
+
 .ma-vazio{color:var(--muted);margin:0}
 .ma-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
 .ma-k{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
